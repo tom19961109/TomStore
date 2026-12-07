@@ -1,6 +1,6 @@
 # TomStore
 
-TomStore 是 Android 下載 App。第一次安裝後，可在 App 內瀏覽 Android APK、桌面軟體及瀏覽器擴充套件三個分類。啟動時優先使用最近 24 小時的靜態清單快取，手動按「檢查更新」可立即讀取 GitHub 上的清單。Android 分類會比較已安裝和已發布版本，下載後驗證檔案，再交給 Android 系統安裝器。
+TomStore 是 Android 下載 App。第一次安裝後，可在 App 內瀏覽 Android APK、桌面軟體及瀏覽器擴充套件三個分類。啟動時優先使用最近 24 小時的靜態清單快取，手動按「檢查更新」可立即讀取 GitHub 上的清單。Android 分類會比較已安裝和已發布版本，顯示 APK 下載進度。驗證通過後，APK 保存到「檔案」App 的「下載」資料夾，完成提示會顯示實際檔名，也可按「立即安裝」開啟 Android 系統安裝器。
 
 [下載 TomStore Android APK](https://github.com/tom19961109/TomStore/releases/download/tomstore-android-v1.0.0.0/TomStore.apk) · [TomForge 作品頁](https://tomforge.com/projects/tomstore)
 
@@ -13,6 +13,13 @@ TomStore 是 Android 下載 App。第一次安裝後，可在 App 內瀏覽 Andr
 ## 建置與驗證
 
 使用 JDK 21、Android SDK 36，從根目錄執行 `android/gradlew.bat -p android :app:assembleRelease`。使用 TomStore 既有的發行金鑰簽署 APK，私鑰和密碼存於 Git 工作樹外。套件 ID 為 `com.tomforge.tomstore`，支援 Android 11 以上。發行時以 `apksigner verify --print-certs` 和 `Get-FileHash` 驗證 APK，再確認至少一台 Android 裝置可開啟目錄及完成系統安裝流程。
+
+## TomStore 版本
+
+| 版本 | 狀態 | 安裝檔 | 功能變更 |
+|---|---|---|---|
+| 1.0.1.0 | 開發中 | [APK](https://github.com/tom19961109/TomStore/releases/download/tomstore-android-v1.0.1.0/TomStore-1.0.1.0.apk) | APK 下載進度、檔案安裝提示、新圖示 |
+| 1.0.0.0 | 穩定版本 | [APK](https://github.com/tom19961109/TomStore/releases/download/tomstore-android-v1.0.0.0/TomStore.apk) | 首次發行 |
 
 ## APK 下載
 
@@ -33,6 +40,6 @@ TomStore 是 Android 下載 App。第一次安裝後，可在 App 內瀏覽 Andr
 
 保持既有套件 ID 和發行簽章，新版遞增 versionCode。發行前驗證 SHA-256、APK 簽章與實際安裝。新版發布後，從公開附件重新下載核對，再更新下載目錄及 App 的更新清單。舊版下載網址繼續保留。
 
-App 依自己的套件 ID 和裝置架構選擇更新，在下載後驗證 SHA-256、套件 ID、遞增版號與同一發行簽章，交給 Android 系統安裝器。仍使用原更新端點的版本保留相容的更新清單。
+App 依自己的套件 ID 和裝置架構選擇更新，在下載後驗證 SHA-256、套件 ID、遞增版號與同一發行簽章，保存到「下載」資料夾後由使用者確認安裝。仍使用原更新端點的版本保留相容的更新清單。
 
 每次登錄新版時，同步更新 updates/ 下的個別 App 更新清單。TomTranslate 依 ABI 提供獨立清單。清單的 url 指向固定版本的 Release 附件，APK 安裝前仍依原 App 流程核對套件、版本、雜湊與簽章。

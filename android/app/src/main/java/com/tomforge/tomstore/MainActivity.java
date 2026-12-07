@@ -1,10 +1,9 @@
 package com.tomforge.tomstore;
 
-import android.Manifest;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.app.DownloadManager;
-import android.content.Context;
+import android.content.ContentValues;
 import android.content.Intent;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
@@ -16,22 +15,25 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Environment;
+import android.provider.MediaStore;
 import android.provider.Settings;
 import android.view.View;
 import android.view.WindowInsets;
 import android.widget.Button;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
+import android.widget.ProgressBar;
 import android.widget.ScrollView;
 import android.widget.TextView;
 import androidx.core.content.FileProvider;
 import org.json.JSONArray;
 import org.json.JSONObject;
-import java.io.ByteArrayOutputStream;
-import java.io.ByteArrayOutputStream;
+import java.io.FileInputStream;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.OutputStream;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
@@ -59,6 +61,7 @@ public final class MainActivity extends Activity {
     private JSONArray software = new JSONArray();
     private LinearLayout list;
     private TextView status;
+    private ProgressBar apkProgress;
     private Button refresh;
     private boolean busy;
     private int category;
@@ -82,7 +85,15 @@ public final class MainActivity extends Activity {
         });
         TextView title = label("TomStore", 32, DARK);
         title.setTypeface(null, Typeface.BOLD);
-        page.addView(title);
+        LinearLayout brand = new LinearLayout(this);
+        brand.setGravity(android.view.Gravity.CENTER_VERTICAL);
+        ImageView logo = new ImageView(this);
+        logo.setImageResource(R.mipmap.tomstore_icon);
+        LinearLayout.LayoutParams logoSize = new LinearLayout.LayoutParams(dp(48), dp(48));
+        logoSize.setMarginEnd(dp(10));
+        brand.addView(logo, logoSize);
+        brand.addView(title);
+        page.addView(brand);
         page.addView(label("下載 App、桌面軟體與瀏覽器擴充套件", 15, MUTED));
         LinearLayout tabs = new LinearLayout(this);
         String[] names = {"Android APK", "桌面軟體", "擴充套件"};
@@ -102,6 +113,10 @@ public final class MainActivity extends Activity {
         status = label("", 14, MUTED);
         status.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
         page.addView(status);
+        apkProgress = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
+        apkProgress.setContentDescription("APK 下載進度");
+        apkProgress.setVisibility(View.GONE);
+        page.addView(apkProgress, new LinearLayout.LayoutParams(-1, -2));
         list = column();
         page.addView(list);
         var cache = getPreferences(MODE_PRIVATE);
@@ -190,7 +205,7 @@ public final class MainActivity extends Activity {
                 PackageInfo installed = installed(apk.id);
                 String current = installed == null ? "尚未安裝" : "已安裝 " + installed.versionName;
                 boolean canInstall = installed == null || installed.getLongVersionCode() < apk.code;
-                String action = installed == null ? "下載並安裝" : canInstall ? "下載並更新" : "已是最新版";
+                String action = installed == null ? "下載 APK" : canInstall ? "下載更新" : "已是最新版";
                 String summary = current + "　·　發行版 " + apk.version;
                 card(apk.app, summary, action, canInstall && !busy, () -> download(apk));
             }
@@ -228,6 +243,9 @@ public final class MainActivity extends Activity {
     private void download(Apk apk) {
         if (busy) return;
         setBusy(true, "正在下載 " + apk.app + "…");
+        apkProgress.setProgress(0);
+        apkProgress.setIndeterminate(true);
+        apkProgress.setVisibility(View.VISIBLE);
         worker.execute(() -> {
             File file = null;
             try {
@@ -237,37 +255,91 @@ public final class MainActivity extends Activity {
                 MessageDigest digest = MessageDigest.getInstance("SHA-256");
                 HttpsURLConnection connection = open(apk.url, true);
                 try (InputStream input = connection.getInputStream(); FileOutputStream output = new FileOutputStream(file)) {
-                    if (connection.getContentLengthLong() > APK_LIMIT) throw new IOException("APK too large");
+                    long expected = connection.getContentLengthLong();
+                    if (expected > APK_LIMIT) throw new IOException("APK too large");
+                    runOnUiThread(() -> apkProgress.setIndeterminate(expected <= 0));
                     byte[] buffer = new byte[65536];
                     long total = 0;
-                    long shown = 0;
+                    long lastUpdate = android.os.SystemClock.elapsedRealtime();
                     for (int n; (n = input.read(buffer)) != -1;) {
                         total += n;
                         if (total > APK_LIMIT) throw new IOException("APK too large");
-                        if (total - shown >= 4L * 1024 * 1024) {
-                            shown = total;
-                            long mb = total / (1024 * 1024);
-                            runOnUiThread(() -> status.setText("正在下載 " + apk.app + " · " + mb + " MiB"));
+                        long now = android.os.SystemClock.elapsedRealtime();
+                        if (now - lastUpdate >= 200) {
+                            lastUpdate = now;
+                            long downloaded = total;
+                            runOnUiThread(() -> showDownloadProgress(apk.app, downloaded, expected));
                         }
                         digest.update(buffer, 0, n);
                         output.write(buffer, 0, n);
                     }
                 } finally { connection.disconnect(); }
+                runOnUiThread(() -> {
+                    apkProgress.setIndeterminate(true);
+                    status.setText("正在驗證 " + apk.app + "…");
+                });
                 if (!hex(digest.digest()).equalsIgnoreCase(apk.hash)) throw new IOException("Hash mismatch");
                 verify(apk, file);
+                String filename = saveToDownloads(apk, file);
                 File verified = file;
                 runOnUiThread(() -> {
                     if (pendingFile != null) pendingFile.delete();
                     pending = apk;
                     pendingFile = verified;
-                    setBusy(false, "已驗證 " + apk.app + "，請在 Android 安裝程式確認。");
-                    promptInstall();
+                    String instructions = "請開啟「檔案」App，進入「下載」，點選 " + filename + " 安裝。";
+                    setBusy(false, instructions);
+                    new AlertDialog.Builder(this).setTitle("APK 下載完成")
+                            .setMessage(instructions)
+                            .setNegativeButton("知道了", null)
+                            .setPositiveButton("立即安裝", (dialog, button) -> promptInstall())
+                            .show();
                 });
             } catch (Exception error) {
                 if (file != null) file.delete();
                 runOnUiThread(() -> setBusy(false, "下載或驗證失敗，請重新檢查版本後再試。"));
             }
         });
+    }
+
+    private void showDownloadProgress(String app, long downloaded, long expected) {
+        if (expected > 0) {
+            int percent = (int) Math.min(100, downloaded * 100 / expected);
+            apkProgress.setProgress(percent, true);
+            status.setText("正在下載 " + app + " · " + percent + "%");
+        } else {
+            status.setText(String.format(Locale.ROOT, "正在下載 %s · %.1f MiB", app, downloaded / 1048576.0));
+        }
+    }
+
+    private String saveToDownloads(Apk apk, File file) throws IOException {
+        String filename = apk.url.substring(apk.url.lastIndexOf('/') + 1);
+        var resolver = getContentResolver();
+        ContentValues values = new ContentValues();
+        values.put(MediaStore.Downloads.DISPLAY_NAME, filename);
+        values.put(MediaStore.Downloads.MIME_TYPE, "application/vnd.android.package-archive");
+        values.put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS);
+        values.put(MediaStore.Downloads.IS_PENDING, 1);
+        Uri saved = resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values);
+        if (saved == null) throw new IOException("Downloads unavailable");
+        boolean published = false;
+        try {
+            try (InputStream input = new FileInputStream(file);
+                 OutputStream output = resolver.openOutputStream(saved)) {
+                if (output == null) throw new IOException("Downloads file unavailable");
+                input.transferTo(output);
+            }
+            try (var row = resolver.query(saved, new String[] { MediaStore.Downloads.DISPLAY_NAME },
+                    null, null, null)) {
+                if (row != null && row.moveToFirst()) filename = row.getString(0);
+            }
+            values.clear();
+            values.put(MediaStore.Downloads.IS_PENDING, 0);
+            if (resolver.update(saved, values, null, null) != 1) throw new IOException("Unable to publish APK");
+            published = true;
+            return filename;
+        } finally {
+            if (!published) resolver.delete(saved, null, null);
+        }
     }
 
     private void verify(Apk apk, File file) throws Exception {
@@ -366,6 +438,7 @@ public final class MainActivity extends Activity {
     private void setBusy(boolean value, String message) {
         busy = value;
         refresh.setEnabled(!value);
+        if (!value) apkProgress.setVisibility(View.GONE);
         status.setText(message);
         render();
     }

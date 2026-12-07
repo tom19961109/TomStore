@@ -7,7 +7,7 @@
             <category android:name="android.intent.category.LAUNCHER" />
         </intent>
     </queries>
-    <application android:label="TomStore" android:theme="@android:style/Theme.Material.Light.NoActionBar"
+    <application android:label="TomStore" android:icon="@mipmap/tomstore_icon" android:theme="@android:style/Theme.Material.Light.NoActionBar"
         android:usesCleartextTraffic="false" android:allowBackup="false">
         <activity android:name=".MainActivity" android:exported="true">
             <intent-filter>
