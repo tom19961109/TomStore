@@ -17,6 +17,7 @@ import android.os.Bundle;
 import android.os.Environment;
 import android.provider.MediaStore;
 import android.provider.Settings;
+import android.view.Gravity;
 import android.view.View;
 import android.view.WindowInsets;
 import android.widget.Button;
@@ -63,6 +64,7 @@ public final class MainActivity extends Activity {
     private TextView status;
     private ProgressBar apkProgress;
     private Button refresh;
+    private final Button[] categoryTabs = new Button[3];
     private boolean busy;
     private int category;
     private Apk pending;
@@ -86,7 +88,7 @@ public final class MainActivity extends Activity {
         TextView title = label("TomStore", 32, DARK);
         title.setTypeface(null, Typeface.BOLD);
         LinearLayout brand = new LinearLayout(this);
-        brand.setGravity(android.view.Gravity.CENTER_VERTICAL);
+        brand.setGravity(Gravity.CENTER_VERTICAL);
         ImageView logo = new ImageView(this);
         logo.setImageResource(R.mipmap.tomstore_icon);
         LinearLayout.LayoutParams logoSize = new LinearLayout.LayoutParams(dp(48), dp(48));
@@ -99,17 +101,23 @@ public final class MainActivity extends Activity {
         String[] names = {"Android APK", "桌面軟體", "擴充套件"};
         for (int i = 0; i < names.length; i++) {
             int tab = i;
-            Button button = new Button(this);
-            button.setText(names[i]);
+            Button button = actionButton(names[i]);
+            categoryTabs[i] = button;
             button.setAllCaps(false);
             button.setOnClickListener(v -> { category = tab; render(); });
-            tabs.addView(button, new LinearLayout.LayoutParams(0, -2, 1));
+            LinearLayout.LayoutParams tabSize = new LinearLayout.LayoutParams(0, dp(46), 1);
+            if (i > 0) tabSize.setMarginStart(dp(6));
+            tabs.addView(button, tabSize);
         }
-        page.addView(tabs);
-        refresh = new Button(this);
-        refresh.setText("檢查更新");
+        LinearLayout.LayoutParams tabsSize = new LinearLayout.LayoutParams(-1, -2);
+        tabsSize.topMargin = dp(16);
+        tabsSize.bottomMargin = dp(10);
+        page.addView(tabs, tabsSize);
+        refresh = actionButton("檢查更新");
         refresh.setOnClickListener(v -> refresh());
-        page.addView(refresh);
+        refresh.setTextColor(DARK);
+        refresh.setBackground(panel(Color.WHITE, 12, 0xffdce6de));
+        page.addView(refresh, new LinearLayout.LayoutParams(-2, dp(44)));
         status = label("", 14, MUTED);
         status.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
         page.addView(status);
@@ -198,6 +206,12 @@ public final class MainActivity extends Activity {
     }
 
     private void render() {
+        for (int i = 0; i < categoryTabs.length; i++) {
+            boolean selected = i == category;
+            categoryTabs[i].setSelected(selected);
+            categoryTabs[i].setTextColor(selected ? Color.WHITE : DARK);
+            categoryTabs[i].setBackground(panel(selected ? DARK : 0xffe7ede6, 12, Color.TRANSPARENT));
+        }
         list.removeAllViews();
         if (category == 0) {
             if (apks.isEmpty() && !busy) list.addView(label("目前沒有可下載的相容 APK。", 15, MUTED));
@@ -206,8 +220,7 @@ public final class MainActivity extends Activity {
                 String current = installed == null ? "尚未安裝" : "已安裝 " + installed.versionName;
                 boolean canInstall = installed == null || installed.getLongVersionCode() < apk.code;
                 String action = installed == null ? "下載 APK" : canInstall ? "下載更新" : "已是最新版";
-                String summary = current + "　·　發行版 " + apk.version;
-                card(apk.app, summary, action, canInstall && !busy, () -> download(apk));
+                card(apk.app, "發行版 " + apk.version, current, action, canInstall, () -> download(apk));
             }
             return;
         }
@@ -221,8 +234,8 @@ public final class MainActivity extends Activity {
             if (!url.startsWith(RELEASES) || !url.endsWith("/" + file)
                     || !file.matches("[A-Za-z0-9_.-]+\\.(exe|msi|zip)")) continue;
             count++;
-            card(row.optString("app"), row.optString("platform") + "　·　" + row.optString("versionName"),
-                    "下載", !busy, () -> downloadSoftware(url, file));
+            card(row.optString("app"), row.optString("platform"), "版本 " + row.optString("versionName"),
+                    "下載", true, () -> downloadSoftware(url, file));
         }
         if (count == 0) list.addView(label("此分類目前沒有已登錄的發行檔。", 15, MUTED));
     }
@@ -443,26 +456,83 @@ public final class MainActivity extends Activity {
         render();
     }
 
-    private void card(String name, String subtitle, String action, boolean enabled, Runnable click) {
+    private void card(String name, String subtitle, String detail, String action, boolean downloadable, Runnable click) {
         LinearLayout card = column();
-        card.setPadding(dp(14), dp(12), dp(14), dp(8));
-        GradientDrawable background = new GradientDrawable();
-        background.setColor(Color.WHITE);
-        background.setCornerRadius(dp(14));
-        card.setBackground(background);
-        TextView title = label(name, 20, INK);
+        card.setPadding(dp(16), dp(15), dp(16), dp(14));
+        card.setBackground(panel(Color.WHITE, 18, 0xffdce6de));
+
+        LinearLayout heading = new LinearLayout(this);
+        heading.setGravity(Gravity.CENTER_VERTICAL);
+        String markText = name.replaceFirst("^Tom", "");
+        if (markText.isEmpty()) markText = name;
+        String initials = markText.substring(0, Math.min(2, markText.length())).toUpperCase(Locale.ROOT);
+        TextView mark = label(initials, 16, DARK);
+        mark.setGravity(Gravity.CENTER);
+        mark.setTypeface(null, Typeface.BOLD);
+        mark.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        int tile = switch (category) {
+            case 1 -> 0xfff3e4ca;
+            case 2 -> 0xffe9e3f1;
+            default -> 0xffdceadf;
+        };
+        mark.setBackground(panel(tile, 14, Color.TRANSPARENT));
+        LinearLayout.LayoutParams markSize = new LinearLayout.LayoutParams(dp(48), dp(48));
+        markSize.setMarginEnd(dp(12));
+        heading.addView(mark, markSize);
+
+        LinearLayout labels = column();
+        TextView title = label(name, 19, INK);
         title.setTypeface(null, Typeface.BOLD);
-        card.addView(title);
-        card.addView(label(subtitle, 14, MUTED));
+        labels.addView(title);
+        labels.addView(label(subtitle, 14, MUTED));
+        heading.addView(labels, new LinearLayout.LayoutParams(0, -2, 1));
+        card.addView(heading);
+
+        View divider = new View(this);
+        divider.setBackgroundColor(0xffe5ebe5);
+        LinearLayout.LayoutParams dividerSize = new LinearLayout.LayoutParams(-1, dp(1));
+        dividerSize.topMargin = dp(13);
+        dividerSize.bottomMargin = dp(9);
+        card.addView(divider, dividerSize);
+
+        LinearLayout footer = new LinearLayout(this);
+        footer.setGravity(Gravity.CENTER_VERTICAL);
+        footer.addView(label(detail, 14, MUTED), new LinearLayout.LayoutParams(0, -2, 1));
+        if (downloadable) {
+            Button button = actionButton(action);
+            button.setEnabled(!busy);
+            button.setTextColor(busy ? MUTED : Color.WHITE);
+            button.setBackground(panel(busy ? 0xffe7ede6 : DARK, 12, Color.TRANSPARENT));
+            button.setOnClickListener(v -> click.run());
+            footer.addView(button, new LinearLayout.LayoutParams(-2, dp(44)));
+        } else {
+            TextView badge = label(action, 13, DARK);
+            badge.setPadding(dp(10), dp(7), dp(10), dp(7));
+            badge.setBackground(panel(0xffe7ede6, 10, Color.TRANSPARENT));
+            footer.addView(badge);
+        }
+        card.addView(footer);
+        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(-1, -2);
+        params.topMargin = dp(12);
+        list.addView(card, params);
+    }
+
+    private Button actionButton(String text) {
         Button button = new Button(this);
         button.setAllCaps(false);
-        button.setText(action);
-        button.setEnabled(enabled);
-        button.setOnClickListener(v -> click.run());
-        card.addView(button);
-        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(-1, -2);
-        params.topMargin = dp(10);
-        list.addView(card, params);
+        button.setMinWidth(0);
+        button.setMinimumWidth(0);
+        button.setPadding(dp(13), 0, dp(13), 0);
+        button.setText(text);
+        return button;
+    }
+
+    private GradientDrawable panel(int fill, int radius, int border) {
+        GradientDrawable shape = new GradientDrawable();
+        shape.setColor(fill);
+        shape.setCornerRadius(dp(radius));
+        if (border != Color.TRANSPARENT) shape.setStroke(dp(1), border);
+        return shape;
     }
 
     private LinearLayout column() {
