@@ -47,6 +47,7 @@ public final class MainActivity extends Activity {
     private static final String RAW = "https://raw.githubusercontent.com/tom19961109/TomStore/main/";
     private static final String RELEASES = "https://github.com/tom19961109/TomStore/releases/download/";
     private static final long APK_LIMIT = 512L * 1024 * 1024;
+    private static final long CATALOG_AGE_MS = 24L * 60 * 60 * 1000;
     private static final int SIGNERS = PackageManager.GET_SIGNING_CERTIFICATES;
     private static final int DARK = 0xff16382d;
     private static final int INK = 0xff202b25;
@@ -103,6 +104,20 @@ public final class MainActivity extends Activity {
         page.addView(status);
         list = column();
         page.addView(list);
+        var cache = getPreferences(MODE_PRIVATE);
+        long age = System.currentTimeMillis() - cache.getLong("lastChecked", 0);
+        if (age >= 0 && age < CATALOG_AGE_MS) {
+            try {
+                apks.putAll(compatibleApks(new JSONArray(cache.getString("android", "[]"))));
+                software = new JSONArray(cache.getString("software", "[]"));
+                if (!apks.isEmpty()) {
+                    setBusy(false, "已載入上次檢查的版本清單");
+                    return;
+                }
+            } catch (Exception ignored) {
+                // A missing or invalid cache is replaced by the next successful refresh.
+            }
+        }
         refresh();
     }
 
@@ -116,8 +131,26 @@ public final class MainActivity extends Activity {
         setBusy(true, "正在讀取 TomStore 發行清單…");
         worker.execute(() -> {
             try {
-                Map<String, Apk> next = new LinkedHashMap<>();
                 JSONArray rows = catalog("android.json");
+                Map<String, Apk> next = compatibleApks(rows);
+                JSONArray entries = catalog("software.json");
+                runOnUiThread(() -> {
+                    apks.clear();
+                    apks.putAll(next);
+                    software = entries;
+                    getPreferences(MODE_PRIVATE).edit().putString("android", rows.toString())
+                            .putString("software", entries.toString())
+                            .putLong("lastChecked", System.currentTimeMillis()).apply();
+                    setBusy(false, "");
+                });
+            } catch (Exception error) {
+                runOnUiThread(() -> setBusy(false, "讀取失敗，請確認網路後再檢查更新。"));
+            }
+        });
+    }
+
+    private Map<String, Apk> compatibleApks(JSONArray rows) throws Exception {
+        Map<String, Apk> next = new LinkedHashMap<>();
                 for (int i = 0; i < rows.length(); i++) {
                     JSONObject row = rows.getJSONObject(i);
                     String id = row.getString("packageId");
@@ -136,20 +169,7 @@ public final class MainActivity extends Activity {
                         next.put(id, item);
                     }
                 }
-                JSONArray others;
-                try { others = catalog("software.json"); }
-                catch (IOException unavailable) { others = new JSONArray(); }
-                JSONArray entries = others;
-                runOnUiThread(() -> {
-                    apks.clear();
-                    apks.putAll(next);
-                    software = entries;
-                    setBusy(false, "");
-                });
-            } catch (Exception error) {
-                runOnUiThread(() -> setBusy(false, "讀取失敗，請確認網路後再檢查更新。"));
-            }
-        });
+        return next;
     }
 
     private int abiRank(JSONArray abis) {

@@ -1,8 +1,8 @@
 # TomStore
 
-TomStore 是 Android 下載 App。第一次安裝後，可在 App 內瀏覽 Android APK、桌面軟體及瀏覽器擴充套件三個分類。Android 分類會比較已安裝和已發布版本，下載後驗證檔案，再交給 Android 系統安裝器。
+TomStore 是 Android 下載 App。第一次安裝後，可在 App 內瀏覽 Android APK、桌面軟體及瀏覽器擴充套件三個分類。啟動時優先使用最近 24 小時的靜態清單快取，手動按「檢查更新」可立即讀取 GitHub 上的清單。Android 分類會比較已安裝和已發布版本，下載後驗證檔案，再交給 Android 系統安裝器。
 
-[下載 TomStore Android APK](https://github.com/tom19961109/TomStore/releases/download/tomstore-android-v1.0.0.0/TomStore-1.0.0.0.apk) · [TomForge 作品頁](https://tomforge.com/projects/tomstore)
+[下載 TomStore Android APK](https://github.com/tom19961109/TomStore/releases/download/tomstore-android-v1.0.0.0/TomStore.apk) · [TomForge 作品頁](https://tomforge.com/projects/tomstore)
 
 第一次安裝 TomStore 時，Android 可能要求允許目前瀏覽器安裝 App。之後由 TomStore 安裝或更新其他 APK 時，由 Android 確認 TomStore 的安裝權限及每一次安裝。桌面和擴充套件的檔案可下載至手機，再到對應平台安裝。
 
