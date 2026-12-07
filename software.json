@@ -1,22 +1,37 @@
 [
-  {
-    "app": "TomCode",
-    "versionName": "1.1.0.1",
-    "category": "desktop",
-    "platform": "Windows x64",
-    "file": "TomCode-1.1.0.1-Windows-x64-Setup.exe",
-    "sha256": "64617f2e3650be865e142de4888d5de99e26c8a97f93f710078576e1c85b381e",
-    "tag": "tomcode-windows-v1.1.0.1",
-    "url": "https://github.com/tom19961109/TomStore/releases/download/tomcode-windows-v1.1.0.1/TomCode-1.1.0.1-Windows-x64-Setup.exe"
-  },
-  {
-    "app": "TomBridge",
-    "versionName": "0.1.1.0",
-    "category": "extension",
-    "platform": "Chrome / Edge",
-    "file": "TomBridge-v0.1.1.0.zip",
-    "sha256": "5f18b1f08becf83f5ee39cc7aab227b075da9a88154c9cf47a02a89bea13cc56",
-    "tag": "tombridge-extension-v0.1.1.0",
-    "url": "https://github.com/tom19961109/TomStore/releases/download/tombridge-extension-v0.1.1.0/TomBridge-v0.1.1.0.zip"
-  }
+    {
+        "value":  [
+                      {
+                          "app":  "TomCode",
+                          "versionName":  "1.1.0.1",
+                          "category":  "desktop",
+                          "platform":  "Windows x64",
+                          "file":  "TomCode-1.1.0.1-Windows-x64-Setup.exe",
+                          "sha256":  "64617f2e3650be865e142de4888d5de99e26c8a97f93f710078576e1c85b381e",
+                          "tag":  "tomcode-windows-v1.1.0.1",
+                          "url":  "https://github.com/tom19961109/TomStore/releases/download/tomcode-windows-v1.1.0.1/TomCode-1.1.0.1-Windows-x64-Setup.exe"
+                      },
+                      {
+                          "app":  "TomBridge",
+                          "versionName":  "0.1.1.0",
+                          "category":  "extension",
+                          "platform":  "Chrome / Edge",
+                          "file":  "TomBridge-v0.1.1.0.zip",
+                          "sha256":  "5f18b1f08becf83f5ee39cc7aab227b075da9a88154c9cf47a02a89bea13cc56",
+                          "tag":  "tombridge-extension-v0.1.1.0",
+                          "url":  "https://github.com/tom19961109/TomStore/releases/download/tombridge-extension-v0.1.1.0/TomBridge-v0.1.1.0.zip"
+                      }
+                  ],
+        "Count":  2
+    },
+    {
+        "app":  "TomRPA",
+        "versionName":  "0.2.1.0",
+        "category":  "desktop",
+        "platform":  "Windows x64",
+        "file":  "TomRpa-Windows-v0.2.1.0.zip",
+        "sha256":  "d549db496e56165775e4177743807ee81a0ee779b74f1ac655bd9429bc6cb489",
+        "tag":  "tomrpa-windows-v0.2.1.0",
+        "url":  "https://github.com/tom19961109/TomStore/releases/download/tomrpa-windows-v0.2.1.0/TomRpa-Windows-v0.2.1.0.zip"
+    }
 ]
