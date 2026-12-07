@@ -1,6 +1,18 @@
 # TomStore
 
-TomStore 集中提供各專案的 Android APK。請從下方的發行頁開啟所需版本，並在 Assets 選擇適合裝置架構的 APK。
+TomStore 是 Android 下載 App。第一次安裝後，可在 App 內瀏覽 Android APK、桌面軟體及瀏覽器擴充套件三個分類。Android 分類會比較已安裝和已發布版本，下載後驗證檔案，再交給 Android 系統安裝器。
+
+[下載 TomStore Android APK](https://github.com/tom19961109/TomStore/releases/download/tomstore-android-v1.0.0.0/TomStore-1.0.0.0.apk) · [TomForge 作品頁](https://tomforge.com/projects/tomstore)
+
+第一次安裝 TomStore 時，Android 可能要求允許目前瀏覽器安裝 App。之後由 TomStore 安裝或更新其他 APK 時，由 Android 確認 TomStore 的安裝權限及每一次安裝。桌面和擴充套件的檔案可下載至手機，再到對應平台安裝。
+
+## 桌面軟體與擴充套件
+
+[桌面軟體及擴充套件發行清單](software.json)。Windows 安裝檔保留既有 Authenticode 簽章及公開校驗資料。
+
+## 建置與驗證
+
+使用 JDK 21、Android SDK 36，從根目錄執行 `android/gradlew.bat -p android :app:assembleRelease`。使用 TomStore 既有的發行金鑰簽署 APK，私鑰和密碼存於 Git 工作樹外。套件 ID 為 `com.tomforge.tomstore`，支援 Android 11 以上。發行時以 `apksigner verify --print-certs` 和 `Get-FileHash` 驗證 APK，再確認至少一台 Android 裝置可開啟目錄及完成系統安裝流程。
 
 ## APK 下載
 

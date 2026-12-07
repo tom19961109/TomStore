@@ -1,0 +1,6 @@
+/android/.gradle/
+/android/**/build/
+/android/local.properties
+/android/*.jks
+/android/*.p12
+/.tomforge-site-release/

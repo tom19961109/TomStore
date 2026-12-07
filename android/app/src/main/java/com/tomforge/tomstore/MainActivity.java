@@ -1,0 +1,388 @@
+package com.tomforge.tomstore;
+
+import android.Manifest;
+import android.app.Activity;
+import android.app.AlertDialog;
+import android.app.DownloadManager;
+import android.content.Context;
+import android.content.Intent;
+import android.content.pm.PackageInfo;
+import android.content.pm.PackageManager;
+import android.content.pm.Signature;
+import android.graphics.Color;
+import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
+import android.net.Uri;
+import android.os.Build;
+import android.os.Bundle;
+import android.os.Environment;
+import android.provider.Settings;
+import android.view.View;
+import android.view.WindowInsets;
+import android.widget.Button;
+import android.widget.LinearLayout;
+import android.widget.ScrollView;
+import android.widget.TextView;
+import androidx.core.content.FileProvider;
+import org.json.JSONArray;
+import org.json.JSONObject;
+import java.io.ByteArrayOutputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.net.URL;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.util.Arrays;
+import java.util.LinkedHashMap;
+import java.util.Locale;
+import java.util.Map;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import javax.net.ssl.HttpsURLConnection;
+
+public final class MainActivity extends Activity {
+    private static final String RAW = "https://raw.githubusercontent.com/tom19961109/TomStore/main/";
+    private static final String RELEASES = "https://github.com/tom19961109/TomStore/releases/download/";
+    private static final long APK_LIMIT = 512L * 1024 * 1024;
+    private static final int SIGNERS = PackageManager.GET_SIGNING_CERTIFICATES;
+    private static final int DARK = 0xff16382d;
+    private static final int INK = 0xff202b25;
+    private static final int MUTED = 0xff55635a;
+    private static final int SURFACE = 0xfff6f5ee;
+
+    private final ExecutorService worker = Executors.newSingleThreadExecutor();
+    private final Map<String, Apk> apks = new LinkedHashMap<>();
+    private JSONArray software = new JSONArray();
+    private LinearLayout list;
+    private TextView status;
+    private Button refresh;
+    private boolean busy;
+    private int category;
+    private Apk pending;
+    private File pendingFile;
+
+    private record Apk(String app, String id, String version, long code, String url, String hash, String signer, int rank) {}
+
+    @Override public void onCreate(Bundle saved) {
+        super.onCreate(saved);
+        ScrollView scroll = new ScrollView(this);
+        scroll.setBackgroundColor(SURFACE);
+        LinearLayout page = column();
+        page.setPadding(dp(18), dp(18), dp(18), dp(22));
+        scroll.addView(page);
+        setContentView(scroll);
+        page.setOnApplyWindowInsetsListener((view, insets) -> {
+            var bars = insets.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
+            page.setPadding(dp(18) + bars.left, dp(18) + bars.top, dp(18) + bars.right, dp(22) + bars.bottom);
+            return insets;
+        });
+        TextView title = label("TomStore", 32, DARK);
+        title.setTypeface(null, Typeface.BOLD);
+        page.addView(title);
+        page.addView(label("下載 App、桌面軟體與瀏覽器擴充套件", 15, MUTED));
+        LinearLayout tabs = new LinearLayout(this);
+        String[] names = {"Android APK", "桌面軟體", "擴充套件"};
+        for (int i = 0; i < names.length; i++) {
+            int tab = i;
+            Button button = new Button(this);
+            button.setText(names[i]);
+            button.setAllCaps(false);
+            button.setOnClickListener(v -> { category = tab; render(); });
+            tabs.addView(button, new LinearLayout.LayoutParams(0, -2, 1));
+        }
+        page.addView(tabs);
+        refresh = new Button(this);
+        refresh.setText("檢查更新");
+        refresh.setOnClickListener(v -> refresh());
+        page.addView(refresh);
+        status = label("", 14, MUTED);
+        status.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
+        page.addView(status);
+        list = column();
+        page.addView(list);
+        refresh();
+    }
+
+    @Override protected void onResume() {
+        super.onResume();
+        if (list != null) render();
+    }
+
+    private void refresh() {
+        if (busy) return;
+        setBusy(true, "正在讀取 TomStore 發行清單…");
+        worker.execute(() -> {
+            try {
+                Map<String, Apk> next = new LinkedHashMap<>();
+                JSONArray rows = catalog("android.json");
+                for (int i = 0; i < rows.length(); i++) {
+                    JSONObject row = rows.getJSONObject(i);
+                    String id = row.getString("packageId");
+                    String version = row.getString("versionName");
+                    long code = row.getLong("versionCode");
+                    String url = row.getString("url");
+                    String hash = row.getString("sha256");
+                    String signer = row.getString("signerSha256");
+                    int rank = abiRank(row.getJSONArray("abis"));
+                    if (rank < 0 || code < 1 || !id.matches("[a-zA-Z0-9_.]+")
+                            || !version.matches("[0-9]+(?:\\.[0-9]+){3}") || !hexHash(hash) || !hexHash(signer)
+                            || !url.matches(RELEASES.replace(".", "\\.") + "[a-z0-9.-]+/[A-Za-z0-9_.-]+\\.apk")) continue;
+                    Apk item = new Apk(row.getString("app"), id, version, code, url, hash, signer, rank);
+                    Apk current = next.get(id);
+                    if (current == null || code > current.code || (code == current.code && rank < current.rank)) {
+                        next.put(id, item);
+                    }
+                }
+                JSONArray others;
+                try { others = catalog("software.json"); }
+                catch (IOException unavailable) { others = new JSONArray(); }
+                JSONArray entries = others;
+                runOnUiThread(() -> {
+                    apks.clear();
+                    apks.putAll(next);
+                    software = entries;
+                    setBusy(false, "");
+                });
+            } catch (Exception error) {
+                runOnUiThread(() -> setBusy(false, "讀取失敗，請確認網路後再檢查更新。"));
+            }
+        });
+    }
+
+    private int abiRank(JSONArray abis) {
+        if (abis.length() == 0) return Build.SUPPORTED_ABIS.length;
+        for (int i = 0; i < Build.SUPPORTED_ABIS.length; i++) {
+            for (int j = 0; j < abis.length(); j++) {
+                if (Build.SUPPORTED_ABIS[i].equals(abis.optString(j))) return i;
+            }
+        }
+        return -1;
+    }
+
+    private void render() {
+        list.removeAllViews();
+        if (category == 0) {
+            if (apks.isEmpty() && !busy) list.addView(label("目前沒有可下載的相容 APK。", 15, MUTED));
+            for (Apk apk : apks.values()) {
+                PackageInfo installed = installed(apk.id);
+                String current = installed == null ? "尚未安裝" : "已安裝 " + installed.versionName;
+                boolean canInstall = installed == null || installed.getLongVersionCode() < apk.code;
+                String action = installed == null ? "下載並安裝" : canInstall ? "下載並更新" : "已是最新版";
+                String summary = current + "　·　發行版 " + apk.version;
+                card(apk.app, summary, action, canInstall && !busy, () -> download(apk));
+            }
+            return;
+        }
+        list.addView(label(category == 1 ? "請在電腦上安裝桌面軟體。" : "請在支援的桌面瀏覽器安裝擴充套件。", 15, MUTED));
+        int count = 0;
+        for (int i = 0; i < software.length(); i++) {
+            JSONObject row = software.optJSONObject(i);
+            if (row == null || !row.optString("category").equals(category == 1 ? "desktop" : "extension")) continue;
+            String url = row.optString("url");
+            String file = row.optString("file");
+            if (!url.startsWith(RELEASES) || !url.endsWith("/" + file)
+                    || !file.matches("[A-Za-z0-9_.-]+\\.(exe|msi|zip)")) continue;
+            count++;
+            card(row.optString("app"), row.optString("platform") + "　·　" + row.optString("versionName"),
+                    "下載", !busy, () -> downloadSoftware(url, file));
+        }
+        if (count == 0) list.addView(label("此分類目前沒有已登錄的發行檔。", 15, MUTED));
+    }
+
+    private void downloadSoftware(String url, String filename) {
+        try {
+            DownloadManager.Request request = new DownloadManager.Request(Uri.parse(url));
+            request.setTitle(filename)
+                    .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
+                    .setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, filename);
+            getSystemService(DownloadManager.class).enqueue(request);
+            status.setText("已開始下載 " + filename);
+        } catch (RuntimeException error) {
+            status.setText("無法開始下載，請稍後重試。");
+        }
+    }
+
+    private void download(Apk apk) {
+        if (busy) return;
+        setBusy(true, "正在下載 " + apk.app + "…");
+        worker.execute(() -> {
+            File file = null;
+            try {
+                File dir = new File(getCacheDir(), "installs");
+                if (!dir.isDirectory() && !dir.mkdirs()) throw new IOException("Cache unavailable");
+                file = File.createTempFile("tomstore-", ".apk", dir);
+                MessageDigest digest = MessageDigest.getInstance("SHA-256");
+                HttpsURLConnection connection = open(apk.url, true);
+                try (InputStream input = connection.getInputStream(); FileOutputStream output = new FileOutputStream(file)) {
+                    if (connection.getContentLengthLong() > APK_LIMIT) throw new IOException("APK too large");
+                    byte[] buffer = new byte[65536];
+                    long total = 0;
+                    long shown = 0;
+                    for (int n; (n = input.read(buffer)) != -1;) {
+                        total += n;
+                        if (total > APK_LIMIT) throw new IOException("APK too large");
+                        if (total - shown >= 4L * 1024 * 1024) {
+                            shown = total;
+                            long mb = total / (1024 * 1024);
+                            runOnUiThread(() -> status.setText("正在下載 " + apk.app + " · " + mb + " MiB"));
+                        }
+                        digest.update(buffer, 0, n);
+                        output.write(buffer, 0, n);
+                    }
+                } finally { connection.disconnect(); }
+                if (!hex(digest.digest()).equalsIgnoreCase(apk.hash)) throw new IOException("Hash mismatch");
+                verify(apk, file);
+                File verified = file;
+                runOnUiThread(() -> {
+                    if (pendingFile != null) pendingFile.delete();
+                    pending = apk;
+                    pendingFile = verified;
+                    setBusy(false, "已驗證 " + apk.app + "，請在 Android 安裝程式確認。");
+                    promptInstall();
+                });
+            } catch (Exception error) {
+                if (file != null) file.delete();
+                runOnUiThread(() -> setBusy(false, "下載或驗證失敗，請重新檢查版本後再試。"));
+            }
+        });
+    }
+
+    private void verify(Apk apk, File file) throws Exception {
+        PackageInfo candidate = getPackageManager().getPackageArchiveInfo(file.getAbsolutePath(), SIGNERS);
+        if (candidate == null || !apk.id.equals(candidate.packageName) || !apk.version.equals(candidate.versionName)
+                || candidate.getLongVersionCode() != apk.code || candidate.signingInfo == null) {
+            throw new IOException("APK identity mismatch");
+        }
+        Signature[] signers = candidate.signingInfo.getApkContentsSigners();
+        if (signers.length != 1 || !hex(MessageDigest.getInstance("SHA-256").digest(signers[0].toByteArray()))
+                .equalsIgnoreCase(apk.signer)) throw new IOException("APK signer mismatch");
+        PackageInfo installed = installed(apk.id);
+        if (installed != null && (installed.getLongVersionCode() >= apk.code || installed.signingInfo == null
+                || !Arrays.equals(signers, installed.signingInfo.getApkContentsSigners()))) {
+            throw new IOException("Not an update signed by the installed app publisher");
+        }
+    }
+
+    private void promptInstall() {
+        if (pending == null) return;
+        if (!getPackageManager().canRequestPackageInstalls()) {
+            new AlertDialog.Builder(this).setTitle("允許 TomStore 安裝 App")
+                    .setMessage("開啟 Android 設定，允許來自 TomStore 的安裝，再返回繼續。")
+                    .setNegativeButton("稍後", null).setPositiveButton("開啟設定", (dialog, button) ->
+                        startActivityForResult(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                                Uri.parse("package:" + getPackageName())), 1)).show();
+            return;
+        }
+        try {
+            verify(pending, pendingFile);
+            Uri uri = FileProvider.getUriForFile(this, getPackageName() + ".downloads", pendingFile);
+            startActivityForResult(new Intent(Intent.ACTION_VIEW).setDataAndType(uri, "application/vnd.android.package-archive")
+                    .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION), 2);
+        } catch (Exception error) {
+            status.setText("無法開啟安裝程式，請重新檢查更新。");
+        }
+    }
+
+    @Override protected void onActivityResult(int request, int result, Intent data) {
+        super.onActivityResult(request, result, data);
+        if (request == 1 && getPackageManager().canRequestPackageInstalls()) promptInstall();
+        if (request == 2 && pending != null) {
+            PackageInfo installed = installed(pending.id);
+            if (installed != null && installed.getLongVersionCode() == pending.code) {
+                status.setText("已安裝 " + pending.app + " " + pending.version);
+            }
+            pendingFile.delete();
+            pending = null;
+            pendingFile = null;
+            render();
+        }
+    }
+
+    private PackageInfo installed(String id) {
+        try { return getPackageManager().getPackageInfo(id, SIGNERS); }
+        catch (PackageManager.NameNotFoundException absent) { return null; }
+    }
+
+    private static HttpsURLConnection open(String path, boolean asset) throws IOException {
+        URL url = new URL(path);
+        for (int hop = 0; hop < 5; hop++) {
+            HttpsURLConnection connection = (HttpsURLConnection) url.openConnection();
+            connection.setInstanceFollowRedirects(false);
+            connection.setConnectTimeout(15000);
+            connection.setReadTimeout(30000);
+            int response = connection.getResponseCode();
+            if (response == 200) return connection;
+            String location = connection.getHeaderField("Location");
+            connection.disconnect();
+            if (!asset || response < 300 || response > 399 || location == null) throw new IOException("HTTP " + response);
+            url = new URL(url, location);
+            if (!url.getProtocol().equals("https") || !url.getHost().equals("release-assets.githubusercontent.com")) {
+                throw new IOException("Unexpected release host");
+            }
+        }
+        throw new IOException("Too many redirects");
+    }
+
+    private static JSONArray catalog(String basename) throws Exception {
+        HttpsURLConnection connection = open(RAW + basename, false);
+        try (InputStream input = connection.getInputStream()) {
+            byte[] bytes = input.readNBytes(1024 * 1024 + 1);
+            if (bytes.length > 1024 * 1024) throw new IOException("Catalog too large");
+            return new JSONArray(new String(bytes, StandardCharsets.UTF_8));
+        } finally { connection.disconnect(); }
+    }
+
+    private static boolean hexHash(String value) { return value.matches("[a-fA-F0-9]{64}"); }
+
+    private static String hex(byte[] data) {
+        StringBuilder out = new StringBuilder(64);
+        for (byte value : data) out.append(String.format(Locale.ROOT, "%02x", value & 255));
+        return out.toString();
+    }
+
+    private void setBusy(boolean value, String message) {
+        busy = value;
+        refresh.setEnabled(!value);
+        status.setText(message);
+        render();
+    }
+
+    private void card(String name, String subtitle, String action, boolean enabled, Runnable click) {
+        LinearLayout card = column();
+        card.setPadding(dp(14), dp(12), dp(14), dp(8));
+        GradientDrawable background = new GradientDrawable();
+        background.setColor(Color.WHITE);
+        background.setCornerRadius(dp(14));
+        card.setBackground(background);
+        TextView title = label(name, 20, INK);
+        title.setTypeface(null, Typeface.BOLD);
+        card.addView(title);
+        card.addView(label(subtitle, 14, MUTED));
+        Button button = new Button(this);
+        button.setAllCaps(false);
+        button.setText(action);
+        button.setEnabled(enabled);
+        button.setOnClickListener(v -> click.run());
+        card.addView(button);
+        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(-1, -2);
+        params.topMargin = dp(10);
+        list.addView(card, params);
+    }
+
+    private LinearLayout column() {
+        LinearLayout view = new LinearLayout(this);
+        view.setOrientation(LinearLayout.VERTICAL);
+        return view;
+    }
+    private TextView label(String text, int size, int color) {
+        TextView view = new TextView(this);
+        view.setText(text);
+        view.setTextSize(size);
+        view.setTextColor(color);
+        return view;
+    }
+    private int dp(int size) { return Math.round(size * getResources().getDisplayMetrics().density); }
+}
