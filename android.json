@@ -26,14 +26,14 @@
   {
     "app": "TomNote",
     "packageId": "com.tomforge.tomnote",
-    "versionName": "0.3.0.0",
-    "versionCode": 7,
+    "versionName": "0.4.0.0",
+    "versionCode": 8,
     "abis": [],
-    "file": "TomNote-0.3.0.0.apk",
-    "sha256": "ffb6631bc4123a0b59e6a8f56b44336161ca668b5a6b9fbd755ebece0f4bbce4",
+    "file": "TomNote-0.4.0.0.apk",
+    "sha256": "4c9873a47de0fb571b3f89b8de812f1512e722e8408a2fb06c8dfd097727e1a9",
     "signerSha256": "221d085854d849f4213e64321fc9f1d35e8a330c7c434eea3aa71d1d92d31fb3",
-    "tag": "tomnote-android-v0.3.0.0",
-    "url": "https://github.com/tom19961109/TomStore/releases/download/tomnote-android-v0.3.0.0/TomNote-0.3.0.0.apk"
+    "tag": "tomnote-android-v0.4.0.0",
+    "url": "https://github.com/tom19961109/TomStore/releases/download/tomnote-android-v0.4.0.0/TomNote-0.4.0.0.apk"
   },
   {
     "app": "TomRemote",
