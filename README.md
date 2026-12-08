@@ -30,10 +30,15 @@ TomStore 是 Android 下載 App。第一次安裝後，可在 App 內瀏覽 Andr
 |---|---|---|
 | TomLink | [1.0.0.0](https://github.com/tom19961109/TomStore/releases/tag/tomlink-android-v1.0.0.0) | [下載 APK](https://github.com/tom19961109/TomStore/releases/download/tomlink-android-v1.0.0.0/TomLink-Android-preview.apk) |
 | TomLingo | [0.2.6.0](https://github.com/tom19961109/TomStore/releases/tag/tomlingo-android-v0.2.6.0) | [下載 APK](https://github.com/tom19961109/TomStore/releases/download/tomlingo-android-v0.2.6.0/TomLingo-0.2.6.0.apk) |
+| TomNote | [0.2.2.0](https://github.com/tom19961109/TomStore/releases/tag/tomnote-android-v0.2.2.0) | [下載 APK](https://github.com/tom19961109/TomStore/releases/download/tomnote-android-v0.2.2.0/TomNote-0.2.2.0.apk) |
 | TomRemote | [0.1.18.0](https://github.com/tom19961109/TomStore/releases/tag/tomremote-android-v0.1.18.0) | [下載 APK](https://github.com/tom19961109/TomStore/releases/download/tomremote-android-v0.1.18.0/TomRemote-Android-0.1.18.0.apk) |
 | TomTranslate | [1.0.7.0](https://github.com/tom19961109/TomStore/releases/tag/tomtranslate-android-v1.0.7.0) | [arm64-v8a](https://github.com/tom19961109/TomStore/releases/download/tomtranslate-android-v1.0.7.0/TomTranslate-Android-v1.0.7.0-arm64-v8a.apk) · [x86_64](https://github.com/tom19961109/TomStore/releases/download/tomtranslate-android-v1.0.7.0/TomTranslate-Android-v1.0.7.0-x86_64.apk) |
 
 [Android 更新登錄](android.json)。abis 為空陣列時，APK 沒有限定原生架構。
+
+TomNote 的「檢查更新」讀取 [TomForge 更新清單](https://tomforge.com/downloads/tomnote/update.json)。TomStore 與官網提供相同的已簽章 APK。
+
+TomNote 的「檢查更新」讀取 [TomForge 更新清單](https://tomforge.com/downloads/tomnote/update.json)。TomStore 與官網提供相同的已簽章 APK。
 
 [瀏覽所有 APK 與舊版](https://github.com/tom19961109/TomStore/releases)
 
