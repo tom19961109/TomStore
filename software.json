@@ -1,5 +1,15 @@
 [
     {
+        "app":  "TomStore",
+        "versionName":  "1.0.0.0",
+        "category":  "desktop",
+        "platform":  "Windows x64",
+        "file":  "TomStore-1.0.0.0-setup-x64.exe",
+        "sha256":  "ad07e4006b39ac5cae413f25b4df5e0b87631cd1cf910a268997d02915c4581b",
+        "tag":  "tomstore-windows-v1.0.0.0",
+        "url":  "https://tomstore-downloads.pages.dev/TomStore-1.0.0.0-setup-x64.exe"
+    },
+    {
         "app":  "TomCode",
         "versionName":  "1.1.0.1",
         "category":  "desktop",

@@ -12,6 +12,8 @@ TomStore 是 Android 下載 App。第一次安裝後，可在 App 內瀏覽 Andr
 
 Windows x64 首發版本為 1.0.0.0。安裝前可使用發行頁上的 SHA-256 校驗檔和 TomForge 公開簽章憑證核對安裝程式。
 
+[下載 TomStore Windows x64 1.0.0.0](https://tomstore-downloads.pages.dev/TomStore-1.0.0.0-setup-x64.exe) · [SHA-256 校驗檔](https://tomstore-downloads.pages.dev/TomStore-1.0.0.0-setup-x64.exe.sha256) · [TomForge 發行憑證](https://tomstore-downloads.pages.dev/TomForge-Software-Signing.cer)
+
 Windows 版可查看 Android APK、桌面應用程式和擴充套件。Android 卡片只顯示版本資訊；桌面與擴充套件可下載。檔案經 SHA-256 驗證後儲存，再開啟檔案總管。
 
 將 Windows 版縮至最小視窗尺寸時，「Android APK」分頁在出現垂直捲軸後仍會以雙欄顯示卡片。
