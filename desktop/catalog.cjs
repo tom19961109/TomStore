@@ -1,6 +1,15 @@
 const base = 'https://github.com/tom19961109/TomStore/releases/download/';
+const tomStoreDownloadOrigin = 'https://tomstore-downloads.pages.dev';
 const versionPattern = /^(?:0|[1-9]\d*)(?:\.(?:0|[1-9]\d*)){3}$/;
 const digestPattern = /^[0-9a-f]{64}$/i;
+
+function isDownloadUrl(item) {
+  if (item.url === base + item.tag + '/' + item.file) return true;
+  return item.category === 'desktop' && item.app === 'TomStore'
+    && item.tag === 'tomstore-windows-v' + item.versionName
+    && item.file === 'TomStore-' + item.versionName + '-setup-x64.exe'
+    && item.url === tomStoreDownloadOrigin + '/' + item.file;
+}
 
 function parseCatalog(android, software) {
   if (!Array.isArray(android) || !Array.isArray(software)) throw new Error('Invalid catalog');
@@ -25,7 +34,7 @@ function parseCatalog(android, software) {
         || !/^[A-Za-z0-9][A-Za-z0-9.-]*$/.test(item.tag ?? '')
         || !/^[A-Za-z0-9][A-Za-z0-9_.-]*\.(exe|msi|zip)$/i.test(item.file ?? '')
         || (item.category === 'extension' && !/\.zip$/i.test(item.file))
-        || item.url !== base + item.tag + '/' + item.file) continue;
+        || !isDownloadUrl(item)) continue;
     downloads.set(item.url, {
       id: item.url, app: item.app, category: item.category, platform: item.platform,
       version: item.versionName, file: item.file, url: item.url, sha256: item.sha256.toLowerCase()
@@ -34,4 +43,4 @@ function parseCatalog(android, software) {
   return { entries: [...byPackage.values(), ...downloads.values()], downloads };
 }
 
-module.exports = { parseCatalog };
+module.exports = { parseCatalog, tomStoreDownloadOrigin };

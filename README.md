@@ -18,6 +18,12 @@ Windows 版可查看 Android APK、桌面應用程式和擴充套件。Android �
 
 在 desktop 執行 npm ci、npm test 和 npm start。執行 npm run package:win 產生簽章安裝包至 desktop/release。簽章腳本預設取自相鄰的 TomTrade 儲存庫，也可用 TOMFORGE_SIGNING_SCRIPT 指定。Windows 套件 ID 為 com.tomforge.tomstore.desktop，顯示版號讀取 desktop/VERSION。
 
+### Windows 發行
+
+用既有的 TomForge 簽章流程執行 `npm run package:win`。驗收安裝後的啟動、版號和 Android APK 分頁，再執行 `node desktop/prepare-download-site.mjs <安裝檔> <新輸出目錄>`，把安裝包與校驗檔準備為 Cloudflare Pages 下載資產。後續發行另傳入上一版的固定正式部署網址，以保留舊版安裝包與校驗檔的入口。
+
+用既有 Wrangler 授權部署至 `tomstore-downloads` 的預覽分支。重下載完整安裝包並核對 SHA-256 後，才部署至 `main`。再次由正式網址核對檔案，再更新 `software.json` 和 TomForge 作品頁。首發走全新安裝，後續發行從前一正式版實際操作「檢查更新」與安裝。
+
 ## 桌面軟體與擴充套件
 
 [桌面軟體及擴充套件發行清單](software.json)。Windows 安裝檔保留既有 Authenticode 簽章及公開校驗資料。

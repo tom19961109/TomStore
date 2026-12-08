@@ -10,7 +10,7 @@ test('Android releases are listed once and never enter the desktop download map'
   assert.equal(downloads.size, 0);
 });
 
-test('only registered GitHub Windows and extension attachments enter the download map', () => {
+test('registered GitHub Windows and extension attachments enter the download map', () => {
   const file = 'TomBridge-0.1.1.0.zip';
   const base = 'https://github.com/tom19961109/TomStore/releases/download/';
   const tag = 'tombridge-extension-v0.1.1.0';
@@ -23,4 +23,21 @@ test('only registered GitHub Windows and extension attachments enter the downloa
   const { downloads } = parseCatalog([], [extension, desktop, {...extension, url: 'https://example.org/' + file},
     {...desktop, category: 'android'}, {...extension, sha256: 'invalid'}]);
   assert.deepEqual([...downloads.keys()], [extension.url, desktop.url]);
+});
+
+test('the dedicated Pages origin serves only version-matched TomStore Windows installers', () => {
+  const file = 'TomStore-1.0.0.0-setup-x64.exe';
+  const url = 'https://tomstore-downloads.pages.dev/' + file;
+  const release = { app: 'TomStore', category: 'desktop', platform: 'Windows x64',
+    versionName: '1.0.0.0', tag: 'tomstore-windows-v1.0.0.0', file, url, sha256: 'a'.repeat(64) };
+  assert.deepEqual([...parseCatalog([], [release]).downloads.keys()], [url]);
+  for (const invalid of [
+    { ...release, app: 'TomTrade' },
+    { ...release, category: 'extension' },
+    { ...release, versionName: '1.0.1.0' },
+    { ...release, url: url + '?download' },
+    { ...release, url: url.replace('.pages.dev', '.pages.dev.example.org') },
+  ]) {
+    assert.equal(parseCatalog([], [invalid]).downloads.size, 0);
+  }
 });

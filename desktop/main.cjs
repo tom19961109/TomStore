@@ -8,7 +8,7 @@ const { pathToFileURL } = require('node:url');
 const { tmpdir } = require('node:os');
 const { Readable, Transform } = require('node:stream');
 const { pipeline } = require('node:stream/promises');
-const { parseCatalog } = require('./catalog.cjs');
+const { parseCatalog, tomStoreDownloadOrigin } = require('./catalog.cjs');
 
 const registry = 'https://raw.githubusercontent.com/tom19961109/TomStore/main/';
 const entry = join(__dirname, 'index.html');
@@ -40,7 +40,10 @@ async function releaseResponse(url) {
     }
     const location = response.headers.get('location');
     await response.body?.cancel();
-    if (![301, 302, 303, 307, 308].includes(response.status) || !location) throw new Error('File unavailable');
+    if (new URL(url).origin === tomStoreDownloadOrigin ||
+        ![301, 302, 303, 307, 308].includes(response.status) || !location) {
+      throw new Error('File unavailable');
+    }
     const target = new URL(location, url);
     if (target.origin !== 'https://release-assets.githubusercontent.com' || target.username || target.password) {
       throw new Error('Unexpected release host');
