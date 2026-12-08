@@ -55,14 +55,14 @@
   {
     "app": "TomStore",
     "packageId": "com.tomforge.tomstore",
-    "versionName": "1.1.0.0",
-    "versionCode": 3,
+    "versionName": "1.1.1.0",
+    "versionCode": 4,
     "abis": [],
-    "file": "TomStore-1.1.0.0.apk",
-    "sha256": "466163520af3fcd903062079b33ff943387766fe9269a03b0c3b3b2b4e056a06",
+    "file": "TomStore-1.1.1.0.apk",
+    "sha256": "8034d66fa3afd2e492b7c4c2a10c7ccb9a3d64a463818b73ca2929bc874d85c0",
     "signerSha256": "31cf218a44836b032cecb672495709cc067b1699c55c72e6a2f4bb22967f4c35",
-    "tag": "tomstore-android-v1.1.0.0",
-    "url": "https://github.com/tom19961109/TomStore/releases/download/tomstore-android-v1.1.0.0/TomStore-1.1.0.0.apk"
+    "tag": "tomstore-android-v1.1.1.0",
+    "url": "https://github.com/tom19961109/TomStore/releases/download/tomstore-android-v1.1.1.0/TomStore-1.1.1.0.apk"
   },
   {
     "app": "TomTranslate",
