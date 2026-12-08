@@ -1,8 +1,8 @@
 {
-  "packageId": "com.tomforge.tomlingo",
-  "versionCode": 18,
-  "versionName": "0.2.5.0",
-  "sha256": "188d75bb7fa93ac798de18cf16e9e0024a51aa6c6b340a04e893583af3e64a63",
-  "apk": "TomLingo-0.2.5.0.apk",
-  "url": "https://github.com/tom19961109/TomStore/releases/download/tomlingo-android-v0.2.5.0/TomLingo-0.2.5.0.apk"
+    "versionName":  "0.2.6.0",
+    "versionCode":  19,
+    "apk":  "TomLingo-0.2.6.0.apk",
+    "sha256":  "319f9b3124508734eb8654919b85a52b4d5acdb47412b26026a4fb191edb6602",
+    "packageId":  "com.tomforge.tomlingo",
+    "url":  "https://github.com/tom19961109/TomStore/releases/download/tomlingo-android-v0.2.6.0/TomLingo-0.2.6.0.apk"
 }
