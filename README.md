@@ -8,6 +8,16 @@ TomStore 是 Android 下載 App。第一次安裝後，可在 App 內瀏覽 Andr
 
 作品以卡片顯示。Android 卡片列出發行與安裝狀態，桌面與擴充套件卡片列出支援平台和版號，下載操作置於卡片底部。
 
+## Windows 版
+
+Windows x64 首發版本為 1.0.0.0。安裝前可使用發行頁上的 SHA-256 校驗檔和 TomForge 公開簽章憑證核對安裝程式。
+
+Windows 版可查看 Android APK、桌面應用程式和擴充套件。Android 卡片只顯示版本資訊；桌面與擴充套件可下載。檔案經 SHA-256 驗證後儲存，再開啟檔案總管。
+
+將 Windows 版縮至最小視窗尺寸時，「Android APK」分頁在出現垂直捲軸後仍會以雙欄顯示卡片。
+
+在 desktop 執行 npm ci、npm test 和 npm start。執行 npm run package:win 產生簽章安裝包至 desktop/release。簽章腳本預設取自相鄰的 TomTrade 儲存庫，也可用 TOMFORGE_SIGNING_SCRIPT 指定。Windows 套件 ID 為 com.tomforge.tomstore.desktop，顯示版號讀取 desktop/VERSION。
+
 ## 桌面軟體與擴充套件
 
 [桌面軟體及擴充套件發行清單](software.json)。Windows 安裝檔保留既有 Authenticode 簽章及公開校驗資料。

@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
+  <title>TomStore</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="renderer.js" defer></script>
+</head>
+<body>
+  <main>
+    <header>
+      <div class="brand"><span class="brand-icon" aria-hidden="true">↓</span><div><h1>TomStore</h1><p id="version"></p></div></div>
+      <button id="refresh" type="button">檢查更新</button>
+    </header>
+    <nav aria-label="作品分類">
+      <button type="button" data-category="desktop" aria-pressed="true">桌面應用程式</button>
+      <button type="button" data-category="extension" aria-pressed="false">擴充套件</button>
+      <button type="button" data-category="android" aria-pressed="false">Android APK</button>
+    </nav>
+    <p id="status" role="status"></p>
+    <p id="platform-note" hidden>APK 請在 Android 手機上的 TomStore 下載。</p>
+    <section id="catalog" aria-label="作品"></section>
+  </main>
+</body>
+</html>

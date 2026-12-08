@@ -1,0 +1,29 @@
+* { box-sizing: border-box; }
+:root { color-scheme: light; font-family: "Segoe UI", "Microsoft JhengHei", sans-serif; color: #182d24; background: #f6f5ee; }
+body { margin: 0; }
+main { max-width: 1040px; padding: 36px clamp(22px, 5vw, 58px); margin: auto; }
+header, .brand, .card-top, .card-footer { display: flex; align-items: center; gap: 12px; }
+header, .card-footer { justify-content: space-between; }
+.brand-icon, .initials { display: grid; place-items: center; width: 50px; height: 50px; flex: none; border-radius: 14px; font-weight: 700; }
+.brand-icon { background: #344e40; color: #e9c394; font-size: 32px; }
+.initials { background: #dceadf; color: #344e40; }
+h1, h2, p { margin: 0; }
+h1 { font-size: 1.7rem; line-height: 1.1; }
+#version, .card p, #status, #platform-note { color: #4d6358; font-size: .9rem; }
+#version { margin-top: 4px; }
+nav { display: flex; gap: 8px; flex-wrap: wrap; margin: 24px 0 12px; }
+button { cursor: pointer; font: inherit; font-weight: 600; color: #24473a; background: #e7ede6; border: 1px solid #d7e1da; border-radius: 10px; padding: 9px 13px; }
+button:focus-visible { outline: 3px solid #4c826c; outline-offset: 2px; }
+button:disabled { opacity: .6; cursor: wait; }
+button[aria-pressed="true"], .download { background: #24473a; color: white; border-color: #24473a; }
+#status:not(:empty), #platform-note:not([hidden]) { margin: 10px 0 14px; }
+#catalog { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(var(--card-min-width, 235px), 100%), 1fr)); gap: 12px; }
+@media (max-width: 600px) {
+  main:has([data-category="android"][aria-pressed="true"]) #catalog { --card-min-width: 220px; }
+}
+.card { min-width: 0; background: #fff; border: 1px solid #dce6dd; border-radius: 16px; padding: 16px; }
+.card h2 { font-size: 1.05rem; overflow-wrap: anywhere; }
+.card p { margin-top: 4px; }
+.card-footer { border-top: 1px solid #e5ebe5; margin-top: 14px; padding-top: 10px; min-height: 49px; }
+.card-footer > span { color: #4d6358; font-size: .9rem; }
+.empty { color: #4d6358; }

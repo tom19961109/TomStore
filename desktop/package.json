@@ -1,0 +1,44 @@
+{
+  "name": "tomstore-desktop",
+  "productName": "TomStore",
+  "version": "1.0.0",
+  "private": true,
+  "main": "main.cjs",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test catalog.test.cjs",
+    "package:win": "npm test && node package-windows.cjs"
+  },
+  "devDependencies": {
+    "electron": "42.11.18",
+    "electron-builder": "^26"
+  },
+  "build": {
+    "appId": "com.tomforge.tomstore.desktop",
+    "artifactName": "TomStore-${buildVersion}-setup-${arch}.${ext}",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "index.html",
+      "style.css",
+      "renderer.js",
+      "main.cjs",
+      "preload.cjs",
+      "catalog.cjs",
+      "VERSION",
+      "package.json"
+    ],
+    "win": {
+      "requestedExecutionLevel": "asInvoker"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "uninstallDisplayName": "TomStore"
+    }
+  },
+  "dependencies": {
+    "tomstore-desktop": "file:"
+  }
+}

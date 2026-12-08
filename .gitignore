@@ -4,3 +4,5 @@
 /android/*.jks
 /android/*.p12
 /.tomforge-site-release/
+/desktop/node_modules/
+/desktop/release/
