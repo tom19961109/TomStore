@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { createReadStream } from 'node:fs';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
-import { basename, join } from 'node:path';
+import { basename, dirname, join } from 'node:path';
 
 const [installer, directory, previousDeployment] = process.argv.slice(2);
 const filename = installer && basename(installer);
@@ -12,6 +12,8 @@ if (!version || !directory || (previousDeployment &&
 }
 
 const checksumFile = await readFile(installer + '.sha256', 'utf8');
+const certificateName = 'TomForge-Software-Signing.cer';
+const certificate = await readFile(join(dirname(installer), certificateName));
 await mkdir(directory);
 await mkdir(join(directory, 'parts'));
 const parts = [];
@@ -72,9 +74,10 @@ export default {
 await Promise.all([
   writeFile(join(directory, '_worker.js'), worker),
   writeFile(join(directory, filename + '.sha256'), checksum),
+  writeFile(join(directory, certificateName), certificate),
   writeFile(join(directory, 'index.html'),
     '<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TomStore Windows 下載</title>' +
     '<h1>TomStore Windows ' + version + '</h1><p><a href="/' + filename + '">下載 Windows x64 安裝檔</a></p>' +
-    '<p><a href="/' + filename + '.sha256">SHA-256 校驗檔</a></p></html>\n'),
+    '<p><a href="/' + filename + '.sha256">SHA-256 校驗檔</a> · <a href="/' + certificateName + '">發行憑證</a></p></html>\n'),
 ]);
 console.log(filename, length, sha256);
