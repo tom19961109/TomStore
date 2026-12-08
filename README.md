@@ -1,10 +1,10 @@
 # TomStore
 
-TomStore 是 Android 下載 App。第一次安裝後，可在 App 內瀏覽 Android APK、桌面軟體及瀏覽器擴充套件三個分類。啟動時優先使用最近 24 小時的靜態清單快取，手動按「檢查更新」可立即讀取 GitHub 上的清單。Android 分類會比較已安裝和已發布版本，顯示 APK 下載進度。驗證通過後，APK 保存到「檔案」App 的「下載」資料夾，完成提示會顯示實際檔名，也可按「立即安裝」開啟 Android 系統安裝器。
+TomStore 是 Android 下載 App。第一次安裝後，可在 App 內瀏覽 Android APK、桌面軟體及瀏覽器擴充套件三個分類。啟動時優先使用最近 24 小時的靜態清單快取，手動按「檢查更新」可立即讀取 GitHub 上的清單。Android 分類會比較已安裝和已發布版本，顯示 APK 下載進度。驗證通過後，APK 保存到「檔案」App 的「下載」資料夾，完成提示會顯示實際檔名，也可按「立即安裝」開啟 Android 系統安裝器。若系統無法寫入「下載」，仍可從已驗證的暫存 APK 立即安裝。
 
-[下載 TomStore Android APK](https://github.com/tom19961109/TomStore/releases/download/tomstore-android-v1.1.0.0/TomStore-1.1.0.0.apk) · [TomForge 作品頁](https://tomforge.com/projects/tomstore)
+[下載 TomStore Android APK](https://github.com/tom19961109/TomStore/releases/download/tomstore-android-v1.1.1.0/TomStore-1.1.1.0.apk) · [TomForge 作品頁](https://tomforge.com/projects/tomstore)
 
-第一次安裝 TomStore 時，Android 可能要求允許目前瀏覽器安裝 App。之後由 TomStore 安裝或更新其他 APK 時，由 Android 確認 TomStore 的安裝權限及每一次安裝。桌面和擴充套件的檔案可下載至手機，再到對應平台安裝。
+第一次安裝 TomStore 時，Android 可能要求允許目前瀏覽器安裝 App。之後由 TomStore 安裝或更新其他 APK 時，由 Android 確認 TomStore 的安裝權限及每一次安裝。手機版可瀏覽桌面與擴充套件清單；請用 Windows 版 TomStore 下載及安裝這兩類項目。
 
 作品以卡片顯示。Android 卡片列出發行與安裝狀態，桌面與擴充套件卡片列出支援平台和版號，下載操作置於卡片底部。
 
@@ -32,13 +32,16 @@ Windows 版可查看 Android APK、桌面應用程式和擴充套件。Android �
 
 ## 建置與驗證
 
+Android 11／12 使用串流讀取版本清單及儲存已驗證的 APK。遇到下載失敗時，可在 adb logcat 的 TomStore 標籤查到失敗階段。
+
 使用 JDK 21、Android SDK 36，從根目錄執行 `android/gradlew.bat -p android :app:assembleRelease`。使用 TomStore 既有的發行金鑰簽署 APK，私鑰和密碼存於 Git 工作樹外。套件 ID 為 `com.tomforge.tomstore`，支援 Android 11 以上。發行時以 `apksigner verify --print-certs` 和 `Get-FileHash` 驗證 APK，再確認至少一台 Android 裝置可開啟目錄及完成系統安裝流程。
 
 ## TomStore 版本
 
 | 版本 | 狀態 | 安裝檔 | 功能變更 |
 |---|---|---|---|
-| 1.1.0.0 | 穩定版本 | [APK](https://github.com/tom19961109/TomStore/releases/download/tomstore-android-v1.1.0.0/TomStore-1.1.0.0.apk) | 作品卡片、分類導覽、Tom 系列圖示 |
+| 1.1.1.0 | 穩定版本 | [APK](https://github.com/tom19961109/TomStore/releases/download/tomstore-android-v1.1.1.0/TomStore-1.1.1.0.apk) | Android 11／12 串流相容性、已驗證 APK 的安裝備援、桌面與擴充套件由 Windows 版下載 |
+| 1.1.0.0 | 歷史版本 | [APK](https://github.com/tom19961109/TomStore/releases/download/tomstore-android-v1.1.0.0/TomStore-1.1.0.0.apk) | 作品卡片、分類導覽、Tom 系列圖示 |
 | 1.0.1.0 | 開發中 | [APK](https://github.com/tom19961109/TomStore/releases/download/tomstore-android-v1.0.1.0/TomStore-1.0.1.0.apk) | APK 下載進度、檔案安裝提示、新圖示 |
 | 1.0.0.0 | 穩定版本 | [APK](https://github.com/tom19961109/TomStore/releases/download/tomstore-android-v1.0.0.0/TomStore.apk) | 首次發行 |
 

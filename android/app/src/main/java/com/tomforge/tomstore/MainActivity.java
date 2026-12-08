@@ -2,7 +2,6 @@ package com.tomforge.tomstore;
 
 import android.app.Activity;
 import android.app.AlertDialog;
-import android.app.DownloadManager;
 import android.content.ContentValues;
 import android.content.Intent;
 import android.content.pm.PackageInfo;
@@ -17,6 +16,7 @@ import android.os.Bundle;
 import android.os.Environment;
 import android.provider.MediaStore;
 import android.provider.Settings;
+import android.util.Log;
 import android.view.Gravity;
 import android.view.View;
 import android.view.WindowInsets;
@@ -29,6 +29,7 @@ import android.widget.TextView;
 import androidx.core.content.FileProvider;
 import org.json.JSONArray;
 import org.json.JSONObject;
+import java.io.ByteArrayOutputStream;
 import java.io.FileInputStream;
 import java.io.File;
 import java.io.FileOutputStream;
@@ -224,7 +225,7 @@ public final class MainActivity extends Activity {
             }
             return;
         }
-        list.addView(label(category == 1 ? "請在電腦上安裝桌面軟體。" : "請在支援的桌面瀏覽器安裝擴充套件。", 15, MUTED));
+        list.addView(label(category == 1 ? "請使用 Windows 版 TomStore 下載桌面應用程式。" : "請使用 Windows 版 TomStore 下載擴充套件。", 15, MUTED));
         int count = 0;
         for (int i = 0; i < software.length(); i++) {
             JSONObject row = software.optJSONObject(i);
@@ -235,22 +236,9 @@ public final class MainActivity extends Activity {
                     || !file.matches("[A-Za-z0-9_.-]+\\.(exe|msi|zip)")) continue;
             count++;
             card(row.optString("app"), row.optString("platform"), "版本 " + row.optString("versionName"),
-                    "下載", true, () -> downloadSoftware(url, file));
+                    "電腦下載", false, null);
         }
         if (count == 0) list.addView(label("此分類目前沒有已登錄的發行檔。", 15, MUTED));
-    }
-
-    private void downloadSoftware(String url, String filename) {
-        try {
-            DownloadManager.Request request = new DownloadManager.Request(Uri.parse(url));
-            request.setTitle(filename)
-                    .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
-                    .setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, filename);
-            getSystemService(DownloadManager.class).enqueue(request);
-            status.setText("已開始下載 " + filename);
-        } catch (RuntimeException error) {
-            status.setText("無法開始下載，請稍後重試。");
-        }
     }
 
     private void download(Apk apk) {
@@ -261,6 +249,7 @@ public final class MainActivity extends Activity {
         apkProgress.setVisibility(View.VISIBLE);
         worker.execute(() -> {
             File file = null;
+            String stage = "download";
             try {
                 File dir = new File(getCacheDir(), "installs");
                 if (!dir.isDirectory() && !dir.mkdirs()) throw new IOException("Cache unavailable");
@@ -291,15 +280,19 @@ public final class MainActivity extends Activity {
                     apkProgress.setIndeterminate(true);
                     status.setText("正在驗證 " + apk.app + "…");
                 });
+                stage = "sha256";
                 if (!hex(digest.digest()).equalsIgnoreCase(apk.hash)) throw new IOException("Hash mismatch");
+                stage = "package verification";
                 verify(apk, file);
-                String filename = saveToDownloads(apk, file);
+                String filename = saveVerifiedDownload(apk, file);
                 File verified = file;
                 runOnUiThread(() -> {
                     if (pendingFile != null) pendingFile.delete();
                     pending = apk;
                     pendingFile = verified;
-                    String instructions = "請開啟「檔案」App，進入「下載」，點選 " + filename + " 安裝。";
+                    String instructions = filename == null
+                            ? "APK 已驗證。這次無法存入「下載」資料夾，仍可按「立即安裝」。"
+                            : "請開啟「檔案」App，進入「下載」，點選 " + filename + " 安裝。";
                     setBusy(false, instructions);
                     new AlertDialog.Builder(this).setTitle("APK 下載完成")
                             .setMessage(instructions)
@@ -308,6 +301,7 @@ public final class MainActivity extends Activity {
                             .show();
                 });
             } catch (Exception error) {
+                Log.w("TomStore", apk.id + ": " + stage + " failed (" + error.getClass().getSimpleName() + ")");
                 if (file != null) file.delete();
                 runOnUiThread(() -> setBusy(false, "下載或驗證失敗，請重新檢查版本後再試。"));
             }
@@ -339,7 +333,7 @@ public final class MainActivity extends Activity {
             try (InputStream input = new FileInputStream(file);
                  OutputStream output = resolver.openOutputStream(saved)) {
                 if (output == null) throw new IOException("Downloads file unavailable");
-                input.transferTo(output);
+                copy(input, output, APK_LIMIT);
             }
             try (var row = resolver.query(saved, new String[] { MediaStore.Downloads.DISPLAY_NAME },
                     null, null, null)) {
@@ -352,6 +346,15 @@ public final class MainActivity extends Activity {
             return filename;
         } finally {
             if (!published) resolver.delete(saved, null, null);
+        }
+    }
+
+    private String saveVerifiedDownload(Apk apk, File file) {
+        try {
+            return saveToDownloads(apk, file);
+        } catch (IOException | IllegalArgumentException | SecurityException error) {
+            Log.w("TomStore", apk.id + ": save to Downloads failed (" + error.getClass().getSimpleName() + ")");
+            return null;
         }
     }
 
@@ -434,10 +437,20 @@ public final class MainActivity extends Activity {
     private static JSONArray catalog(String basename) throws Exception {
         HttpsURLConnection connection = open(RAW + basename, false);
         try (InputStream input = connection.getInputStream()) {
-            byte[] bytes = input.readNBytes(1024 * 1024 + 1);
-            if (bytes.length > 1024 * 1024) throw new IOException("Catalog too large");
-            return new JSONArray(new String(bytes, StandardCharsets.UTF_8));
+            ByteArrayOutputStream output = new ByteArrayOutputStream();
+            copy(input, output, 1024 * 1024);
+            return new JSONArray(new String(output.toByteArray(), StandardCharsets.UTF_8));
         } finally { connection.disconnect(); }
+    }
+
+    private static void copy(InputStream input, OutputStream output, long limit) throws IOException {
+        byte[] buffer = new byte[16384];
+        long total = 0;
+        for (int count; (count = input.read(buffer)) != -1;) {
+            total += count;
+            if (total > limit) throw new IOException("File exceeds size limit");
+            output.write(buffer, 0, count);
+        }
     }
 
     private static boolean hexHash(String value) { return value.matches("[a-fA-F0-9]{64}"); }
