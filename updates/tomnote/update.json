@@ -1,8 +1,8 @@
 {
   "packageId": "com.tomforge.tomnote",
-  "versionName": "0.5.0.0",
-  "versionCode": 9,
-  "apk": "TomNote-0.5.0.0.apk",
-  "sha256": "a3b6a6c5590bb8200c78d0a69bc28e2e39b999dc2cfd4beed3296b7cd1bcab37",
-  "url": "https://github.com/tom19961109/TomStore/releases/download/tomnote-android-v0.5.0.0/TomNote-0.5.0.0.apk"
+  "versionName": "0.6.0.0",
+  "versionCode": 10,
+  "apk": "TomNote-0.6.0.0.apk",
+  "sha256": "20b0cfce55657c102c58abbd4b602baa60709b286ed574be08506af987d344e1",
+  "url": "https://github.com/tom19961109/TomStore/releases/download/tomnote-android-v0.6.0.0/TomNote-0.6.0.0.apk"
 }
