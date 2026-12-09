@@ -30,6 +30,22 @@ Windows 版可查看 Android APK、桌面應用程式和擴充套件。Android �
 
 [桌面軟體及擴充套件發行清單](software.json)。Windows 安裝檔保留既有 Authenticode 簽章及公開校驗資料。
 
+### TomCode Windows 發布
+
+完成 TomCode 建置、簽章及安裝驗收後，在最新的 TomStore `main` 執行以下命令。發行說明檔提供 Markdown 條列。發布使用既有 GitHub 登入、TomForge 前端的 Wrangler 登入及 TomForge 公開簽章憑證。
+
+```powershell
+powershell -File scripts/Publish-TomCodeRelease.ps1 -Installer <安裝包路徑> -Notes <版本說明路徑> -Apply
+```
+
+命令從安裝包讀取四段版號，建立 GitHub Release 與 tag，上傳安裝包、SHA-256 和憑證。確認公開安裝包的版號、雜湊及簽章後，同步更新 TomStore 清單和 TomForge 作品頁。新版本列為「開發中」。執行時省略 `-Apply` 可先檢查本機安裝包及說明。
+
+若 Release 已發布，使用下列命令接續同步。重複執行時，已相符的版本不會再寫入。
+
+```powershell
+powershell -File scripts/Sync-TomCodeRelease.ps1 -Tag tomcode-windows-v1.1.2.0 -Apply
+```
+
 ## 建置與驗證
 
 Android 11／12 使用串流讀取版本清單及儲存已驗證的 APK。遇到下載失敗時，可在 adb logcat 的 TomStore 標籤查到失敗階段。
