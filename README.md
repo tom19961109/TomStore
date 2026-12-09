@@ -32,13 +32,13 @@ Windows 版可查看 Android APK、桌面應用程式和擴充套件。Android �
 
 ### TomCode Windows 發布
 
-完成 TomCode 建置、簽章及安裝驗收後，在最新的 TomStore `main` 執行以下命令。發行說明檔提供 Markdown 條列。發布使用既有 GitHub 登入、TomForge 前端的 Wrangler 登入及 TomForge 公開簽章憑證。
+完成 TomCode 建置、簽章及安裝驗收後，在最新的 TomStore `main` 執行以下命令。發行說明檔提供 Markdown 條列。發布使用既有 GitHub 登入及 TomForge 公開簽章憑證。
 
 ```powershell
 powershell -File scripts/Publish-TomCodeRelease.ps1 -Installer <安裝包路徑> -Notes <版本說明路徑> -Apply
 ```
 
-命令從安裝包讀取四段版號，建立 GitHub Release 與 tag，上傳安裝包、SHA-256 和憑證。確認公開安裝包的版號、雜湊及簽章後，同步更新 TomStore 清單和 TomForge 作品頁。新版本列為「開發中」。執行時省略 `-Apply` 可先檢查本機安裝包及說明。
+命令從安裝包讀取四段版號，建立 GitHub Release 與 tag，上傳安裝包、SHA-256 和憑證。公開 Release 會觸發後續的安裝包驗證及同步。新版本列為「開發中」。執行時省略 `-Apply` 可先檢查本機安裝包及說明。
 
 若 Release 已發布，使用下列命令接續同步。重複執行時，已相符的版本不會再寫入。
 
@@ -78,6 +78,20 @@ TomNote 的「檢查更新」讀取 [TomForge 更新清單](https://tomforge.com
 TomNote 的「檢查更新」讀取 [TomForge 更新清單](https://tomforge.com/downloads/tomnote/update.json)。TomStore 與官網提供相同的已簽章 APK。
 
 [瀏覽所有 APK 與舊版](https://github.com/tom19961109/TomStore/releases)
+
+## Release 自動同步
+
+各作品完成建置、簽章及安裝驗收後，將已驗證的安裝包放入 TomStore 的 GitHub Release 草稿，再公開該 Release。公開事件會觸發 [Sync published release](.github/workflows/release-sync.yml)，核對資產 SHA-256 和適用的套件檢查，先更新 TomStore 清單，再更新 TomForge 作品頁。新版登錄為「開發中」。Release 說明中的 Markdown 條列會帶入作品頁。
+
+目前接收以下公開發布標籤。
+
+- Android。TomStore、TomLink、TomRemote、TomLingo、TomNote、TomTranslate 使用 `<project>-android-v<四段版號>`。簽章、套件 ID 和架構組合沿用目前清單，多 ABI 同版一起登錄。
+- Windows。TomStore、TomCode、TomTrade、TomRPA 使用 `<project>-windows-v<四段版號>`。EXE 核對版號及 TomForge Authenticode。TomRPA ZIP 另核對內含的已簽章 EXE。
+- 擴充功能。TomBridge 使用 `tombridge-extension-v<四段版號>`，並核對 ZIP 裡的 manifest 版號。
+
+Actions 的 `Run workflow` 可對已公開的同一個 tag 重新驗證。勾選 `apply` 可補做同步，已相符的版本不會再次寫入。用 Actions 的預設 `GITHUB_TOKEN` 建立 Release 時，在同一個發布工作裡呼叫 `workflow_dispatch` 接續同步。專案來源 repo 的 tag 可照常保留。公開下載交付使用上述 TomStore Release，因此同步清單只需要一個發行來源。
+
+TomForge 以 GitHub OIDC 驗證工作流程的身分。新清單若與已登錄的簽章、架構、版號或公開附件不符，作業會回報錯誤。各 App 穩定更新端點依各自的穩定版驗收流程切換。
 
 ## 專案接入
 

@@ -4,7 +4,6 @@ param(
     [Parameter(Mandatory)][string] $Notes,
     [string] $Certificate = 'D:/workspace/TomStore/desktop/release/TomForge-Software-Signing.cer',
     [string] $SigningScript = 'D:/workspace/TomTrade/scripts/windows-signing.ps1',
-    [string] $TomForgeFrontend = 'D:/workspace/TomForge/frontend',
     [switch] $Apply
 )
 
@@ -27,9 +26,6 @@ if ($body -notmatch '(?m)^\s*[-*]\s+\S') { throw 'Supply a Markdown list of chan
 $tag = "tomcode-windows-v$version"
 Write-Output "$tag SHA-256 $hash"
 if (!$Apply) { return }
-if (!(Test-Path -LiteralPath (Join-Path $TomForgeFrontend 'node_modules/wrangler/bin/wrangler.js'))) {
-    throw 'Install the existing TomForge frontend dependencies before publishing.'
-}
 
 $env:GIT_TERMINAL_PROMPT = '0'
 $env:GCM_INTERACTIVE = 'Never'
@@ -55,6 +51,7 @@ $line = $null
 $api = 'https://api.github.com/repos/tom19961109/TomStore/releases'
 $release = Invoke-RestMethod "$($api)?per_page=100" -Headers $headers -TimeoutSec 30 |
     Where-Object tag_name -EQ $tag | Select-Object -First 1
+$alreadyPublished = $release -and !$release.draft
 $temp = Join-Path ([IO.Path]::GetTempPath()) ([guid]::NewGuid().ToString('N'))
 try {
     [void][IO.Directory]::CreateDirectory($temp)
@@ -86,7 +83,11 @@ try {
     }
     if ($release.draft -or !$release.prerelease -or $release.tag_name -ne $tag) { throw 'Unexpected release state.' }
     Write-Output $release.html_url
-    & (Join-Path $PSScriptRoot 'Sync-TomCodeRelease.ps1') -Tag $tag -TomForgeFrontend $TomForgeFrontend -SigningScript $SigningScript -Apply
+    if ($alreadyPublished) {
+        $dispatch = @{ ref='main'; inputs=@{ tag=$tag; apply='true' } }
+        Invoke-RestMethod 'https://api.github.com/repos/tom19961109/TomStore/actions/workflows/release-sync.yml/dispatches' -Headers $headers -Method Post -ContentType 'application/json' -Body ($dispatch | ConvertTo-Json -Compress) -TimeoutSec 30 | Out-Null
+    }
+    Write-Output 'TomStore and TomForge synchronization is queued in GitHub Actions.'
 } finally {
     if ($checksum -and (Test-Path -LiteralPath $checksum)) { Remove-Item -LiteralPath $checksum }
     if (Test-Path -LiteralPath $temp) { [IO.Directory]::Delete($temp) }

@@ -1,0 +1,53 @@
+name: Sync published release
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Published TomStore release tag
+        required: true
+        type: string
+      apply:
+        description: Write the store catalog and TomForge release table
+        required: true
+        type: boolean
+        default: false
+
+permissions: {}
+
+jobs:
+  sync:
+    if: github.event_name == 'release' || github.ref == 'refs/heads/main'
+    runs-on: windows-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+      id-token: write
+    env:
+      RELEASE_TAG: ${{ github.event.release.tag_name || inputs.tag }}
+      APPLY_RELEASE: ${{ github.event_name == 'release' || inputs.apply }}
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          ref: main
+          persist-credentials: false
+      - name: Prepare APK verification tools
+        if: contains(env.RELEASE_TAG, '-android-v')
+        shell: pwsh
+        run: |
+          $sdk = $env:ANDROID_HOME
+          if (!(Test-Path "$sdk/build-tools/36.0.0/aapt.exe")) {
+            & "$sdk/cmdline-tools/latest/bin/sdkmanager.bat" 'build-tools;36.0.0'
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+      - name: Verify and synchronize release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $parameters = @('scripts/sync-published-release.mjs', $env:RELEASE_TAG)
+          if ($env:APPLY_RELEASE -eq 'true') { $parameters += '--apply' }
+          node @parameters
+          exit $LASTEXITCODE
