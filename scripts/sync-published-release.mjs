@@ -213,6 +213,12 @@ async function syncWebsite(tag) {
       console.log('TomForge release row verified', data);
       return;
     }
+    if (result.status === 401) {
+      const claims = JSON.parse(Buffer.from(value.split('.')[1], 'base64url').toString('utf8'));
+      const fields = ['iss', 'aud', 'repository', 'repository_id', 'event_name', 'ref', 'workflow_ref'];
+      const details = Object.fromEntries(fields.map(field => [field, claims[field]]));
+      console.error('OIDC workflow identity rejected:', details, 'token lifetime seconds:', claims.exp - claims.iat);
+    }
     if (![409, 503].includes(result.status) || attempt === 5) throw new Error('TomForge HTTP ' + result.status + ': ' + data.detail);
     await new Promise(resolve => setTimeout(resolve, 15000));
   }
