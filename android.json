@@ -98,6 +98,24 @@
     "signerSha256": "221d085854d849f4213e64321fc9f1d35e8a330c7c434eea3aa71d1d92d31fb3"
   },
   {
+    "file": "TomRemote-Android-0.1.19.2.apk",
+    "url": "https://github.com/tom19961109/TomStore/releases/download/tomremote-android-v0.1.19.2/TomRemote-Android-0.1.19.2.apk",
+    "sha256": "1fe58fb4b09b7dc7d0b0ff4a61975349c881e7ad41559e689f2917d3fbc3cf80",
+    "tag": "tomremote-android-v0.1.19.2",
+    "versionName": "0.1.19.2",
+    "app": "TomRemote",
+    "packageId": "com.tomforge.tomremote",
+    "versionCode": 26,
+    "abis": [
+      "arm64-v8a",
+      "armeabi-v7a",
+      "x86",
+      "x86_64"
+    ],
+    "signerSha256": "de308d2303bf62e00d4c17f88c37483a9412d8b3c55f716acad975b04b5e157d",
+    "channel": "development"
+  },
+  {
     "app": "TomRemote",
     "packageId": "com.tomforge.tomremote",
     "versionName": "0.1.19.0",
