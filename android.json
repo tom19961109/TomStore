@@ -58,7 +58,7 @@
     "packageId": "com.tomforge.tomnote",
     "versionName": "0.7.1.0",
     "versionCode": 15,
-    "abis": [],
+    "abis": ["arm64-v8a", "armeabi-v7a", "x86", "x86_64"],
     "file": "TomNote-0.7.1.0.apk",
     "sha256": "08400d8c39a5a5bffaf4226661de13479f83f87f6cbc4665dfbad36518b0b222",
     "signerSha256": "221d085854d849f4213e64321fc9f1d35e8a330c7c434eea3aa71d1d92d31fb3",
