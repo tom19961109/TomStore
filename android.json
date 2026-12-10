@@ -13,6 +13,19 @@
     "channel": "development"
   },
   {
+    "file": "TomLingo-0.2.6.1.apk",
+    "url": "https://github.com/tom19961109/TomStore/releases/download/tomlingo-android-v0.2.6.1/TomLingo-0.2.6.1.apk",
+    "sha256": "908c039efd5aff53ebe8663bf0244ba6d507a449bc4dbb3b03d1a1d1dda57691",
+    "tag": "tomlingo-android-v0.2.6.1",
+    "versionName": "0.2.6.1",
+    "app": "TomLingo",
+    "packageId": "com.tomforge.tomlingo",
+    "versionCode": 20,
+    "abis": [],
+    "signerSha256": "2ff5212d1d3ddf79947e3b46d6c7d1e384a0b722f144f8ecb961f8f3aad84214",
+    "channel": "development"
+  },
+  {
     "app": "TomLingo",
     "packageId": "com.tomforge.tomlingo",
     "versionName": "0.2.6.0",
