@@ -17,7 +17,8 @@
         "file":  "TomCode-1.1.2.0-Windows-x64-Setup.exe",
         "sha256":  "df57df31b07dafeca3945aa7776837a1d9d4a5b1af6d7a5199b0036e8572d7e7",
         "tag":  "tomcode-windows-v1.1.2.0",
-        "url":  "https://github.com/tom19961109/TomStore/releases/download/tomcode-windows-v1.1.2.0/TomCode-1.1.2.0-Windows-x64-Setup.exe"
+        "url":  "https://github.com/tom19961109/TomStore/releases/download/tomcode-windows-v1.1.2.0/TomCode-1.1.2.0-Windows-x64-Setup.exe",
+        "channel":  "development"
     },
     {
         "app":  "TomBridge",
@@ -37,7 +38,8 @@
         "file":  "TomRpa-Windows-v0.2.1.0.zip",
         "sha256":  "d549db496e56165775e4177743807ee81a0ee779b74f1ac655bd9429bc6cb489",
         "tag":  "tomrpa-windows-v0.2.1.0",
-        "url":  "https://github.com/tom19961109/TomStore/releases/download/tomrpa-windows-v0.2.1.0/TomRpa-Windows-v0.2.1.0.zip"
+        "url":  "https://github.com/tom19961109/TomStore/releases/download/tomrpa-windows-v0.2.1.0/TomRpa-Windows-v0.2.1.0.zip",
+        "channel":  "development"
     },
     {
         "app":  "TomTrade",
@@ -47,6 +49,7 @@
         "file":  "TomTrade-0.4.1.0-setup-x64.exe",
         "sha256":  "1f739a3d1c3b0df2f0a748e694b2f46a52217813ed6cb4ebdebf5e11d6f9888e",
         "tag":  "tomtrade-windows-v0.4.1.0",
-        "url":  "https://github.com/tom19961109/TomStore/releases/download/tomtrade-windows-v0.4.1.0/TomTrade-0.4.1.0-setup-x64.exe"
+        "url":  "https://github.com/tom19961109/TomStore/releases/download/tomtrade-windows-v0.4.1.0/TomTrade-0.4.1.0-setup-x64.exe",
+        "channel":  "development"
     }
 ]
