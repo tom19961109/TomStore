@@ -3,6 +3,7 @@ package com.tomforge.tomstore;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.ContentValues;
+import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
@@ -73,6 +74,23 @@ public final class MainActivity extends Activity {
 
     private record Apk(String app, String id, String version, long code, String url, String hash, String signer, int rank) {}
 
+    private static final class CategoryTabs extends LinearLayout {
+        CategoryTabs(Context context) {
+            super(context);
+            setBaselineAligned(false);
+        }
+
+        @Override protected void onMeasure(int widthSpec, int heightSpec) {
+            super.onMeasure(widthSpec, heightSpec);
+            int rowHeight = MeasureSpec.makeMeasureSpec(getMeasuredHeight(), MeasureSpec.EXACTLY);
+            for (int i = 0; i < getChildCount(); i++) {
+                View tab = getChildAt(i);
+                int tabWidth = MeasureSpec.makeMeasureSpec(tab.getMeasuredWidth(), MeasureSpec.EXACTLY);
+                tab.measure(tabWidth, rowHeight);
+            }
+        }
+    }
+
     @Override public void onCreate(Bundle saved) {
         super.onCreate(saved);
         ScrollView scroll = new ScrollView(this);
@@ -98,15 +116,16 @@ public final class MainActivity extends Activity {
         brand.addView(title);
         page.addView(brand);
         page.addView(label("下載 App、桌面軟體與瀏覽器擴充套件", 15, MUTED));
-        LinearLayout tabs = new LinearLayout(this);
+        LinearLayout tabs = new CategoryTabs(this);
         String[] names = {"Android APK", "桌面軟體", "擴充套件"};
         for (int i = 0; i < names.length; i++) {
             int tab = i;
             Button button = actionButton(names[i]);
             categoryTabs[i] = button;
-            button.setAllCaps(false);
+            button.setGravity(Gravity.CENTER);
+            button.setPadding(dp(6), dp(8), dp(6), dp(8));
             button.setOnClickListener(v -> { category = tab; render(); });
-            LinearLayout.LayoutParams tabSize = new LinearLayout.LayoutParams(0, dp(46), 1);
+            LinearLayout.LayoutParams tabSize = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1);
             if (i > 0) tabSize.setMarginStart(dp(6));
             tabs.addView(button, tabSize);
         }
