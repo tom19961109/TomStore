@@ -1,13 +1,13 @@
 [
   {
-    "file": "TomLift-0.1.1.0.apk",
-    "url": "https://github.com/tom19961109/TomStore/releases/download/tomlift-android-v0.1.1.0/TomLift-0.1.1.0.apk",
-    "sha256": "547c62ceae9991449db9755406b22e6e85ec1e8800bbaa38c3ea67db36a843c6",
-    "tag": "tomlift-android-v0.1.1.0",
-    "versionName": "0.1.1.0",
+    "file": "TomLift-0.1.1.1.apk",
+    "url": "https://github.com/tom19961109/TomStore/releases/download/tomlift-android-v0.1.1.1/TomLift-0.1.1.1.apk",
+    "sha256": "274bfb5cd1d38fa08bd5aee3b9de01d529d4ce00f194fa985a955ef2f13d6730",
+    "tag": "tomlift-android-v0.1.1.1",
+    "versionName": "0.1.1.1",
     "app": "TomLift",
     "packageId": "com.tomforge.lift",
-    "versionCode": 4,
+    "versionCode": 5,
     "abis": [],
     "signerSha256": "a7cea6983632c2bacde877c728c6cc3ee0d1bfc7afc78b131dfb5a6c2f99b2a0",
     "channel": "development"
