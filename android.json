@@ -2,14 +2,14 @@
   {
     "app": "TomLift",
     "packageId": "com.tomforge.lift",
-    "versionName": "0.1.0.1",
-    "versionCode": 2,
+    "versionName": "0.1.0.2",
+    "versionCode": 3,
     "abis": [],
-    "file": "TomLift-0.1.0.1.apk",
-    "sha256": "d6537593d8a2f8888eac8fbb8701f45531e9f0b999cfa8398f737d36be9f5191",
+    "file": "TomLift-0.1.0.2.apk",
+    "sha256": "d2f5f16b9ad655a14a9b4d9d0d932449ee7cd888eda8328e2d73ddd83a1fff9c",
     "signerSha256": "a7cea6983632c2bacde877c728c6cc3ee0d1bfc7afc78b131dfb5a6c2f99b2a0",
-    "tag": "tomlift-android-v0.1.0.1",
-    "url": "https://github.com/tom19961109/TomStore/releases/download/tomlift-android-v0.1.0.1/TomLift-0.1.0.1.apk"
+    "tag": "tomlift-android-v0.1.0.2",
+    "url": "https://github.com/tom19961109/TomStore/releases/download/tomlift-android-v0.1.0.2/TomLift-0.1.0.2.apk"
   },
   {
     "app": "TomLingo",
