@@ -8,6 +8,8 @@ TomStore 是 Android 下載 App。第一次安裝後，可在 App 內瀏覽 Andr
 
 作品以卡片顯示。Android 卡片列出發行與安裝狀態，桌面與擴充套件卡片列出支援平台和版號，下載操作置於卡片底部。
 
+Android 版 1.1.2.0 新增「穩定版本／開發版本」篩選，開啟 App 時預設顯示穩定版本。各通道可保留自己的最新版。TomStore 同步 GitHub 發行時依 prerelease 狀態分類。缺少 channel 欄位的舊目錄項目視為穩定版。
+
 Android 版 1.1.1.1 讓上方分類標籤自動換行，三個按鈕保持等高並將文字置中，適用於窄螢幕及放大的系統字體。
 
 ## Windows 版
@@ -58,6 +60,7 @@ Android 11／12 使用串流讀取版本清單及儲存已驗證的 APK。遇到
 
 | 版本 | 狀態 | 安裝檔 | 功能變更 |
 |---|---|---|---|
+| 1.1.2.0 | 開發中 | [APK](https://github.com/tom19961109/TomStore/releases/download/tomstore-android-v1.1.2.0/TomStore-1.1.2.0.apk) | 穩定版本／開發版本篩選，預設顯示穩定版 |
 | 1.1.1.1 | 開發中 | [APK](https://github.com/tom19961109/TomStore/releases/download/tomstore-android-v1.1.1.1/TomStore-1.1.1.1.apk) | Android APK、桌面軟體及擴充套件按鈕等高對齊，標籤置中換行 |
 | 1.1.1.0 | 穩定版本 | [APK](https://github.com/tom19961109/TomStore/releases/download/tomstore-android-v1.1.1.0/TomStore-1.1.1.0.apk) | Android 11／12 串流相容性、已驗證 APK 的安裝備援、桌面與擴充套件由 Windows 版下載 |
 | 1.1.0.0 | 歷史版本 | [APK](https://github.com/tom19961109/TomStore/releases/download/tomstore-android-v1.1.0.0/TomStore-1.1.0.0.apk) | 作品卡片、分類導覽、Tom 系列圖示 |

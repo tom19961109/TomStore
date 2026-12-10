@@ -27,6 +27,15 @@ test('updates APK variants together and preserves other projects', () => {
   assert.throws(() => planCatalog(previous, release, [{ ...next[0], signerSha256: 'c'.repeat(64) }, next[1]]), /signing/);
 });
 
+test('development release retains the stable APK variants', () => {
+  const development = { ...release, channel: 'development' };
+  const offers = next.map(row => ({ ...row, channel: 'development' }));
+  assert.deepEqual(planCatalog(previous, development, offers), [...offers, ...previous]);
+  assert.equal(planCatalog([...offers, ...previous], development, offers), 'current');
+  const promoted = next.map(row => ({ ...row, channel: 'stable' }));
+  assert.deepEqual(planCatalog([...offers, ...previous], release, promoted), promoted);
+});
+
 test('replay does not rewrite a matching release or downgrade a newer one', () => {
   assert.equal(planCatalog(next, release, next), 'current');
   assert.equal(planCatalog(next, parseTag('tomtranslate-android-v1.0.7.0'), previous), 'stale');

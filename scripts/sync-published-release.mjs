@@ -19,6 +19,7 @@ const projects = {
   'tomrpa-windows': ['TomRPA', '.zip'],
   'tombridge-extension': ['TomBridge', '.zip'],
   'tomstore-android': ['TomStore', '.apk', 'com.tomforge.tomstore'],
+  'tomlift-android': ['TomLift', '.apk', 'com.tomforge.lift'],
   'tomremote-android': ['TomRemote', '.apk', 'com.tomforge.tomremote'],
   'tomlink-android': ['TomLink', '.apk', 'com.tomforge.tomlink'],
   'tomlingo-android': ['TomLingo', '.apk', 'com.tomforge.tomlingo'],
@@ -52,26 +53,33 @@ function currentEntries(rows, release) {
     row.app === release.app && row.category === release.category);
 }
 
+const channel = row => row.channel === 'development' ? 'development' : 'stable';
+
 export function planCatalog(rows, release, verified) {
-  const old = currentEntries(rows, release);
-  if (!old.length) throw new Error('This product has no approved TomStore catalog entry.');
+  const product = currentEntries(rows, release);
+  if (!product.length) throw new Error('This product has no approved TomStore catalog entry.');
+  const old = product.filter(row => channel(row) === channel(release));
   if (old.some(row => compare(row.versionName, release.version) > 0)) return 'stale';
-  const current = old.filter(row => row.versionName === release.version);
+  const current = product.filter(row => row.versionName === release.version);
   if (current.length) {
     const matches = current.length === verified.length && current.every(row =>
       verified.some(item => item.tag === row.tag && item.file === row.file && item.url === row.url && item.sha256 === row.sha256));
     if (!matches) throw new Error('The same version already has different catalog assets.');
-    return 'current';
+    if (current.every(row => channel(row) === channel(release))) return 'current';
   }
   if (release.packageId) {
+    const newest = product.reduce((a, b) => compare(a.versionName, b.versionName) > 0 ? a : b);
+    const reference = old.length ? old : product.filter(row => row.versionName === newest.versionName);
     const groups = new Map(verified.map(item => [abiKey(item), item]));
-    if (groups.size !== old.length || groups.size !== verified.length || old.some(row => {
+    if (groups.size !== reference.length || groups.size !== verified.length || reference.some(row => {
       const next = groups.get(abiKey(row));
-      return !next || next.signerSha256 !== row.signerSha256 || next.versionCode <= row.versionCode;
+      return !next || next.signerSha256 !== row.signerSha256 ||
+        Math.sign(next.versionCode - row.versionCode) !== Math.sign(compare(release.version, row.versionName));
     })) throw new Error('Android signing, architecture coverage, or versionCode differs from the approved channel.');
   }
-  const first = rows.indexOf(old[0]);
-  return [...rows.slice(0, first), ...verified, ...rows.slice(first).filter(row => !old.includes(row))];
+  const replaced = new Set([...old, ...current]);
+  const first = rows.indexOf(product[0]);
+  return [...rows.slice(0, first), ...verified, ...rows.slice(first).filter(row => !replaced.has(row))];
 }
 
 const token = () => process.env.GH_TOKEN || '';
@@ -235,16 +243,18 @@ async function run(tag, apply) {
   }
   const path = release.packageId ? 'android.json' : 'software.json';
   const [data, catalog] = await Promise.all([github('/releases/tags/' + tag), readCatalog(path)]);
+  release.channel = data.prerelease ? 'development' : 'stable';
   const old = currentEntries(catalog.rows, release);
   if (!old.length) throw new Error('No approved catalog entry for ' + release.app);
-  if (old.some(row => compare(row.versionName, release.version) > 0)) {
-    console.log('This release is older than the current catalog.');
+  if (old.some(row => channel(row) === channel(release) && compare(row.versionName, release.version) > 0)) {
+    console.log('This release is older than the current catalog channel.');
     return;
   }
   if (apply && (!token() || !process.env.ACTIONS_ID_TOKEN_REQUEST_URL || !process.env.ACTIONS_ID_TOKEN_REQUEST_TOKEN)) {
     throw new Error('Applying the release requires the TomStore GitHub Actions job.');
   }
-  const entries = await verifyAssets(releaseAssets(data, release), release, old);
+  const entries = (await verifyAssets(releaseAssets(data, release), release, old))
+    .map(row => ({ ...row, channel: release.channel }));
   let source = catalog;
   for (let attempt = 0; attempt < 3; attempt++) {
     const plan = planCatalog(source.rows, release, entries);

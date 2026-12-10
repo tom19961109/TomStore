@@ -67,12 +67,14 @@ public final class MainActivity extends Activity {
     private ProgressBar apkProgress;
     private Button refresh;
     private final Button[] categoryTabs = new Button[3];
+    private final Button[] channelTabs = new Button[2];
+    private boolean development;
     private boolean busy;
     private int category;
     private Apk pending;
     private File pendingFile;
 
-    private record Apk(String app, String id, String version, long code, String url, String hash, String signer, int rank) {}
+    private record Apk(String app, String id, String version, long code, String url, String hash, String signer, int rank, boolean development) {}
 
     private static final class CategoryTabs extends LinearLayout {
         CategoryTabs(Context context) {
@@ -133,6 +135,22 @@ public final class MainActivity extends Activity {
         tabsSize.topMargin = dp(16);
         tabsSize.bottomMargin = dp(10);
         page.addView(tabs, tabsSize);
+        LinearLayout channels = new CategoryTabs(this);
+        String[] channelNames = {"穩定版本", "開發版本"};
+        for (int i = 0; i < channelNames.length; i++) {
+            boolean preview = i == 1;
+            Button button = actionButton(channelNames[i]);
+            channelTabs[i] = button;
+            button.setGravity(Gravity.CENTER);
+            button.setPadding(dp(6), dp(6), dp(6), dp(6));
+            button.setOnClickListener(v -> { development = preview; render(); });
+            LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1);
+            if (i > 0) params.setMarginStart(dp(6));
+            channels.addView(button, params);
+        }
+        LinearLayout.LayoutParams channelsSize = new LinearLayout.LayoutParams(-1, -2);
+        channelsSize.bottomMargin = dp(10);
+        page.addView(channels, channelsSize);
         refresh = actionButton("檢查更新");
         refresh.setOnClickListener(v -> refresh());
         refresh.setTextColor(DARK);
@@ -149,7 +167,7 @@ public final class MainActivity extends Activity {
         page.addView(list);
         var cache = getPreferences(MODE_PRIVATE);
         long age = System.currentTimeMillis() - cache.getLong("lastChecked", 0);
-        if (age >= 0 && age < CATALOG_AGE_MS) {
+        if (cache.getInt("catalogSchema", 0) == 1 && age >= 0 && age < CATALOG_AGE_MS) {
             try {
                 apks.putAll(compatibleApks(new JSONArray(cache.getString("android", "[]"))));
                 software = new JSONArray(cache.getString("software", "[]"));
@@ -182,7 +200,7 @@ public final class MainActivity extends Activity {
                     apks.putAll(next);
                     software = entries;
                     getPreferences(MODE_PRIVATE).edit().putString("android", rows.toString())
-                            .putString("software", entries.toString())
+                            .putString("software", entries.toString()).putInt("catalogSchema", 1)
                             .putLong("lastChecked", System.currentTimeMillis()).apply();
                     setBusy(false, "");
                 });
@@ -206,10 +224,12 @@ public final class MainActivity extends Activity {
                     if (rank < 0 || code < 1 || !id.matches("[a-zA-Z0-9_.]+")
                             || !version.matches("[0-9]+(?:\\.[0-9]+){3}") || !hexHash(hash) || !hexHash(signer)
                             || !url.matches(RELEASES.replace(".", "\\.") + "[a-z0-9.-]+/[A-Za-z0-9_.-]+\\.apk")) continue;
-                    Apk item = new Apk(row.getString("app"), id, version, code, url, hash, signer, rank);
-                    Apk current = next.get(id);
+                    boolean preview = isDevelopment(row);
+                    Apk item = new Apk(row.getString("app"), id, version, code, url, hash, signer, rank, preview);
+                    String key = id + "/" + preview;
+                    Apk current = next.get(key);
                     if (current == null || code > current.code || (code == current.code && rank < current.rank)) {
-                        next.put(id, item);
+                        next.put(key, item);
                     }
                 }
         return next;
@@ -225,30 +245,44 @@ public final class MainActivity extends Activity {
         return -1;
     }
 
+    private static boolean isDevelopment(JSONObject row) {
+        return "development".equals(row.optString("channel"));
+    }
+
+    private void markSelected(Button button, boolean selected) {
+        button.setSelected(selected);
+        button.setTextColor(selected ? Color.WHITE : DARK);
+        button.setBackground(panel(selected ? DARK : 0xffe7ede6, 12, Color.TRANSPARENT));
+    }
+
     private void render() {
         for (int i = 0; i < categoryTabs.length; i++) {
-            boolean selected = i == category;
-            categoryTabs[i].setSelected(selected);
-            categoryTabs[i].setTextColor(selected ? Color.WHITE : DARK);
-            categoryTabs[i].setBackground(panel(selected ? DARK : 0xffe7ede6, 12, Color.TRANSPARENT));
+            markSelected(categoryTabs[i], i == category);
         }
+        markSelected(channelTabs[0], !development);
+        markSelected(channelTabs[1], development);
         list.removeAllViews();
         if (category == 0) {
-            if (apks.isEmpty() && !busy) list.addView(label("目前沒有可下載的相容 APK。", 15, MUTED));
+            boolean any = false;
             for (Apk apk : apks.values()) {
+                if (apk.development != development) continue;
+                any = true;
                 PackageInfo installed = installed(apk.id);
                 String current = installed == null ? "尚未安裝" : "已安裝 " + installed.versionName;
                 boolean canInstall = installed == null || installed.getLongVersionCode() < apk.code;
-                String action = installed == null ? "下載 APK" : canInstall ? "下載更新" : "已是最新版";
+                String action = installed == null ? "下載 APK" : canInstall ? "下載更新"
+                        : installed.getLongVersionCode() > apk.code ? "已安裝較新版本" : "已是最新版";
                 card(apk.app, "發行版 " + apk.version, current, action, canInstall, () -> download(apk));
             }
+            if (!any && !busy) list.addView(label("此發行通道沒有相容的 APK。", 15, MUTED));
             return;
         }
         list.addView(label(category == 1 ? "請使用 Windows 版 TomStore 下載桌面應用程式。" : "請使用 Windows 版 TomStore 下載擴充套件。", 15, MUTED));
         int count = 0;
         for (int i = 0; i < software.length(); i++) {
             JSONObject row = software.optJSONObject(i);
-            if (row == null || !row.optString("category").equals(category == 1 ? "desktop" : "extension")) continue;
+            if (row == null || isDevelopment(row) != development ||
+                    !row.optString("category").equals(category == 1 ? "desktop" : "extension")) continue;
             String url = row.optString("url");
             String file = row.optString("file");
             if (!url.startsWith(RELEASES) || !url.endsWith("/" + file)
