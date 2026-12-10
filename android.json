@@ -54,6 +54,19 @@
     "signerSha256": "221d085854d849f4213e64321fc9f1d35e8a330c7c434eea3aa71d1d92d31fb3"
   },
   {
+    "app": "TomNote",
+    "packageId": "com.tomforge.tomnote",
+    "versionName": "0.7.1.0",
+    "versionCode": 15,
+    "abis": [],
+    "file": "TomNote-0.7.1.0.apk",
+    "sha256": "08400d8c39a5a5bffaf4226661de13479f83f87f6cbc4665dfbad36518b0b222",
+    "signerSha256": "221d085854d849f4213e64321fc9f1d35e8a330c7c434eea3aa71d1d92d31fb3",
+    "tag": "tomnote-android-v0.7.1.0",
+    "url": "https://github.com/tom19961109/TomStore/releases/download/tomnote-android-v0.7.1.0/TomNote-0.7.1.0.apk",
+    "channel": "development"
+  },
+  {
     "app": "TomRemote",
     "packageId": "com.tomforge.tomremote",
     "versionName": "0.1.19.0",
