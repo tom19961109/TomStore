@@ -70,16 +70,16 @@
     "url": "https://github.com/tom19961109/TomStore/releases/download/tomremote-android-v0.1.19.0/TomRemote-Android-0.1.19.0.apk"
   },
   {
+    "file": "TomStore-1.1.1.1.apk",
+    "url": "https://github.com/tom19961109/TomStore/releases/download/tomstore-android-v1.1.1.1/TomStore-1.1.1.1.apk",
+    "sha256": "814b25b0b7cdabfdf4872dedddf1bafc66e89122e4ad188e4a10c899091bbbb8",
+    "tag": "tomstore-android-v1.1.1.1",
+    "versionName": "1.1.1.1",
     "app": "TomStore",
     "packageId": "com.tomforge.tomstore",
-    "versionName": "1.1.1.0",
-    "versionCode": 4,
+    "versionCode": 5,
     "abis": [],
-    "file": "TomStore-1.1.1.0.apk",
-    "sha256": "8034d66fa3afd2e492b7c4c2a10c7ccb9a3d64a463818b73ca2929bc874d85c0",
-    "signerSha256": "31cf218a44836b032cecb672495709cc067b1699c55c72e6a2f4bb22967f4c35",
-    "tag": "tomstore-android-v1.1.1.0",
-    "url": "https://github.com/tom19961109/TomStore/releases/download/tomstore-android-v1.1.1.0/TomStore-1.1.1.0.apk"
+    "signerSha256": "31cf218a44836b032cecb672495709cc067b1699c55c72e6a2f4bb22967f4c35"
   },
   {
     "app": "TomTranslate",
