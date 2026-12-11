@@ -8,8 +8,12 @@ import android.content.Intent;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.content.pm.Signature;
+import android.graphics.Canvas;
 import android.graphics.Color;
+import android.graphics.Paint;
+import android.graphics.RectF;
 import android.graphics.Typeface;
+import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.os.Build;
@@ -22,6 +26,7 @@ import android.view.Gravity;
 import android.view.View;
 import android.view.WindowInsets;
 import android.widget.Button;
+import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
@@ -64,7 +69,14 @@ public final class MainActivity extends Activity {
     private JSONArray software = new JSONArray();
     private LinearLayout list;
     private TextView status;
-    private ProgressBar apkProgress;
+    private FrameLayout cardProgress;
+    private ProgressBar cardSpinner;
+    private DownloadRing cardRing;
+    private TextView cardProgressText;
+    private Apk activeDownload;
+    private Apk failedDownload;
+    private int downloadPercent = -1;
+    private String downloadLabel = "";
     private Button refresh;
     private final Button[] categoryTabs = new Button[3];
     private final Button[] channelTabs = new Button[2];
@@ -106,18 +118,22 @@ public final class MainActivity extends Activity {
             page.setPadding(dp(18) + bars.left, dp(18) + bars.top, dp(18) + bars.right, dp(22) + bars.bottom);
             return insets;
         });
-        TextView title = label("TomStore", 32, DARK);
+        TextView title = label("TomStore", 26, DARK);
         title.setTypeface(null, Typeface.BOLD);
         LinearLayout brand = new LinearLayout(this);
         brand.setGravity(Gravity.CENTER_VERTICAL);
         ImageView logo = new ImageView(this);
         logo.setImageResource(R.mipmap.tomstore_icon);
-        LinearLayout.LayoutParams logoSize = new LinearLayout.LayoutParams(dp(48), dp(48));
+        LinearLayout.LayoutParams logoSize = new LinearLayout.LayoutParams(dp(40), dp(40));
         logoSize.setMarginEnd(dp(10));
         brand.addView(logo, logoSize);
-        brand.addView(title);
+        brand.addView(title, new LinearLayout.LayoutParams(0, -2, 1));
+        refresh = actionButton("檢查更新");
+        refresh.setOnClickListener(v -> refresh());
+        refresh.setTextColor(DARK);
+        refresh.setBackground(panel(Color.WHITE, 12, 0xffdce6de));
+        brand.addView(refresh, new LinearLayout.LayoutParams(-2, dp(44)));
         page.addView(brand);
-        page.addView(label("下載 App、桌面軟體與瀏覽器擴充套件", 15, MUTED));
         LinearLayout tabs = new CategoryTabs(this);
         String[] names = {"Android APK", "桌面軟體", "擴充套件"};
         for (int i = 0; i < names.length; i++) {
@@ -132,8 +148,8 @@ public final class MainActivity extends Activity {
             tabs.addView(button, tabSize);
         }
         LinearLayout.LayoutParams tabsSize = new LinearLayout.LayoutParams(-1, -2);
-        tabsSize.topMargin = dp(16);
-        tabsSize.bottomMargin = dp(10);
+        tabsSize.topMargin = dp(12);
+        tabsSize.bottomMargin = dp(6);
         page.addView(tabs, tabsSize);
         LinearLayout channels = new CategoryTabs(this);
         String[] channelNames = {"穩定版本", "開發版本"};
@@ -149,20 +165,12 @@ public final class MainActivity extends Activity {
             channels.addView(button, params);
         }
         LinearLayout.LayoutParams channelsSize = new LinearLayout.LayoutParams(-1, -2);
-        channelsSize.bottomMargin = dp(10);
+        channelsSize.bottomMargin = dp(4);
         page.addView(channels, channelsSize);
-        refresh = actionButton("檢查更新");
-        refresh.setOnClickListener(v -> refresh());
-        refresh.setTextColor(DARK);
-        refresh.setBackground(panel(Color.WHITE, 12, 0xffdce6de));
-        page.addView(refresh, new LinearLayout.LayoutParams(-2, dp(44)));
         status = label("", 14, MUTED);
         status.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
+        status.setVisibility(View.GONE);
         page.addView(status);
-        apkProgress = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
-        apkProgress.setContentDescription("APK 下載進度");
-        apkProgress.setVisibility(View.GONE);
-        page.addView(apkProgress, new LinearLayout.LayoutParams(-1, -2));
         list = column();
         page.addView(list);
         var cache = getPreferences(MODE_PRIVATE);
@@ -262,17 +270,22 @@ public final class MainActivity extends Activity {
         markSelected(channelTabs[0], !development);
         markSelected(channelTabs[1], development);
         list.removeAllViews();
+        cardProgress = null;
+        cardProgressText = null;
         if (category == 0) {
             boolean any = false;
             for (Apk apk : apks.values()) {
                 if (apk.development != development) continue;
                 any = true;
                 PackageInfo installed = installed(apk.id);
-                String current = installed == null ? "尚未安裝" : "已安裝 " + installed.versionName;
-                boolean canInstall = installed == null || installed.getLongVersionCode() < apk.code;
-                String action = installed == null ? "下載 APK" : canInstall ? "下載更新"
-                        : installed.getLongVersionCode() > apk.code ? "已安裝較新版本" : "已是最新版";
-                card(apk.app, "發行版 " + apk.version, current, action, canInstall, () -> download(apk));
+                boolean updateAvailable = installed != null && installed.getLongVersionCode() < apk.code;
+                boolean canInstall = installed == null || updateAvailable;
+                String version = updateAvailable ? installed.versionName + " → " + apk.version
+                        : "版本 " + (installed == null ? apk.version : installed.versionName);
+                String action = installed == null ? "下載" : updateAvailable ? "可更新" : "已安裝";
+                Drawable icon = installed == null || installed.applicationInfo == null ? null
+                        : installed.applicationInfo.loadIcon(getPackageManager());
+                card(apk.app, version, action, canInstall, apk, icon);
             }
             if (!any && !busy) list.addView(label("此發行通道沒有相容的 APK。", 15, MUTED));
             return;
@@ -288,18 +301,19 @@ public final class MainActivity extends Activity {
             if (!url.startsWith(RELEASES) || !url.endsWith("/" + file)
                     || !file.matches("[A-Za-z0-9_.-]+\\.(exe|msi|zip)")) continue;
             count++;
-            card(row.optString("app"), row.optString("platform"), "版本 " + row.optString("versionName"),
-                    "電腦下載", false, null);
+            card(row.optString("app"), row.optString("platform") + " · " + row.optString("versionName"),
+                    "", false, null, null);
         }
         if (count == 0) list.addView(label("此分類目前沒有已登錄的發行檔。", 15, MUTED));
     }
 
     private void download(Apk apk) {
         if (busy) return;
-        setBusy(true, "正在下載 " + apk.app + "…");
-        apkProgress.setProgress(0);
-        apkProgress.setIndeterminate(true);
-        apkProgress.setVisibility(View.VISIBLE);
+        activeDownload = apk;
+        failedDownload = null;
+        downloadPercent = -1;
+        downloadLabel = "準備下載";
+        setBusy(true, "");
         worker.execute(() -> {
             File file = null;
             String stage = "download";
@@ -312,7 +326,7 @@ public final class MainActivity extends Activity {
                 try (InputStream input = connection.getInputStream(); FileOutputStream output = new FileOutputStream(file)) {
                     long expected = connection.getContentLengthLong();
                     if (expected > APK_LIMIT) throw new IOException("APK too large");
-                    runOnUiThread(() -> apkProgress.setIndeterminate(expected <= 0));
+                    runOnUiThread(() -> showDownloadProgress(0, expected));
                     byte[] buffer = new byte[65536];
                     long total = 0;
                     long lastUpdate = android.os.SystemClock.elapsedRealtime();
@@ -323,15 +337,14 @@ public final class MainActivity extends Activity {
                         if (now - lastUpdate >= 200) {
                             lastUpdate = now;
                             long downloaded = total;
-                            runOnUiThread(() -> showDownloadProgress(apk.app, downloaded, expected));
+                            runOnUiThread(() -> showDownloadProgress(downloaded, expected));
                         }
                         digest.update(buffer, 0, n);
                         output.write(buffer, 0, n);
                     }
                 } finally { connection.disconnect(); }
                 runOnUiThread(() -> {
-                    apkProgress.setIndeterminate(true);
-                    status.setText("正在驗證 " + apk.app + "…");
+                    setDownloadProgress(-1, "驗證中");
                 });
                 stage = "sha256";
                 if (!hex(digest.digest()).equalsIgnoreCase(apk.hash)) throw new IOException("Hash mismatch");
@@ -346,7 +359,8 @@ public final class MainActivity extends Activity {
                     String instructions = filename == null
                             ? "APK 已驗證。這次無法存入「下載」資料夾，仍可按「立即安裝」。"
                             : "請開啟「檔案」App，進入「下載」，點選 " + filename + " 安裝。";
-                    setBusy(false, instructions);
+                    activeDownload = null;
+                    setBusy(false, "");
                     new AlertDialog.Builder(this).setTitle("APK 下載完成")
                             .setMessage(instructions)
                             .setNegativeButton("知道了", null)
@@ -356,19 +370,92 @@ public final class MainActivity extends Activity {
             } catch (Exception error) {
                 Log.w("TomStore", apk.id + ": " + stage + " failed (" + error.getClass().getSimpleName() + ")");
                 if (file != null) file.delete();
-                runOnUiThread(() -> setBusy(false, "下載或驗證失敗，請重新檢查版本後再試。"));
+                runOnUiThread(() -> {
+                    activeDownload = null;
+                    failedDownload = apk;
+                    setBusy(false, "");
+                });
             }
         });
     }
 
-    private void showDownloadProgress(String app, long downloaded, long expected) {
+    private void showDownloadProgress(long downloaded, long expected) {
         if (expected > 0) {
             int percent = (int) Math.min(100, downloaded * 100 / expected);
-            apkProgress.setProgress(percent, true);
-            status.setText("正在下載 " + app + " · " + percent + "%");
+            setDownloadProgress(percent, percent + "%");
         } else {
-            status.setText(String.format(Locale.ROOT, "正在下載 %s · %.1f MiB", app, downloaded / 1048576.0));
+            setDownloadProgress(-1, downloaded == 0 ? "下載中"
+                    : String.format(Locale.ROOT, "%.1f MB", downloaded / 1_000_000.0));
         }
+    }
+
+    private void setDownloadProgress(int percent, String message) {
+        downloadPercent = percent;
+        downloadLabel = message;
+        if (cardProgress == null) return;
+        cardSpinner.setVisibility(percent < 0 ? View.VISIBLE : View.INVISIBLE);
+        cardRing.setVisibility(percent < 0 ? View.INVISIBLE : View.VISIBLE);
+        if (percent >= 0) cardRing.setPercent(percent);
+        cardProgressText.setText(message);
+        cardProgress.setContentDescription(activeDownload.app + " 下載進度 " + message);
+    }
+
+    private static final class DownloadRing extends View {
+        private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final RectF arc = new RectF();
+        private int percent;
+
+        DownloadRing(Context context) {
+            super(context);
+            paint.setStyle(Paint.Style.STROKE);
+            paint.setStrokeCap(Paint.Cap.ROUND);
+        }
+
+        void setPercent(int value) {
+            percent = value;
+            invalidate();
+        }
+
+        @Override protected void onDraw(Canvas canvas) {
+            super.onDraw(canvas);
+            float stroke = Math.min(getWidth(), getHeight()) / 7f;
+            float radius = (Math.min(getWidth(), getHeight()) - stroke) / 2f;
+            float x = getWidth() / 2f;
+            float y = getHeight() / 2f;
+            paint.setStrokeWidth(stroke);
+            paint.setColor(0xffa8bbae);
+            canvas.drawCircle(x, y, radius, paint);
+            if (percent > 0) {
+                paint.setColor(DARK);
+                arc.set(x - radius, y - radius, x + radius, y + radius);
+                canvas.drawArc(arc, -90, percent * 3.6f, false, paint);
+            }
+        }
+    }
+
+    private View downloadIndicator() {
+        LinearLayout indicator = new LinearLayout(this);
+        indicator.setGravity(Gravity.CENTER);
+        indicator.setPadding(dp(9), 0, dp(9), 0);
+        indicator.setMinimumHeight(dp(44));
+        indicator.setBackground(panel(0xffe7ede6, 12, Color.TRANSPARENT));
+
+        cardProgress = new FrameLayout(this);
+        cardProgress.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_YES);
+        cardSpinner = new ProgressBar(this);
+        cardSpinner.setIndeterminateTintList(android.content.res.ColorStateList.valueOf(DARK));
+        cardSpinner.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        cardRing = new DownloadRing(this);
+        cardRing.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        cardProgress.addView(cardSpinner, new FrameLayout.LayoutParams(-1, -1));
+        cardProgress.addView(cardRing, new FrameLayout.LayoutParams(-1, -1));
+        indicator.addView(cardProgress, new LinearLayout.LayoutParams(dp(24), dp(24)));
+        cardProgressText = label("", 13, DARK);
+        LinearLayout.LayoutParams textSize = new LinearLayout.LayoutParams(-2, -2);
+        textSize.setMarginStart(dp(6));
+        indicator.addView(cardProgressText, textSize);
+        setDownloadProgress(downloadPercent, downloadLabel);
+        return indicator;
     }
 
     private String saveToDownloads(Apk apk, File file) throws IOException {
@@ -517,69 +604,76 @@ public final class MainActivity extends Activity {
     private void setBusy(boolean value, String message) {
         busy = value;
         refresh.setEnabled(!value);
-        if (!value) apkProgress.setVisibility(View.GONE);
         status.setText(message);
+        status.setVisibility(message.isEmpty() ? View.GONE : View.VISIBLE);
         render();
     }
 
-    private void card(String name, String subtitle, String detail, String action, boolean downloadable, Runnable click) {
+    private void card(String name, String version, String action, boolean downloadable, Apk apk, Drawable icon) {
         LinearLayout card = column();
-        card.setPadding(dp(16), dp(15), dp(16), dp(14));
+        card.setPadding(dp(12), dp(10), dp(12), dp(10));
         card.setBackground(panel(Color.WHITE, 18, 0xffdce6de));
 
-        LinearLayout heading = new LinearLayout(this);
-        heading.setGravity(Gravity.CENTER_VERTICAL);
-        String markText = name.replaceFirst("^Tom", "");
-        if (markText.isEmpty()) markText = name;
-        String initials = markText.substring(0, Math.min(2, markText.length())).toUpperCase(Locale.ROOT);
-        TextView mark = label(initials, 16, DARK);
-        mark.setGravity(Gravity.CENTER);
-        mark.setTypeface(null, Typeface.BOLD);
-        mark.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-        int tile = switch (category) {
-            case 1 -> 0xfff3e4ca;
-            case 2 -> 0xffe9e3f1;
-            default -> 0xffdceadf;
-        };
-        mark.setBackground(panel(tile, 14, Color.TRANSPARENT));
-        LinearLayout.LayoutParams markSize = new LinearLayout.LayoutParams(dp(48), dp(48));
-        markSize.setMarginEnd(dp(12));
-        heading.addView(mark, markSize);
+        LinearLayout row = new LinearLayout(this);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setBaselineAligned(false);
+        View artwork;
+        if (icon != null) {
+            ImageView image = new ImageView(this);
+            image.setImageDrawable(icon);
+            image.setScaleType(ImageView.ScaleType.FIT_CENTER);
+            artwork = image;
+        } else {
+            String markText = name.replaceFirst("^Tom", "");
+            if (markText.isEmpty()) markText = name;
+            String initials = markText.substring(0, Math.min(2, markText.length())).toUpperCase(Locale.ROOT);
+            TextView mark = label(initials, 15, DARK);
+            mark.setGravity(Gravity.CENTER);
+            mark.setTypeface(null, Typeface.BOLD);
+            int tile = switch (category) {
+                case 1 -> 0xfff3e4ca;
+                case 2 -> 0xffe9e3f1;
+                default -> 0xffdceadf;
+            };
+            mark.setBackground(panel(tile, 12, Color.TRANSPARENT));
+            artwork = mark;
+        }
+        artwork.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        LinearLayout.LayoutParams artSize = new LinearLayout.LayoutParams(dp(42), dp(42));
+        artSize.setMarginEnd(dp(10));
+        row.addView(artwork, artSize);
 
+        boolean failed = apk != null && apk.equals(failedDownload);
         LinearLayout labels = column();
-        TextView title = label(name, 19, INK);
+        TextView title = label(name, 17, INK);
         title.setTypeface(null, Typeface.BOLD);
         labels.addView(title);
-        labels.addView(label(subtitle, 14, MUTED));
-        heading.addView(labels, new LinearLayout.LayoutParams(0, -2, 1));
-        card.addView(heading);
+        labels.addView(label(failed ? "下載或驗證失敗" : version, 13, failed ? 0xffa13927 : MUTED));
+        row.addView(labels, new LinearLayout.LayoutParams(0, -2, 1));
 
-        View divider = new View(this);
-        divider.setBackgroundColor(0xffe5ebe5);
-        LinearLayout.LayoutParams dividerSize = new LinearLayout.LayoutParams(-1, dp(1));
-        dividerSize.topMargin = dp(13);
-        dividerSize.bottomMargin = dp(9);
-        card.addView(divider, dividerSize);
-
-        LinearLayout footer = new LinearLayout(this);
-        footer.setGravity(Gravity.CENTER_VERTICAL);
-        footer.addView(label(detail, 14, MUTED), new LinearLayout.LayoutParams(0, -2, 1));
-        if (downloadable) {
-            Button button = actionButton(action);
+        View control = null;
+        if (apk != null && apk.equals(activeDownload)) {
+            control = downloadIndicator();
+        } else if (downloadable) {
+            Button button = actionButton(failed ? "重試" : action);
             button.setEnabled(!busy);
             button.setTextColor(busy ? MUTED : Color.WHITE);
             button.setBackground(panel(busy ? 0xffe7ede6 : DARK, 12, Color.TRANSPARENT));
-            button.setOnClickListener(v -> click.run());
-            footer.addView(button, new LinearLayout.LayoutParams(-2, dp(44)));
-        } else {
-            TextView badge = label(action, 13, DARK);
-            badge.setPadding(dp(10), dp(7), dp(10), dp(7));
-            badge.setBackground(panel(0xffe7ede6, 10, Color.TRANSPARENT));
-            footer.addView(badge);
+            button.setOnClickListener(v -> download(apk));
+            control = button;
+        } else if (!action.isEmpty()) {
+            TextView badge = label(action, 12, MUTED);
+            badge.setPadding(dp(7), dp(5), dp(7), dp(5));
+            control = badge;
         }
-        card.addView(footer);
+        if (control != null) {
+            LinearLayout.LayoutParams size = new LinearLayout.LayoutParams(-2, downloadable ? dp(44) : -2);
+            size.setMarginStart(dp(5));
+            row.addView(control, size);
+        }
+        card.addView(row);
         LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(-1, -2);
-        params.topMargin = dp(12);
+        params.topMargin = dp(8);
         list.addView(card, params);
     }
 
