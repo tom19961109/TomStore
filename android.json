@@ -114,14 +114,14 @@
     "signerSha256": "de308d2303bf62e00d4c17f88c37483a9412d8b3c55f716acad975b04b5e157d"
   },
   {
-    "file": "TomStore-1.1.2.1.apk",
-    "url": "https://github.com/tom19961109/TomStore/releases/download/tomstore-android-v1.1.2.1/TomStore-1.1.2.1.apk",
-    "sha256": "9df8cf6ea11d1986ce2673fa1a5809d1a9253b32dcef96eed3ae731369d73b70",
-    "tag": "tomstore-android-v1.1.2.1",
-    "versionName": "1.1.2.1",
+    "file": "TomStore-1.2.1.0.apk",
+    "url": "https://github.com/tom19961109/TomStore/releases/download/tomstore-android-v1.2.1.0/TomStore-1.2.1.0.apk",
+    "sha256": "022f3704f6f4faf3d1a250ee0f1206ecfd7d9b53a8bf5d3ea99c971698a030e8",
+    "tag": "tomstore-android-v1.2.1.0",
+    "versionName": "1.2.1.0",
     "app": "TomStore",
     "packageId": "com.tomforge.tomstore",
-    "versionCode": 7,
+    "versionCode": 9,
     "abis": [],
     "signerSha256": "31cf218a44836b032cecb672495709cc067b1699c55c72e6a2f4bb22967f4c35",
     "channel": "development"
