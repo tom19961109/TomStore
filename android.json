@@ -1,189 +1,206 @@
-[
-  {
-    "file": "TomLife-0.3.6.0.apk",
-    "url": "https://github.com/tom19961109/TomStore/releases/download/tomlife-android-v0.3.6.0/TomLife-0.3.6.0.apk",
-    "sha256": "7ffd704ea75077ec0475ed9c848b6f5a5ce5bf90115314a4891c78c59ed7ee2b",
-    "tag": "tomlife-android-v0.3.6.0",
-    "versionName": "0.3.6.0",
-    "app": "TomLife",
-    "packageId": "com.tomforge.lift",
-    "versionCode": 21,
-    "abis": [],
-    "signerSha256": "a7cea6983632c2bacde877c728c6cc3ee0d1bfc7afc78b131dfb5a6c2f99b2a0",
-    "channel": "development"
-  },
-  {
-    "file": "TomLingo-0.2.6.1.apk",
-    "url": "https://github.com/tom19961109/TomStore/releases/download/tomlingo-android-v0.2.6.1/TomLingo-0.2.6.1.apk",
-    "sha256": "908c039efd5aff53ebe8663bf0244ba6d507a449bc4dbb3b03d1a1d1dda57691",
-    "tag": "tomlingo-android-v0.2.6.1",
-    "versionName": "0.2.6.1",
-    "app": "TomLingo",
-    "packageId": "com.tomforge.tomlingo",
-    "versionCode": 20,
-    "abis": [],
-    "signerSha256": "2ff5212d1d3ddf79947e3b46d6c7d1e384a0b722f144f8ecb961f8f3aad84214",
-    "channel": "development"
-  },
-  {
-    "app": "TomLingo",
-    "packageId": "com.tomforge.tomlingo",
-    "versionName": "0.2.6.0",
-    "versionCode": 19,
-    "abis": [],
-    "file": "TomLingo-0.2.6.0.apk",
-    "sha256": "319f9b3124508734eb8654919b85a52b4d5acdb47412b26026a4fb191edb6602",
-    "signerSha256": "2ff5212d1d3ddf79947e3b46d6c7d1e384a0b722f144f8ecb961f8f3aad84214",
-    "tag": "tomlingo-android-v0.2.6.0",
-    "url": "https://github.com/tom19961109/TomStore/releases/download/tomlingo-android-v0.2.6.0/TomLingo-0.2.6.0.apk"
-  },
-  {
-    "file": "TomLink-Android-1.0.0.1.apk",
-    "url": "https://github.com/tom19961109/TomStore/releases/download/tomlink-android-v1.0.0.1/TomLink-Android-1.0.0.1.apk",
-    "sha256": "7aa9012e4ba3a946c05b22dc2dd3ef91480d117af2db39f03b2c0337f807d39a",
-    "tag": "tomlink-android-v1.0.0.1",
-    "versionName": "1.0.0.1",
-    "app": "TomLink",
-    "packageId": "com.tomforge.tomlink",
-    "versionCode": 15,
-    "abis": [],
-    "signerSha256": "05877b12205ab6824875b5e8ed864dbaa0746a99855fcaa7cce37b3d19f21738",
-    "channel": "development"
-  },
-  {
-    "app": "TomLink",
-    "packageId": "com.tomforge.tomlink",
-    "versionName": "1.0.0.0",
-    "versionCode": 14,
-    "abis": [],
-    "file": "TomLink-Android-preview.apk",
-    "sha256": "d7bd0bde727773550c2c8664978d26ca10f0e7e3252ec7b032707faf971e519a",
-    "signerSha256": "05877b12205ab6824875b5e8ed864dbaa0746a99855fcaa7cce37b3d19f21738",
-    "tag": "tomlink-android-v1.0.0.0",
-    "url": "https://github.com/tom19961109/TomStore/releases/download/tomlink-android-v1.0.0.0/TomLink-Android-preview.apk"
-  },
-  {
-    "file": "TomNote-0.7.1.1.apk",
-    "url": "https://github.com/tom19961109/TomStore/releases/download/tomnote-android-v0.7.1.1/TomNote-0.7.1.1.apk",
-    "sha256": "c4ad2e1555ceebf52d99168c0024d13c1ccf530ef0f089bde2e0d31c16513f8f",
-    "tag": "tomnote-android-v0.7.1.1",
-    "versionName": "0.7.1.1",
-    "app": "TomNote",
-    "packageId": "com.tomforge.tomnote",
-    "versionCode": 16,
-    "abis": [
-      "arm64-v8a",
-      "armeabi-v7a",
-      "x86",
-      "x86_64"
-    ],
-    "signerSha256": "221d085854d849f4213e64321fc9f1d35e8a330c7c434eea3aa71d1d92d31fb3",
-    "channel": "development"
-  },
-  {
-    "file": "TomNote-0.7.0.0.apk",
-    "url": "https://github.com/tom19961109/TomStore/releases/download/tomnote-android-v0.7.0.0/TomNote-0.7.0.0.apk",
-    "sha256": "e73b105855d9394ab42ec973c2746da109cbb0528dca693ee9d075e909e2f8fd",
-    "tag": "tomnote-android-v0.7.0.0",
-    "versionName": "0.7.0.0",
-    "app": "TomNote",
-    "packageId": "com.tomforge.tomnote",
-    "versionCode": 14,
-    "abis": [
-      "arm64-v8a",
-      "armeabi-v7a",
-      "x86",
-      "x86_64"
-    ],
-    "signerSha256": "221d085854d849f4213e64321fc9f1d35e8a330c7c434eea3aa71d1d92d31fb3"
-  },
-  {
-    "file": "TomRemote-Android-0.1.19.2.apk",
-    "url": "https://github.com/tom19961109/TomStore/releases/download/tomremote-android-v0.1.19.2/TomRemote-Android-0.1.19.2.apk",
-    "sha256": "1fe58fb4b09b7dc7d0b0ff4a61975349c881e7ad41559e689f2917d3fbc3cf80",
-    "tag": "tomremote-android-v0.1.19.2",
-    "versionName": "0.1.19.2",
-    "app": "TomRemote",
-    "packageId": "com.tomforge.tomremote",
-    "versionCode": 26,
-    "abis": [
-      "arm64-v8a",
-      "armeabi-v7a",
-      "x86",
-      "x86_64"
-    ],
-    "signerSha256": "de308d2303bf62e00d4c17f88c37483a9412d8b3c55f716acad975b04b5e157d",
-    "channel": "development"
-  },
-  {
-    "app": "TomRemote",
-    "packageId": "com.tomforge.tomremote",
-    "versionName": "0.1.19.0",
-    "versionCode": 24,
-    "abis": [
-      "arm64-v8a",
-      "armeabi-v7a",
-      "x86",
-      "x86_64"
-    ],
-    "file": "TomRemote-Android-0.1.19.0.apk",
-    "sha256": "d901068798f3cdd4ab2e3e397a59383f6104d5e202617a14dbf5d4b4a4fc1897",
-    "signerSha256": "de308d2303bf62e00d4c17f88c37483a9412d8b3c55f716acad975b04b5e157d",
-    "tag": "tomremote-android-v0.1.19.0",
-    "url": "https://github.com/tom19961109/TomStore/releases/download/tomremote-android-v0.1.19.0/TomRemote-Android-0.1.19.0.apk"
-  },
-  {
-    "file": "TomStore-1.1.2.1.apk",
-    "url": "https://github.com/tom19961109/TomStore/releases/download/tomstore-android-v1.1.2.1/TomStore-1.1.2.1.apk",
-    "sha256": "9df8cf6ea11d1986ce2673fa1a5809d1a9253b32dcef96eed3ae731369d73b70",
-    "tag": "tomstore-android-v1.1.2.1",
-    "versionName": "1.1.2.1",
-    "app": "TomStore",
-    "packageId": "com.tomforge.tomstore",
-    "versionCode": 7,
-    "abis": [],
-    "signerSha256": "31cf218a44836b032cecb672495709cc067b1699c55c72e6a2f4bb22967f4c35",
-    "channel": "development"
-  },
-  {
-    "app": "TomStore",
-    "packageId": "com.tomforge.tomstore",
-    "versionName": "1.1.1.0",
-    "versionCode": 4,
-    "abis": [],
-    "file": "TomStore-1.1.1.0.apk",
-    "sha256": "8034d66fa3afd2e492b7c4c2a10c7ccb9a3d64a463818b73ca2929bc874d85c0",
-    "signerSha256": "31cf218a44836b032cecb672495709cc067b1699c55c72e6a2f4bb22967f4c35",
-    "tag": "tomstore-android-v1.1.1.0",
-    "url": "https://github.com/tom19961109/TomStore/releases/download/tomstore-android-v1.1.1.0/TomStore-1.1.1.0.apk",
-    "channel": "stable"
-  },
-  {
-    "app": "TomTranslate",
-    "packageId": "com.tomforge.tomtranslate",
-    "versionName": "1.0.7.0",
-    "versionCode": 10,
-    "abis": [
-      "arm64-v8a"
-    ],
-    "file": "TomTranslate-Android-v1.0.7.0-arm64-v8a.apk",
-    "sha256": "001336c5c3926042f282d865eb18d865f79b527848b78fe188b7051634551eac",
-    "signerSha256": "3c73771d6e1f3c84ea9d94649465fe217ec51c9e77f36fc03dd8a1df5e02c722",
-    "tag": "tomtranslate-android-v1.0.7.0",
-    "url": "https://github.com/tom19961109/TomStore/releases/download/tomtranslate-android-v1.0.7.0/TomTranslate-Android-v1.0.7.0-arm64-v8a.apk"
-  },
-  {
-    "app": "TomTranslate",
-    "packageId": "com.tomforge.tomtranslate",
-    "versionName": "1.0.7.0",
-    "versionCode": 10,
-    "abis": [
-      "x86_64"
-    ],
-    "file": "TomTranslate-Android-v1.0.7.0-x86_64.apk",
-    "sha256": "7fa88495b3f9578e6285dfe2a21f067e18720b5896a7075efb6de0a4ca73179d",
-    "signerSha256": "3c73771d6e1f3c84ea9d94649465fe217ec51c9e77f36fc03dd8a1df5e02c722",
-    "tag": "tomtranslate-android-v1.0.7.0",
-    "url": "https://github.com/tom19961109/TomStore/releases/download/tomtranslate-android-v1.0.7.0/TomTranslate-Android-v1.0.7.0-x86_64.apk"
-  }
-]
+{
+    "value":  [
+                  {
+                      "file":  "TomLife-0.3.7.0.apk",
+                      "url":  "https://github.com/tom19961109/TomStore/releases/download/tomlife-android-v0.3.7.0/TomLife-0.3.7.0.apk",
+                      "sha256":  "20670e2870c22d9cc7bacc37a5f956f2b42f99d93d86fe902e67993f5b6acaa6",
+                      "tag":  "tomlife-android-v0.3.7.0",
+                      "versionName":  "0.3.7.0",
+                      "app":  "TomLife",
+                      "packageId":  "com.tomforge.lift",
+                      "versionCode":  24,
+                      "abis":  [
+
+                               ],
+                      "signerSha256":  "a7cea6983632c2bacde877c728c6cc3ee0d1bfc7afc78b131dfb5a6c2f99b2a0",
+                      "channel":  "development"
+                  },
+                  {
+                      "file":  "TomLingo-0.2.6.1.apk",
+                      "url":  "https://github.com/tom19961109/TomStore/releases/download/tomlingo-android-v0.2.6.1/TomLingo-0.2.6.1.apk",
+                      "sha256":  "908c039efd5aff53ebe8663bf0244ba6d507a449bc4dbb3b03d1a1d1dda57691",
+                      "tag":  "tomlingo-android-v0.2.6.1",
+                      "versionName":  "0.2.6.1",
+                      "app":  "TomLingo",
+                      "packageId":  "com.tomforge.tomlingo",
+                      "versionCode":  20,
+                      "abis":  [
+
+                               ],
+                      "signerSha256":  "2ff5212d1d3ddf79947e3b46d6c7d1e384a0b722f144f8ecb961f8f3aad84214",
+                      "channel":  "development"
+                  },
+                  {
+                      "app":  "TomLingo",
+                      "packageId":  "com.tomforge.tomlingo",
+                      "versionName":  "0.2.6.0",
+                      "versionCode":  19,
+                      "abis":  [
+
+                               ],
+                      "file":  "TomLingo-0.2.6.0.apk",
+                      "sha256":  "319f9b3124508734eb8654919b85a52b4d5acdb47412b26026a4fb191edb6602",
+                      "signerSha256":  "2ff5212d1d3ddf79947e3b46d6c7d1e384a0b722f144f8ecb961f8f3aad84214",
+                      "tag":  "tomlingo-android-v0.2.6.0",
+                      "url":  "https://github.com/tom19961109/TomStore/releases/download/tomlingo-android-v0.2.6.0/TomLingo-0.2.6.0.apk"
+                  },
+                  {
+                      "file":  "TomLink-Android-1.0.0.1.apk",
+                      "url":  "https://github.com/tom19961109/TomStore/releases/download/tomlink-android-v1.0.0.1/TomLink-Android-1.0.0.1.apk",
+                      "sha256":  "7aa9012e4ba3a946c05b22dc2dd3ef91480d117af2db39f03b2c0337f807d39a",
+                      "tag":  "tomlink-android-v1.0.0.1",
+                      "versionName":  "1.0.0.1",
+                      "app":  "TomLink",
+                      "packageId":  "com.tomforge.tomlink",
+                      "versionCode":  15,
+                      "abis":  [
+
+                               ],
+                      "signerSha256":  "05877b12205ab6824875b5e8ed864dbaa0746a99855fcaa7cce37b3d19f21738",
+                      "channel":  "development"
+                  },
+                  {
+                      "app":  "TomLink",
+                      "packageId":  "com.tomforge.tomlink",
+                      "versionName":  "1.0.0.0",
+                      "versionCode":  14,
+                      "abis":  [
+
+                               ],
+                      "file":  "TomLink-Android-preview.apk",
+                      "sha256":  "d7bd0bde727773550c2c8664978d26ca10f0e7e3252ec7b032707faf971e519a",
+                      "signerSha256":  "05877b12205ab6824875b5e8ed864dbaa0746a99855fcaa7cce37b3d19f21738",
+                      "tag":  "tomlink-android-v1.0.0.0",
+                      "url":  "https://github.com/tom19961109/TomStore/releases/download/tomlink-android-v1.0.0.0/TomLink-Android-preview.apk"
+                  },
+                  {
+                      "file":  "TomNote-0.7.1.1.apk",
+                      "url":  "https://github.com/tom19961109/TomStore/releases/download/tomnote-android-v0.7.1.1/TomNote-0.7.1.1.apk",
+                      "sha256":  "c4ad2e1555ceebf52d99168c0024d13c1ccf530ef0f089bde2e0d31c16513f8f",
+                      "tag":  "tomnote-android-v0.7.1.1",
+                      "versionName":  "0.7.1.1",
+                      "app":  "TomNote",
+                      "packageId":  "com.tomforge.tomnote",
+                      "versionCode":  16,
+                      "abis":  [
+                                   "arm64-v8a",
+                                   "armeabi-v7a",
+                                   "x86",
+                                   "x86_64"
+                               ],
+                      "signerSha256":  "221d085854d849f4213e64321fc9f1d35e8a330c7c434eea3aa71d1d92d31fb3",
+                      "channel":  "development"
+                  },
+                  {
+                      "file":  "TomNote-0.7.0.0.apk",
+                      "url":  "https://github.com/tom19961109/TomStore/releases/download/tomnote-android-v0.7.0.0/TomNote-0.7.0.0.apk",
+                      "sha256":  "e73b105855d9394ab42ec973c2746da109cbb0528dca693ee9d075e909e2f8fd",
+                      "tag":  "tomnote-android-v0.7.0.0",
+                      "versionName":  "0.7.0.0",
+                      "app":  "TomNote",
+                      "packageId":  "com.tomforge.tomnote",
+                      "versionCode":  14,
+                      "abis":  [
+                                   "arm64-v8a",
+                                   "armeabi-v7a",
+                                   "x86",
+                                   "x86_64"
+                               ],
+                      "signerSha256":  "221d085854d849f4213e64321fc9f1d35e8a330c7c434eea3aa71d1d92d31fb3"
+                  },
+                  {
+                      "file":  "TomRemote-Android-0.1.19.2.apk",
+                      "url":  "https://github.com/tom19961109/TomStore/releases/download/tomremote-android-v0.1.19.2/TomRemote-Android-0.1.19.2.apk",
+                      "sha256":  "1fe58fb4b09b7dc7d0b0ff4a61975349c881e7ad41559e689f2917d3fbc3cf80",
+                      "tag":  "tomremote-android-v0.1.19.2",
+                      "versionName":  "0.1.19.2",
+                      "app":  "TomRemote",
+                      "packageId":  "com.tomforge.tomremote",
+                      "versionCode":  26,
+                      "abis":  [
+                                   "arm64-v8a",
+                                   "armeabi-v7a",
+                                   "x86",
+                                   "x86_64"
+                               ],
+                      "signerSha256":  "de308d2303bf62e00d4c17f88c37483a9412d8b3c55f716acad975b04b5e157d",
+                      "channel":  "development"
+                  },
+                  {
+                      "app":  "TomRemote",
+                      "packageId":  "com.tomforge.tomremote",
+                      "versionName":  "0.1.19.0",
+                      "versionCode":  24,
+                      "abis":  [
+                                   "arm64-v8a",
+                                   "armeabi-v7a",
+                                   "x86",
+                                   "x86_64"
+                               ],
+                      "file":  "TomRemote-Android-0.1.19.0.apk",
+                      "sha256":  "d901068798f3cdd4ab2e3e397a59383f6104d5e202617a14dbf5d4b4a4fc1897",
+                      "signerSha256":  "de308d2303bf62e00d4c17f88c37483a9412d8b3c55f716acad975b04b5e157d",
+                      "tag":  "tomremote-android-v0.1.19.0",
+                      "url":  "https://github.com/tom19961109/TomStore/releases/download/tomremote-android-v0.1.19.0/TomRemote-Android-0.1.19.0.apk"
+                  },
+                  {
+                      "file":  "TomStore-1.1.2.1.apk",
+                      "url":  "https://github.com/tom19961109/TomStore/releases/download/tomstore-android-v1.1.2.1/TomStore-1.1.2.1.apk",
+                      "sha256":  "9df8cf6ea11d1986ce2673fa1a5809d1a9253b32dcef96eed3ae731369d73b70",
+                      "tag":  "tomstore-android-v1.1.2.1",
+                      "versionName":  "1.1.2.1",
+                      "app":  "TomStore",
+                      "packageId":  "com.tomforge.tomstore",
+                      "versionCode":  7,
+                      "abis":  [
+
+                               ],
+                      "signerSha256":  "31cf218a44836b032cecb672495709cc067b1699c55c72e6a2f4bb22967f4c35",
+                      "channel":  "development"
+                  },
+                  {
+                      "app":  "TomStore",
+                      "packageId":  "com.tomforge.tomstore",
+                      "versionName":  "1.1.1.0",
+                      "versionCode":  4,
+                      "abis":  [
+
+                               ],
+                      "file":  "TomStore-1.1.1.0.apk",
+                      "sha256":  "8034d66fa3afd2e492b7c4c2a10c7ccb9a3d64a463818b73ca2929bc874d85c0",
+                      "signerSha256":  "31cf218a44836b032cecb672495709cc067b1699c55c72e6a2f4bb22967f4c35",
+                      "tag":  "tomstore-android-v1.1.1.0",
+                      "url":  "https://github.com/tom19961109/TomStore/releases/download/tomstore-android-v1.1.1.0/TomStore-1.1.1.0.apk",
+                      "channel":  "stable"
+                  },
+                  {
+                      "app":  "TomTranslate",
+                      "packageId":  "com.tomforge.tomtranslate",
+                      "versionName":  "1.0.7.0",
+                      "versionCode":  10,
+                      "abis":  [
+                                   "arm64-v8a"
+                               ],
+                      "file":  "TomTranslate-Android-v1.0.7.0-arm64-v8a.apk",
+                      "sha256":  "001336c5c3926042f282d865eb18d865f79b527848b78fe188b7051634551eac",
+                      "signerSha256":  "3c73771d6e1f3c84ea9d94649465fe217ec51c9e77f36fc03dd8a1df5e02c722",
+                      "tag":  "tomtranslate-android-v1.0.7.0",
+                      "url":  "https://github.com/tom19961109/TomStore/releases/download/tomtranslate-android-v1.0.7.0/TomTranslate-Android-v1.0.7.0-arm64-v8a.apk"
+                  },
+                  {
+                      "app":  "TomTranslate",
+                      "packageId":  "com.tomforge.tomtranslate",
+                      "versionName":  "1.0.7.0",
+                      "versionCode":  10,
+                      "abis":  [
+                                   "x86_64"
+                               ],
+                      "file":  "TomTranslate-Android-v1.0.7.0-x86_64.apk",
+                      "sha256":  "7fa88495b3f9578e6285dfe2a21f067e18720b5896a7075efb6de0a4ca73179d",
+                      "signerSha256":  "3c73771d6e1f3c84ea9d94649465fe217ec51c9e77f36fc03dd8a1df5e02c722",
+                      "tag":  "tomtranslate-android-v1.0.7.0",
+                      "url":  "https://github.com/tom19961109/TomStore/releases/download/tomtranslate-android-v1.0.7.0/TomTranslate-Android-v1.0.7.0-x86_64.apk"
+                  }
+              ],
+    "Count":  13
+}
