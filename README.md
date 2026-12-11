@@ -1,6 +1,6 @@
 # TomStore
 
-TomStore 是 Android 下載 App。第一次安裝後，可在 App 內瀏覽 Android APK、桌面軟體及瀏覽器擴充套件三個分類。啟動時優先使用最近 24 小時的靜態清單快取，手動按「檢查更新」可立即讀取 GitHub 上的清單。Android 分類用卡片顯示每個軟體。有新版時，名稱旁會出現「可更新」。下載與驗證進度以原卡片內的圓圈顯示，失敗可在同一張卡片重試。驗證通過後，APK 保存到「檔案」App 的「下載」資料夾，完成提示會顯示實際檔名，也可按「立即安裝」開啟 Android 系統安裝器。若系統無法寫入「下載」，仍可從已驗證的暫存 APK 立即安裝。
+TomStore 是 Android 下載 App。第一次安裝後，可在 App 內瀏覽 Android APK、桌面軟體及瀏覽器擴充套件三個分類。啟動時優先使用最近 24 小時的靜態清單快取，手動按「檢查更新」可立即讀取 GitHub 上的清單。Android 分類用卡片顯示每個軟體。有新版時，名稱旁會出現「可更新」。下載時，原按鈕切換成「停止」，左邊的圓圈持續轉動，並在中央顯示百分比。停止後可重新下載，失敗也可在同一張卡片重試。驗證通過後，APK 保存到「檔案」App 的「下載」資料夾，完成提示會顯示實際檔名，也可按「立即安裝」開啟 Android 系統安裝器。若系統無法寫入「下載」，仍可從已驗證的暫存 APK 立即安裝。
 
 [下載 TomStore Android APK](https://github.com/tom19961109/TomStore/releases/download/tomstore-android-v1.1.1.0/TomStore-1.1.1.0.apk) · [TomForge 作品頁](https://tomforge.com/projects/tomstore)
 

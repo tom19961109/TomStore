@@ -26,10 +26,8 @@ import android.view.Gravity;
 import android.view.View;
 import android.view.WindowInsets;
 import android.widget.Button;
-import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
-import android.widget.ProgressBar;
 import android.widget.ScrollView;
 import android.widget.TextView;
 import androidx.core.content.FileProvider;
@@ -69,11 +67,9 @@ public final class MainActivity extends Activity {
     private JSONArray software = new JSONArray();
     private LinearLayout list;
     private TextView status;
-    private FrameLayout cardProgress;
-    private ProgressBar cardSpinner;
-    private DownloadRing cardRing;
-    private TextView cardProgressText;
-    private Apk activeDownload;
+    private DownloadRing cardProgress;
+    private Button stopButton;
+    private Download activeDownload;
     private Apk failedDownload;
     private int downloadPercent = -1;
     private String downloadLabel = "";
@@ -87,6 +83,46 @@ public final class MainActivity extends Activity {
     private File pendingFile;
 
     private record Apk(String app, String id, String version, long code, String url, String hash, String signer, int rank, boolean development) {}
+
+    private static final class Download {
+        final Apk apk;
+        private volatile boolean cancelled;
+        private boolean saving;
+        private HttpsURLConnection connection;
+
+        Download(Apk apk) { this.apk = apk; }
+
+        synchronized void attach(HttpsURLConnection value) throws IOException {
+            check();
+            connection = value;
+        }
+
+        synchronized void detach(HttpsURLConnection value) {
+            if (connection == value) connection = null;
+        }
+
+        void check() throws IOException {
+            if (cancelled) throw new IOException("Download stopped");
+        }
+
+        synchronized boolean canStop() { return !cancelled && !saving; }
+
+        synchronized void beginSaving() throws IOException {
+            check();
+            saving = true;
+        }
+
+        void stop() {
+            HttpsURLConnection current;
+            synchronized (this) {
+                if (!canStop()) return;
+                cancelled = true;
+                current = connection;
+            }
+            // Closing a connection must not block the UI thread.
+            if (current != null) new Thread(current::disconnect, "TomStore download stop").start();
+        }
+    }
 
     private static final class CategoryTabs extends LinearLayout {
         CategoryTabs(Context context) {
@@ -271,7 +307,7 @@ public final class MainActivity extends Activity {
         markSelected(channelTabs[1], development);
         list.removeAllViews();
         cardProgress = null;
-        cardProgressText = null;
+        stopButton = null;
         if (category == 0) {
             boolean any = false;
             for (Apk apk : apks.values()) {
@@ -309,7 +345,8 @@ public final class MainActivity extends Activity {
 
     private void download(Apk apk) {
         if (busy) return;
-        activeDownload = apk;
+        Download task = new Download(apk);
+        activeDownload = task;
         failedDownload = null;
         downloadPercent = -1;
         downloadLabel = "準備下載";
@@ -318,38 +355,48 @@ public final class MainActivity extends Activity {
             File file = null;
             String stage = "download";
             try {
+                task.check();
                 File dir = new File(getCacheDir(), "installs");
                 if (!dir.isDirectory() && !dir.mkdirs()) throw new IOException("Cache unavailable");
                 file = File.createTempFile("tomstore-", ".apk", dir);
                 MessageDigest digest = MessageDigest.getInstance("SHA-256");
-                HttpsURLConnection connection = open(apk.url, true);
+                HttpsURLConnection connection = open(apk.url, task);
                 try (InputStream input = connection.getInputStream(); FileOutputStream output = new FileOutputStream(file)) {
                     long expected = connection.getContentLengthLong();
                     if (expected > APK_LIMIT) throw new IOException("APK too large");
-                    runOnUiThread(() -> showDownloadProgress(0, expected));
+                    runOnUiThread(() -> { if (activeDownload == task && !task.cancelled) showDownloadProgress(0, expected); });
                     byte[] buffer = new byte[65536];
                     long total = 0;
                     long lastUpdate = android.os.SystemClock.elapsedRealtime();
                     for (int n; (n = input.read(buffer)) != -1;) {
+                        task.check();
                         total += n;
                         if (total > APK_LIMIT) throw new IOException("APK too large");
                         long now = android.os.SystemClock.elapsedRealtime();
                         if (now - lastUpdate >= 200) {
                             lastUpdate = now;
                             long downloaded = total;
-                            runOnUiThread(() -> showDownloadProgress(downloaded, expected));
+                            runOnUiThread(() -> { if (activeDownload == task && !task.cancelled) showDownloadProgress(downloaded, expected); });
                         }
                         digest.update(buffer, 0, n);
                         output.write(buffer, 0, n);
                     }
-                } finally { connection.disconnect(); }
+                } finally {
+                    task.detach(connection);
+                    connection.disconnect();
+                }
+                task.check();
                 runOnUiThread(() -> {
-                    setDownloadProgress(-1, "驗證中");
+                    if (activeDownload == task && !task.cancelled) setDownloadProgress(-1, "驗證中");
                 });
                 stage = "sha256";
                 if (!hex(digest.digest()).equalsIgnoreCase(apk.hash)) throw new IOException("Hash mismatch");
                 stage = "package verification";
                 verify(apk, file);
+                task.beginSaving();
+                runOnUiThread(() -> {
+                    if (activeDownload == task) setDownloadProgress(-1, "儲存中");
+                });
                 String filename = saveVerifiedDownload(apk, file);
                 File verified = file;
                 runOnUiThread(() -> {
@@ -368,11 +415,13 @@ public final class MainActivity extends Activity {
                             .show();
                 });
             } catch (Exception error) {
-                Log.w("TomStore", apk.id + ": " + stage + " failed (" + error.getClass().getSimpleName() + ")");
+                if (!task.cancelled) {
+                    Log.w("TomStore", apk.id + ": " + stage + " failed (" + error.getClass().getSimpleName() + ")");
+                }
                 if (file != null) file.delete();
                 runOnUiThread(() -> {
                     activeDownload = null;
-                    failedDownload = apk;
+                    failedDownload = task.cancelled ? null : apk;
                     setBusy(false, "");
                 });
             }
@@ -393,67 +442,84 @@ public final class MainActivity extends Activity {
         downloadPercent = percent;
         downloadLabel = message;
         if (cardProgress == null) return;
-        cardSpinner.setVisibility(percent < 0 ? View.VISIBLE : View.INVISIBLE);
-        cardRing.setVisibility(percent < 0 ? View.INVISIBLE : View.VISIBLE);
-        if (percent >= 0) cardRing.setPercent(percent);
-        cardProgressText.setText(message);
-        cardProgress.setContentDescription(activeDownload.app + " 下載進度 " + message);
+        cardProgress.update(percent, message);
+        cardProgress.setContentDescription(activeDownload.apk.app + " 下載進度 " + message);
+        stopButton.setEnabled(activeDownload.canStop());
     }
 
     private static final class DownloadRing extends View {
         private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final RectF arc = new RectF();
+        private final float preferredTextSize;
         private int percent;
+        private String text = "";
 
         DownloadRing(Context context) {
             super(context);
-            paint.setStyle(Paint.Style.STROKE);
+            preferredTextSize = 12f * getResources().getDisplayMetrics().scaledDensity;
+            paint.setTextAlign(Paint.Align.CENTER);
             paint.setStrokeCap(Paint.Cap.ROUND);
         }
 
-        void setPercent(int value) {
+        void update(int value, String message) {
             percent = value;
+            text = value >= 0 ? value + "%" : switch (message) {
+                case "驗證中" -> "驗證";
+                case "儲存中" -> "儲存";
+                case "正在停止" -> "停止";
+                default -> "…";
+            };
             invalidate();
         }
 
         @Override protected void onDraw(Canvas canvas) {
             super.onDraw(canvas);
-            float stroke = Math.min(getWidth(), getHeight()) / 7f;
-            float radius = (Math.min(getWidth(), getHeight()) - stroke) / 2f;
+            float size = Math.min(getWidth(), getHeight());
+            float stroke = size / 15f;
+            float radius = size / 2f - stroke;
             float x = getWidth() / 2f;
             float y = getHeight() / 2f;
+            arc.set(x - radius, y - radius, x + radius, y + radius);
+            paint.setStyle(Paint.Style.STROKE);
             paint.setStrokeWidth(stroke);
-            paint.setColor(0xffa8bbae);
+            paint.setColor(0xffc8d8cf);
             canvas.drawCircle(x, y, radius, paint);
             if (percent > 0) {
                 paint.setColor(DARK);
-                arc.set(x - radius, y - radius, x + radius, y + radius);
-                canvas.drawArc(arc, -90, percent * 3.6f, false, paint);
+                canvas.drawArc(arc, -90f, percent * 3.6f, false, paint);
             }
+
+            float phase = android.os.SystemClock.uptimeMillis() % 1100L / 1100f;
+            paint.setColor(0xffc05b2a);
+            canvas.drawArc(arc, phase * 360f - 90f, 62f, false, paint);
+
+            paint.setStyle(Paint.Style.FILL);
+            paint.setColor(DARK);
+            paint.setTextSize(Math.min(preferredTextSize, size / 3.8f));
+            float textWidth = paint.measureText(text);
+            if (textWidth > size * .70f) paint.setTextSize(paint.getTextSize() * size * .70f / textWidth);
+            canvas.drawText(text, x, y - (paint.ascent() + paint.descent()) / 2f, paint);
+            if (isShown() && getWindowVisibility() == View.VISIBLE) postInvalidateOnAnimation();
         }
     }
 
-    private View downloadIndicator() {
+    private View downloadIndicator(Download task) {
         LinearLayout indicator = new LinearLayout(this);
-        indicator.setGravity(Gravity.CENTER);
-        indicator.setPadding(dp(9), 0, dp(9), 0);
-        indicator.setMinimumHeight(dp(44));
-        indicator.setBackground(panel(0xffe7ede6, 12, Color.TRANSPARENT));
-
-        cardProgress = new FrameLayout(this);
+        indicator.setGravity(Gravity.CENTER_VERTICAL);
+        cardProgress = new DownloadRing(this);
         cardProgress.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_YES);
-        cardSpinner = new ProgressBar(this);
-        cardSpinner.setIndeterminateTintList(android.content.res.ColorStateList.valueOf(DARK));
-        cardSpinner.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-        cardRing = new DownloadRing(this);
-        cardRing.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-        cardProgress.addView(cardSpinner, new FrameLayout.LayoutParams(-1, -1));
-        cardProgress.addView(cardRing, new FrameLayout.LayoutParams(-1, -1));
-        indicator.addView(cardProgress, new LinearLayout.LayoutParams(dp(24), dp(24)));
-        cardProgressText = label("", 13, DARK);
-        LinearLayout.LayoutParams textSize = new LinearLayout.LayoutParams(-2, -2);
-        textSize.setMarginStart(dp(6));
-        indicator.addView(cardProgressText, textSize);
+        LinearLayout.LayoutParams circleSize = new LinearLayout.LayoutParams(dp(43), dp(43));
+        circleSize.setMarginEnd(dp(6));
+        indicator.addView(cardProgress, circleSize);
+
+        stopButton = actionButton("停止");
+        stopButton.setTextColor(DARK);
+        stopButton.setBackground(panel(0xffe7ede6, 12, Color.TRANSPARENT));
+        stopButton.setOnClickListener(v -> {
+            task.stop();
+            if (task.cancelled) setDownloadProgress(-1, "正在停止");
+        });
+        indicator.addView(stopButton, new LinearLayout.LayoutParams(-2, dp(44)));
         setDownloadProgress(downloadPercent, downloadLabel);
         return indicator;
     }
@@ -554,18 +620,32 @@ public final class MainActivity extends Activity {
         catch (PackageManager.NameNotFoundException absent) { return null; }
     }
 
-    private static HttpsURLConnection open(String path, boolean asset) throws IOException {
+    private static HttpsURLConnection open(String path, Download task) throws IOException {
         URL url = new URL(path);
         for (int hop = 0; hop < 5; hop++) {
             HttpsURLConnection connection = (HttpsURLConnection) url.openConnection();
             connection.setInstanceFollowRedirects(false);
             connection.setConnectTimeout(15000);
             connection.setReadTimeout(30000);
-            int response = connection.getResponseCode();
-            if (response == 200) return connection;
-            String location = connection.getHeaderField("Location");
-            connection.disconnect();
-            if (!asset || response < 300 || response > 399 || location == null) throw new IOException("HTTP " + response);
+            int response;
+            String location;
+            boolean keep = false;
+            try {
+                if (task != null) task.attach(connection);
+                response = connection.getResponseCode();
+                if (task != null) task.check();
+                if (response == 200) {
+                    keep = true;
+                    return connection;
+                }
+                location = connection.getHeaderField("Location");
+            } finally {
+                if (!keep) {
+                    if (task != null) task.detach(connection);
+                    connection.disconnect();
+                }
+            }
+            if (task == null || response < 300 || response > 399 || location == null) throw new IOException("HTTP " + response);
             url = new URL(url, location);
             if (!url.getProtocol().equals("https") || !url.getHost().equals("release-assets.githubusercontent.com")) {
                 throw new IOException("Unexpected release host");
@@ -575,7 +655,7 @@ public final class MainActivity extends Activity {
     }
 
     private static JSONArray catalog(String basename) throws Exception {
-        HttpsURLConnection connection = open(RAW + basename, false);
+        HttpsURLConnection connection = open(RAW + basename, null);
         try (InputStream input = connection.getInputStream()) {
             ByteArrayOutputStream output = new ByteArrayOutputStream();
             copy(input, output, 1024 * 1024);
@@ -652,8 +732,8 @@ public final class MainActivity extends Activity {
         row.addView(labels, new LinearLayout.LayoutParams(0, -2, 1));
 
         View control = null;
-        if (apk != null && apk.equals(activeDownload)) {
-            control = downloadIndicator();
+        if (activeDownload != null && activeDownload.apk.equals(apk)) {
+            control = downloadIndicator(activeDownload);
         } else if (downloadable) {
             Button button = actionButton(failed ? "重試" : action);
             button.setEnabled(!busy);
