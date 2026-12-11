@@ -98,14 +98,14 @@
         "signerSha256":  "221d085854d849f4213e64321fc9f1d35e8a330c7c434eea3aa71d1d92d31fb3"
     },
     {
-        "file":  "TomRemote-Android-0.1.20.0.apk",
-        "url":  "https://github.com/tom19961109/TomStore/releases/download/tomremote-android-v0.1.20.0/TomRemote-Android-0.1.20.0.apk",
-        "sha256":  "5fe2eac711a544acf5289eaf39993c141bfc5b24b6932691fcd8a22ed88efa05",
-        "tag":  "tomremote-android-v0.1.20.0",
-        "versionName":  "0.1.20.0",
+        "file":  "TomRemote-Android-0.2.0.0.apk",
+        "url":  "https://github.com/tom19961109/TomStore/releases/download/tomremote-android-v0.2.0.0/TomRemote-Android-0.2.0.0.apk",
+        "sha256":  "c3618d6cd268a80bc68b613a0792bd42e558423dc4d6b8bfade91541d1fae982",
+        "tag":  "tomremote-android-v0.2.0.0",
+        "versionName":  "0.2.0.0",
         "app":  "TomRemote",
         "packageId":  "com.tomforge.tomremote",
-        "versionCode":  27,
+        "versionCode":  28,
         "abis":  [
             "arm64-v8a",
             "armeabi-v7a",
