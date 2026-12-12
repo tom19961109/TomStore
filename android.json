@@ -1,13 +1,13 @@
 [
   {
-    "file": "TomLife-0.3.7.0.apk",
-    "url": "https://github.com/tom19961109/TomStore/releases/download/tomlife-android-v0.3.7.0/TomLife-0.3.7.0.apk",
-    "sha256": "20670e2870c22d9cc7bacc37a5f956f2b42f99d93d86fe902e67993f5b6acaa6",
-    "tag": "tomlife-android-v0.3.7.0",
-    "versionName": "0.3.7.0",
+    "file": "TomLife-1.0.0.0.apk",
+    "url": "https://github.com/tom19961109/TomStore/releases/download/tomlife-android-v1.0.0.0/TomLife-1.0.0.0.apk",
+    "sha256": "ae4ede2329b2f02b0a783d0ddfdff6c91077c153a591d8a9fad8f67a06771033",
+    "tag": "tomlife-android-v1.0.0.0",
+    "versionName": "1.0.0.0",
     "app": "TomLife",
     "packageId": "com.tomforge.lift",
-    "versionCode": 24,
+    "versionCode": 32,
     "abis": [],
     "signerSha256": "a7cea6983632c2bacde877c728c6cc3ee0d1bfc7afc78b131dfb5a6c2f99b2a0"
   },
@@ -25,17 +25,17 @@
     "channel": "development"
   },
   {
-      "app": "TomLingo",
-      "packageId": "com.tomforge.tomlingo",
-      "versionName": "0.2.8.0",
-      "versionCode": 22,
-      "abis": [],
-      "file": "TomLingo-0.2.8.0.apk",
-      "sha256": "d8920cb676c5e16fffbd4228b2ed82e94f9a8e02926a6a32aeb2387fc65953a3",
-      "signerSha256": "2ff5212d1d3ddf79947e3b46d6c7d1e384a0b722f144f8ecb961f8f3aad84214",
-      "tag": "tomlingo-android-v0.2.8.0",
-      "url": "https://github.com/tom19961109/TomStore/releases/download/tomlingo-android-v0.2.8.0/TomLingo-0.2.8.0.apk"
-    },
+    "app": "TomLingo",
+    "packageId": "com.tomforge.tomlingo",
+    "versionName": "0.2.8.0",
+    "versionCode": 22,
+    "abis": [],
+    "file": "TomLingo-0.2.8.0.apk",
+    "sha256": "d8920cb676c5e16fffbd4228b2ed82e94f9a8e02926a6a32aeb2387fc65953a3",
+    "signerSha256": "2ff5212d1d3ddf79947e3b46d6c7d1e384a0b722f144f8ecb961f8f3aad84214",
+    "tag": "tomlingo-android-v0.2.8.0",
+    "url": "https://github.com/tom19961109/TomStore/releases/download/tomlingo-android-v0.2.8.0/TomLingo-0.2.8.0.apk"
+  },
   {
     "file": "TomLink-Android-1.0.0.1.apk",
     "url": "https://github.com/tom19961109/TomStore/releases/download/tomlink-android-v1.0.0.1/TomLink-Android-1.0.0.1.apk",
