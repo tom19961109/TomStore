@@ -166,14 +166,14 @@
     "channel": "stable"
   },
   {
-    "file": "TomTranslate-Android-v1.2.3.0-arm64-v8a.apk",
-    "url": "https://github.com/tom19961109/TomStore/releases/download/tomtranslate-android-v1.2.3.0/TomTranslate-Android-v1.2.3.0-arm64-v8a.apk",
-    "sha256": "c56604588860f0194f599694eebdf7c4f22d162bb9af4ea81da71c285e28d577",
-    "tag": "tomtranslate-android-v1.2.3.0",
-    "versionName": "1.2.3.0",
+    "file": "TomTranslate-Android-v1.2.3.1-arm64-v8a.apk",
+    "url": "https://github.com/tom19961109/TomStore/releases/download/tomtranslate-android-v1.2.3.1/TomTranslate-Android-v1.2.3.1-arm64-v8a.apk",
+    "sha256": "5584e944875f9b966464cb7a17af80b79a06362acf5bac43d1a39c3f5f8d1030",
+    "tag": "tomtranslate-android-v1.2.3.1",
+    "versionName": "1.2.3.1",
     "app": "TomTranslate",
     "packageId": "com.tomforge.tomtranslate",
-    "versionCode": 23,
+    "versionCode": 24,
     "abis": [
       "arm64-v8a"
     ],
@@ -181,14 +181,14 @@
     "channel": "stable"
   },
   {
-    "file": "TomTranslate-Android-v1.2.3.0-x86_64.apk",
-    "url": "https://github.com/tom19961109/TomStore/releases/download/tomtranslate-android-v1.2.3.0/TomTranslate-Android-v1.2.3.0-x86_64.apk",
-    "sha256": "ecb9a72b120baf2ea60e63852a4718ad4bddd9c8fe04588be37fa23e767ce487",
-    "tag": "tomtranslate-android-v1.2.3.0",
-    "versionName": "1.2.3.0",
+    "file": "TomTranslate-Android-v1.2.3.1-x86_64.apk",
+    "url": "https://github.com/tom19961109/TomStore/releases/download/tomtranslate-android-v1.2.3.1/TomTranslate-Android-v1.2.3.1-x86_64.apk",
+    "sha256": "ebc32cd509aaa28316b02ebf5455fbb9ea37bae8f930e5e5e30ba3f88d1815f0",
+    "tag": "tomtranslate-android-v1.2.3.1",
+    "versionName": "1.2.3.1",
     "app": "TomTranslate",
     "packageId": "com.tomforge.tomtranslate",
-    "versionCode": 23,
+    "versionCode": 24,
     "abis": [
       "x86_64"
     ],
