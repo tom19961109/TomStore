@@ -72,7 +72,7 @@ Android 11／12 使用串流讀取版本清單及儲存已驗證的 APK。遇到
 | App | 版本 | APK |
 |---|---|---|
 | TomLink | [1.0.0.0](https://github.com/tom19961109/TomStore/releases/tag/tomlink-android-v1.0.0.0) | [下載 APK](https://github.com/tom19961109/TomStore/releases/download/tomlink-android-v1.0.0.0/TomLink-Android-preview.apk) |
-| TomLingo | [0.2.6.0](https://github.com/tom19961109/TomStore/releases/tag/tomlingo-android-v0.2.6.0) | [下載 APK](https://github.com/tom19961109/TomStore/releases/download/tomlingo-android-v0.2.6.0/TomLingo-0.2.6.0.apk) |
+| TomLingo | [0.2.8.0](https://github.com/tom19961109/TomStore/releases/tag/tomlingo-android-v0.2.8.0) | [下載 APK](https://github.com/tom19961109/TomStore/releases/download/tomlingo-android-v0.2.8.0/TomLingo-0.2.8.0.apk) |
 | TomNote | [0.7.0.0（穩定版本）](https://github.com/tom19961109/TomStore/releases/tag/tomnote-android-v0.7.0.0) | [下載 APK](https://github.com/tom19961109/TomStore/releases/download/tomnote-android-v0.7.0.0/TomNote-0.7.0.0.apk) |
 | TomNote | [0.6.2.0（歷史版本）](https://github.com/tom19961109/TomStore/releases/tag/tomnote-android-v0.6.2.0) | [下載 APK](https://github.com/tom19961109/TomStore/releases/download/tomnote-android-v0.6.2.0/TomNote-0.6.2.0.apk) |
 | TomNote | [0.6.1.1（穩定版本）](https://github.com/tom19961109/TomStore/releases/tag/tomnote-android-v0.6.1.1) | [下載 APK](https://github.com/tom19961109/TomStore/releases/download/tomnote-android-v0.6.1.1/TomNote-0.6.1.1.apk) |
