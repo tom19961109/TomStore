@@ -49,6 +49,19 @@
     "url": "https://github.com/tom19961109/TomStore/releases/download/tomlingo-android-v0.2.8.0/TomLingo-0.2.8.0.apk"
   },
   {
+    "app": "TomLink",
+    "packageId": "com.tomforge.tomlink",
+    "versionName": "1.0.1.0",
+    "versionCode": 16,
+    "abis": [],
+    "file": "TomLink-Android-1.0.1.0.apk",
+    "sha256": "4fe9bfd870fedf85d1738075830d090b37944f6783a073cc09c2fb75bd68759e",
+    "signerSha256": "05877b12205ab6824875b5e8ed864dbaa0746a99855fcaa7cce37b3d19f21738",
+    "tag": "tomlink-android-v1.0.1.0",
+    "url": "https://github.com/tom19961109/TomStore/releases/download/tomlink-android-v1.0.1.0/TomLink-Android-1.0.1.0.apk",
+    "channel": "development"
+  },
+  {
     "file": "TomLink-Android-1.0.0.1.apk",
     "url": "https://github.com/tom19961109/TomStore/releases/download/tomlink-android-v1.0.0.1/TomLink-Android-1.0.0.1.apk",
     "sha256": "7aa9012e4ba3a946c05b22dc2dd3ef91480d117af2db39f03b2c0337f807d39a",
