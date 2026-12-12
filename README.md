@@ -79,7 +79,7 @@ Android 11／12 使用串流讀取版本清單及儲存已驗證的 APK。遇到
 | TomNote | [0.6.1.0?????](https://github.com/tom19961109/TomStore/releases/tag/tomnote-android-v0.6.1.0) | [?? APK](https://github.com/tom19961109/TomStore/releases/download/tomnote-android-v0.6.1.0/TomNote-0.6.1.0.apk) |
 | TomNote | [0.6.0.0](https://github.com/tom19961109/TomStore/releases/tag/tomnote-android-v0.6.0.0) | [下載 APK](https://github.com/tom19961109/TomStore/releases/download/tomnote-android-v0.6.0.0/TomNote-0.6.0.0.apk) |
 | TomRemote | [0.1.19.0](https://github.com/tom19961109/TomStore/releases/tag/tomremote-android-v0.1.19.0) | [下載 APK](https://github.com/tom19961109/TomStore/releases/download/tomremote-android-v0.1.19.0/TomRemote-Android-0.1.19.0.apk) |
-| TomTranslate | [1.2.3.0](https://github.com/tom19961109/TomStore/releases/tag/tomtranslate-android-v1.2.3.0) | [arm64-v8a](https://github.com/tom19961109/TomStore/releases/download/tomtranslate-android-v1.2.3.0/TomTranslate-Android-v1.2.3.0-arm64-v8a.apk) ? [x86_64](https://github.com/tom19961109/TomStore/releases/download/tomtranslate-android-v1.2.3.0/TomTranslate-Android-v1.2.3.0-x86_64.apk) |
+| TomTranslate | [1.2.3.1](https://github.com/tom19961109/TomStore/releases/tag/tomtranslate-android-v1.2.3.1) | [arm64-v8a](https://github.com/tom19961109/TomStore/releases/download/tomtranslate-android-v1.2.3.1/TomTranslate-Android-v1.2.3.1-arm64-v8a.apk) · [x86_64](https://github.com/tom19961109/TomStore/releases/download/tomtranslate-android-v1.2.3.1/TomTranslate-Android-v1.2.3.1-x86_64.apk) |
 
 [Android 更新登錄](android.json)。abis 為空陣列時，APK 沒有限定原生架構。
 
