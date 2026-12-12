@@ -166,31 +166,33 @@
     "channel": "stable"
   },
   {
+    "file": "TomTranslate-Android-v1.2.3.0-arm64-v8a.apk",
+    "url": "https://github.com/tom19961109/TomStore/releases/download/tomtranslate-android-v1.2.3.0/TomTranslate-Android-v1.2.3.0-arm64-v8a.apk",
+    "sha256": "c56604588860f0194f599694eebdf7c4f22d162bb9af4ea81da71c285e28d577",
+    "tag": "tomtranslate-android-v1.2.3.0",
+    "versionName": "1.2.3.0",
     "app": "TomTranslate",
     "packageId": "com.tomforge.tomtranslate",
-    "versionName": "1.0.7.0",
-    "versionCode": 10,
+    "versionCode": 23,
     "abis": [
       "arm64-v8a"
     ],
-    "file": "TomTranslate-Android-v1.0.7.0-arm64-v8a.apk",
-    "sha256": "001336c5c3926042f282d865eb18d865f79b527848b78fe188b7051634551eac",
     "signerSha256": "3c73771d6e1f3c84ea9d94649465fe217ec51c9e77f36fc03dd8a1df5e02c722",
-    "tag": "tomtranslate-android-v1.0.7.0",
-    "url": "https://github.com/tom19961109/TomStore/releases/download/tomtranslate-android-v1.0.7.0/TomTranslate-Android-v1.0.7.0-arm64-v8a.apk"
+    "channel": "stable"
   },
   {
+    "file": "TomTranslate-Android-v1.2.3.0-x86_64.apk",
+    "url": "https://github.com/tom19961109/TomStore/releases/download/tomtranslate-android-v1.2.3.0/TomTranslate-Android-v1.2.3.0-x86_64.apk",
+    "sha256": "ecb9a72b120baf2ea60e63852a4718ad4bddd9c8fe04588be37fa23e767ce487",
+    "tag": "tomtranslate-android-v1.2.3.0",
+    "versionName": "1.2.3.0",
     "app": "TomTranslate",
     "packageId": "com.tomforge.tomtranslate",
-    "versionName": "1.0.7.0",
-    "versionCode": 10,
+    "versionCode": 23,
     "abis": [
       "x86_64"
     ],
-    "file": "TomTranslate-Android-v1.0.7.0-x86_64.apk",
-    "sha256": "7fa88495b3f9578e6285dfe2a21f067e18720b5896a7075efb6de0a4ca73179d",
     "signerSha256": "3c73771d6e1f3c84ea9d94649465fe217ec51c9e77f36fc03dd8a1df5e02c722",
-    "tag": "tomtranslate-android-v1.0.7.0",
-    "url": "https://github.com/tom19961109/TomStore/releases/download/tomtranslate-android-v1.0.7.0/TomTranslate-Android-v1.0.7.0-x86_64.apk"
+    "channel": "stable"
   }
 ]
