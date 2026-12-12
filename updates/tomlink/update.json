@@ -1,8 +1,8 @@
 {
-    "packageId":  "com.tomforge.tomlink",
-    "versionCode":  14,
-    "versionName":  "1.0.0.0",
-    "sha256":  "d7bd0bde727773550c2c8664978d26ca10f0e7e3252ec7b032707faf971e519a",
-    "apk":  "TomLink-Android-preview.apk",
-    "url":  "https://github.com/tom19961109/TomStore/releases/download/tomlink-android-v1.0.0.0/TomLink-Android-preview.apk"
+  "packageId": "com.tomforge.tomlink",
+  "versionName": "1.0.1.0",
+  "versionCode": 16,
+  "sha256": "4fe9bfd870fedf85d1738075830d090b37944f6783a073cc09c2fb75bd68759e",
+  "apk": "TomLink-Android-preview.apk",
+  "url": "https://github.com/tom19961109/TomStore/releases/download/tomlink-android-v1.0.1.0/TomLink-Android-preview.apk"
 }
