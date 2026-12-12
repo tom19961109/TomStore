@@ -1,8 +1,8 @@
 {
-    "packageId":  "com.tomforge.tomtranslate",
-    "versionCode":  10,
-    "versionName":  "1.0.7.0",
-    "sha256":  "7fa88495b3f9578e6285dfe2a21f067e18720b5896a7075efb6de0a4ca73179d",
-    "apk":  "TomTranslate-Android-v1.0.7.0-x86_64.apk",
-    "url":  "https://github.com/tom19961109/TomStore/releases/download/tomtranslate-android-v1.0.7.0/TomTranslate-Android-v1.0.7.0-x86_64.apk"
+  "packageId": "com.tomforge.tomtranslate",
+  "versionCode": 23,
+  "versionName": "1.2.3.0",
+  "sha256": "ecb9a72b120baf2ea60e63852a4718ad4bddd9c8fe04588be37fa23e767ce487",
+  "apk": "TomTranslate-Android-v1.2.3.0-x86_64.apk",
+  "url": "https://github.com/tom19961109/TomStore/releases/download/tomtranslate-android-v1.2.3.0/TomTranslate-Android-v1.2.3.0-x86_64.apk"
 }
