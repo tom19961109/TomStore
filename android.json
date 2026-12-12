@@ -62,6 +62,24 @@
     "url": "https://github.com/tom19961109/TomStore/releases/download/tomlink-android-v1.0.0.0/TomLink-Android-preview.apk"
   },
   {
+    "file": "TomNote-0.8.3.1.apk",
+    "url": "https://github.com/tom19961109/TomStore/releases/download/tomnote-android-v0.8.3.1/TomNote-0.8.3.1.apk",
+    "sha256": "97639c31261f66305e4267cacb19fa711c58449fdcd298d08f4bfc622df68786",
+    "tag": "tomnote-android-v0.8.3.1",
+    "versionName": "0.8.3.1",
+    "app": "TomNote",
+    "packageId": "com.tomforge.tomnote",
+    "versionCode": 23,
+    "abis": [
+      "arm64-v8a",
+      "armeabi-v7a",
+      "x86",
+      "x86_64"
+    ],
+    "signerSha256": "221d085854d849f4213e64321fc9f1d35e8a330c7c434eea3aa71d1d92d31fb3",
+    "channel": "stable"
+  },
+  {
     "file": "TomNote-0.7.1.1.apk",
     "url": "https://github.com/tom19961109/TomStore/releases/download/tomnote-android-v0.7.1.1/TomNote-0.7.1.1.apk",
     "sha256": "c4ad2e1555ceebf52d99168c0024d13c1ccf530ef0f089bde2e0d31c16513f8f",
@@ -78,23 +96,6 @@
     ],
     "signerSha256": "221d085854d849f4213e64321fc9f1d35e8a330c7c434eea3aa71d1d92d31fb3",
     "channel": "development"
-  },
-  {
-    "file": "TomNote-0.7.0.0.apk",
-    "url": "https://github.com/tom19961109/TomStore/releases/download/tomnote-android-v0.7.0.0/TomNote-0.7.0.0.apk",
-    "sha256": "e73b105855d9394ab42ec973c2746da109cbb0528dca693ee9d075e909e2f8fd",
-    "tag": "tomnote-android-v0.7.0.0",
-    "versionName": "0.7.0.0",
-    "app": "TomNote",
-    "packageId": "com.tomforge.tomnote",
-    "versionCode": 14,
-    "abis": [
-      "arm64-v8a",
-      "armeabi-v7a",
-      "x86",
-      "x86_64"
-    ],
-    "signerSha256": "221d085854d849f4213e64321fc9f1d35e8a330c7c434eea3aa71d1d92d31fb3"
   },
   {
     "file": "TomRemote-Android-0.2.0.0.apk",
