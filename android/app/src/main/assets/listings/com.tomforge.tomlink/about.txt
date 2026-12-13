@@ -1,0 +1,1 @@
+在 Android 手機記錄步數與活動。可將步數匯出為 JSON，或依需求同步至支援的 TomForge App。

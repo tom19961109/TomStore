@@ -12,6 +12,14 @@ Android 版 1.1.2.0 新增「穩定版本／開發版本」篩選，開啟 App �
 
 Android 版 1.1.1.1 讓上方分類標籤自動換行，三個按鈕保持等高並將文字置中，適用於窄螢幕及放大的系統字體。
 
+## Android App 詳情頁
+
+Android APK 卡片的「查看詳情」會顯示 App 介紹、發行通道、版本、安裝狀態、實機畫面和下載操作。可橫向滑動瀏覽畫面，點按圖片放大，再返回原清單位置。
+
+`MainActivity.java` 使用已驗證的發行清單選取裝置相容版本，並依套件 ID 讀取 `android/app/src/main/assets/listings/` 下的 `about.txt` 與依檔名排序的 WebP 實機截圖。介紹和截圖隨 TomStore 安裝，沒有可用素材時仍可查看版本與下載。新增目錄項目時，請補上套件的公開簡介及 USB 實機畫面。確認畫面無私人資料，並在 `preview-version.txt` 填入取圖版號。
+
+驗證時在穩定與開發通道各開啟一個詳情頁，確認版本、安裝狀態、圖片橫滑、放大、返回原清單及下載入口。
+
 ## Windows 版
 
 Windows x64 首發版本為 1.0.0.0。安裝前可使用發行頁上的 SHA-256 校驗檔和 TomForge 公開簽章憑證核對安裝程式。
@@ -62,6 +70,7 @@ Android 11／12 使用串流讀取版本清單及儲存已驗證的 APK。遇到
 
 | 版本 | 狀態 | 安裝檔 | 功能變更 |
 |---|---|---|---|
+| 1.3.0.0 | 開發中 | — | Android APK 詳情頁、基本介紹及可放大的 App 截圖 |
 | 1.2.1.1 | 開發中 | — | TomTower 卡片使用正式塔樓 Logo |
 | 1.1.2.0 | 開發中 | [APK](https://github.com/tom19961109/TomStore/releases/download/tomstore-android-v1.1.2.0/TomStore-1.1.2.0.apk) | 穩定版本／開發版本篩選，預設顯示穩定版 |
 | 1.1.1.1 | 開發中 | [APK](https://github.com/tom19961109/TomStore/releases/download/tomstore-android-v1.1.1.1/TomStore-1.1.1.1.apk) | Android APK、桌面軟體及擴充套件按鈕等高對齊，標籤置中換行 |
