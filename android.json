@@ -78,6 +78,22 @@
     "signerSha256": "a7cea6983632c2bacde877c728c6cc3ee0d1bfc7afc78b131dfb5a6c2f99b2a0"
   },
   {
+    "app": "TomLingo",
+    "packageId": "com.tomforge.tomlingo",
+    "versionName": "0.2.8.1",
+    "versionCode": 23,
+    "abis": [
+      "arm64-v8a",
+      "x86_64"
+    ],
+    "file": "TomLingo-0.2.8.1.apk",
+    "sha256": "1d5facc3f802564eaafd7d883c3abb6457b74c72de54450f2f14a477c88fa845",
+    "signerSha256": "2ff5212d1d3ddf79947e3b46d6c7d1e384a0b722f144f8ecb961f8f3aad84214",
+    "tag": "tomlingo-android-v0.2.8.1",
+    "url": "https://github.com/tom19961109/TomStore/releases/download/tomlingo-android-v0.2.8.1/TomLingo-0.2.8.1.apk",
+    "channel": "development"
+  },
+  {
     "file": "TomLingo-0.2.6.1.apk",
     "url": "https://github.com/tom19961109/TomStore/releases/download/tomlingo-android-v0.2.6.1/TomLingo-0.2.6.1.apk",
     "sha256": "908c039efd5aff53ebe8663bf0244ba6d507a449bc4dbb3b03d1a1d1dda57691",
@@ -101,6 +117,19 @@
     "signerSha256": "2ff5212d1d3ddf79947e3b46d6c7d1e384a0b722f144f8ecb961f8f3aad84214",
     "tag": "tomlingo-android-v0.2.8.0",
     "url": "https://github.com/tom19961109/TomStore/releases/download/tomlingo-android-v0.2.8.0/TomLingo-0.2.8.0.apk"
+  },
+  {
+    "app": "TomLink",
+    "packageId": "com.tomforge.tomlink",
+    "versionName": "1.0.1.1",
+    "versionCode": 17,
+    "abis": [],
+    "file": "TomLink-Android-1.0.1.1.apk",
+    "sha256": "03f6bb6e052b36ebe38298a4cca0a4c2f09d8c67a05ad73918ce2eec74995398",
+    "signerSha256": "05877b12205ab6824875b5e8ed864dbaa0746a99855fcaa7cce37b3d19f21738",
+    "tag": "tomlink-android-v1.0.1.1",
+    "url": "https://github.com/tom19961109/TomStore/releases/download/tomlink-android-v1.0.1.1/TomLink-Android-1.0.1.1.apk",
+    "channel": "development"
   },
   {
     "app": "TomLink",
