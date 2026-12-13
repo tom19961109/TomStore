@@ -52,6 +52,8 @@ powershell -File scripts/Sync-TomCodeRelease.ps1 -Tag tomcode-windows-v1.1.2.0 -
 
 ## 建置與驗證
 
+Android 的 TomTower 卡片按套件 ID 使用內建的正式塔樓 Logo，圖檔位於 `android/app/src/main/res/drawable-nodpi/tomtower_logo.png`。在「開發版本」的軟體清單確認 TomTower 標題左側出現塔樓 Logo。未安裝 TomTower 或裝有舊版時皆使用同一張圖。其他 App 圖示沿用現有顯示方式。
+
 Android 11／12 使用串流讀取版本清單及儲存已驗證的 APK。遇到下載失敗時，可在 adb logcat 的 TomStore 標籤查到失敗階段。
 
 使用 JDK 21、Android SDK 36，從根目錄執行 `android/gradlew.bat -p android :app:assembleRelease`。使用 TomStore 既有的發行金鑰簽署 APK，私鑰和密碼存於 Git 工作樹外。套件 ID 為 `com.tomforge.tomstore`，支援 Android 11 以上。發行時以 `apksigner verify --print-certs` 和 `Get-FileHash` 驗證 APK，再確認至少一台 Android 裝置可開啟目錄及完成系統安裝流程。
@@ -60,6 +62,7 @@ Android 11／12 使用串流讀取版本清單及儲存已驗證的 APK。遇到
 
 | 版本 | 狀態 | 安裝檔 | 功能變更 |
 |---|---|---|---|
+| 1.2.1.1 | 開發中 | — | TomTower 卡片使用正式塔樓 Logo |
 | 1.1.2.0 | 開發中 | [APK](https://github.com/tom19961109/TomStore/releases/download/tomstore-android-v1.1.2.0/TomStore-1.1.2.0.apk) | 穩定版本／開發版本篩選，預設顯示穩定版 |
 | 1.1.1.1 | 開發中 | [APK](https://github.com/tom19961109/TomStore/releases/download/tomstore-android-v1.1.1.1/TomStore-1.1.1.1.apk) | Android APK、桌面軟體及擴充套件按鈕等高對齊，標籤置中換行 |
 | 1.1.1.0 | 穩定版本 | [APK](https://github.com/tom19961109/TomStore/releases/download/tomstore-android-v1.1.1.0/TomStore-1.1.1.0.apk) | Android 11／12 串流相容性、已驗證 APK 的安裝備援、桌面與擴充套件由 Windows 版下載 |

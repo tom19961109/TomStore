@@ -319,8 +319,13 @@ public final class MainActivity extends Activity {
                 String version = updateAvailable ? installed.versionName + " → " + apk.version
                         : "版本 " + (installed == null ? apk.version : installed.versionName);
                 String action = installed == null ? "下載" : updateAvailable ? "可更新" : "已安裝";
-                Drawable icon = installed == null || installed.applicationInfo == null ? null
-                        : installed.applicationInfo.loadIcon(getPackageManager());
+                Drawable icon;
+                if ("com.tomforge.tomtower".equals(apk.id)) {
+                    icon = getDrawable(R.drawable.tomtower_logo);
+                } else {
+                    icon = installed == null || installed.applicationInfo == null ? null
+                            : installed.applicationInfo.loadIcon(getPackageManager());
+                }
                 card(apk.app, version, action, canInstall, apk, icon);
             }
             if (!any && !busy) list.addView(label("此發行通道沒有相容的 APK。", 15, MUTED));
