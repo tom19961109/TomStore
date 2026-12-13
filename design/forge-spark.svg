@@ -1,10 +1,4 @@
 ﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
-  <defs>
-    <linearGradient id="forge-spark-gold" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop stop-color="#FFD54F"/>
-      <stop offset="1" stop-color="#FFB300"/>
-    </linearGradient>
-  </defs>
-  <path id="forge-spark-shape" fill="url(#forge-spark-gold)" d="M75 13 60.5 32H70L66.5 43 83.5 24H74Z"/>
-  <path fill="#FFF4BF" opacity=".68" d="M75 13 60.5 32H64.4L76 15Z"/>
+  <defs><linearGradient id="forge-spark-gold" gradientUnits="userSpaceOnUse" x1="42" y1="20" x2="67" y2="88"><stop stop-color="#FFD54F"/><stop offset="1" stop-color="#FFB300"/></linearGradient></defs>
+  <path id="forge-spark-shape" fill="url(#forge-spark-gold)" transform="translate(57.3333333333 2.3333333333) scale(.2847777778)" d="M59.48,18.77 L32.27,59.48 H54 L48.52,89.02 L78.26,43.24 H54 Z"/>
 </svg>

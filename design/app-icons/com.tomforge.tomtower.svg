@@ -12,23 +12,22 @@
   <defs>
     <mask id="forge-symbol-gap" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100">
       <rect width="100" height="100" fill="#fff" />
-      <path d="M75 13 60.5 32H70L66.5 43 83.5 24H74Z" fill="#000" stroke="#000" stroke-width="3.3" stroke-linejoin="round" />
+      <path d="M59.48,18.77 L32.27,59.48 H54 L48.52,89.02 L78.26,43.24 H54 Z" fill="#000" stroke="#000" stroke-width="11.59" stroke-linejoin="round" transform="translate(57.3333333333 2.3333333333) scale(.2847777778)" />
     </mask>
   </defs>
   <g mask="url(#forge-symbol-gap)">
     <svg viewBox="0 0 100 100" width="100" height="100">
-      <g transform="translate(-9 -9) scale(1.18)">
+      <g transform="translate(-12.23 -23.025) scale(1.27)">
         <path fill="#073042" opacity=".32" transform="translate(0 2)" d="M31 37H39V43H45V37H53V43H59V37H67V48L62 54V74H66V78H53V65A4 4 0 0 0 45 65V78H32V74H36V54L31 48Z" />
         <path fill="#FFFFFF" d="M31 37H39V43H45V37H53V43H59V37H67V48L62 54V74H66V78H53V65A4 4 0 0 0 45 65V78H32V74H36V54L31 48Z" />
       </g>
     </svg>
   </g>
   <defs>
-    <linearGradient id="forge-spark-gold" x1="0%" y1="0%" x2="100%" y2="100%">
+    <linearGradient id="forge-spark-gold" gradientUnits="userSpaceOnUse" x1="42" y1="20" x2="67" y2="88">
       <stop stop-color="#FFD54F" />
       <stop offset="1" stop-color="#FFB300" />
     </linearGradient>
   </defs>
-  <path id="forge-spark-shape" fill="url(#forge-spark-gold)" d="M75 13 60.5 32H70L66.5 43 83.5 24H74Z" />
-  <path fill="#FFF4BF" opacity=".68" d="M75 13 60.5 32H64.4L76 15Z" />
+  <path id="forge-spark-shape" fill="url(#forge-spark-gold)" transform="translate(57.3333333333 2.3333333333) scale(.2847777778)" d="M59.48,18.77 L32.27,59.48 H54 L48.52,89.02 L78.26,43.24 H54 Z" />
 </svg>

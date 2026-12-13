@@ -12,23 +12,22 @@
   <defs>
     <mask id="forge-symbol-gap" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100">
       <rect width="100" height="100" fill="#fff" />
-      <path d="M75 13 60.5 32H70L66.5 43 83.5 24H74Z" fill="#000" stroke="#000" stroke-width="3.3" stroke-linejoin="round" />
+      <path d="M59.48,18.77 L32.27,59.48 H54 L48.52,89.02 L78.26,43.24 H54 Z" fill="#000" stroke="#000" stroke-width="11.59" stroke-linejoin="round" transform="translate(57.3333333333 2.3333333333) scale(.2847777778)" />
     </mask>
   </defs>
   <g mask="url(#forge-symbol-gap)">
     <svg viewBox="0 0 100 100" width="100" height="100">
       <g transform="scale(.9259259259)">
-        <path d="M54,23 L77,34 L77,53 C77,67 68,79 54,85 C40,79 31,67 31,53 L31,34 Z M54,31 L38,39 L38,53 C38,64 44,73 54,77 C64,73 70,64 70,53 L70,39 Z M52,42 L57,42 L57,60 L64,60 L54,70 L44,60 L52,60 Z" fill="#081F31" transform="translate(0 2)" opacity=".36" />
-        <path d="M54,23 L77,34 L77,53 C77,67 68,79 54,85 C40,79 31,67 31,53 L31,34 Z M54,31 L38,39 L38,53 C38,64 44,73 54,77 C64,73 70,64 70,53 L70,39 Z M52,42 L57,42 L57,60 L64,60 L54,70 L44,60 L52,60 Z" fill="#fff" />
+        <path d="M54,23 L77,34 L77,53 C77,67 68,79 54,85 C40,79 31,67 31,53 L31,34 Z M54,31 L38,39 L38,53 C38,64 44,73 54,77 C64,73 70,64 70,53 L70,39 Z" fill="#081F31" transform="translate(0 2)" opacity=".36" />
+        <path d="M54,23 L77,34 L77,53 C77,67 68,79 54,85 C40,79 31,67 31,53 L31,34 Z M54,31 L38,39 L38,53 C38,64 44,73 54,77 C64,73 70,64 70,53 L70,39 Z" fill="#fff" />
       </g>
     </svg>
   </g>
   <defs>
-    <linearGradient id="forge-spark-gold" x1="0%" y1="0%" x2="100%" y2="100%">
+    <linearGradient id="forge-spark-gold" gradientUnits="userSpaceOnUse" x1="42" y1="20" x2="67" y2="88">
       <stop stop-color="#FFD54F" />
       <stop offset="1" stop-color="#FFB300" />
     </linearGradient>
   </defs>
-  <path id="forge-spark-shape" fill="url(#forge-spark-gold)" d="M75 13 60.5 32H70L66.5 43 83.5 24H74Z" />
-  <path fill="#FFF4BF" opacity=".68" d="M75 13 60.5 32H64.4L76 15Z" />
+  <path id="forge-spark-shape" fill="url(#forge-spark-gold)" transform="translate(57.3333333333 2.3333333333) scale(.2847777778)" d="M59.48,18.77 L32.27,59.48 H54 L48.52,89.02 L78.26,43.24 H54 Z" />
 </svg>
