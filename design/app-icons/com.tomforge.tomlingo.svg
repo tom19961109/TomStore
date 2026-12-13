@@ -1,6 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100" role="img" aria-label="TomLingo">
-  <svg viewBox="0 0 100 100" role="img" aria-label="TomLingo" width="100" height="100">
+  <svg viewBox="0 0 100 100" width="100" height="100">
     <defs>
+      <linearGradient id="plate-color" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop stop-color="#2A9FE8" />
+        <stop offset="1" stop-color="#1A5CC0" />
+      </linearGradient>
       <linearGradient id="blue" x2="1" y2="1">
         <stop stop-color="#2FB4F5" />
         <stop offset="1" stop-color="#1546B3" />
@@ -10,8 +14,8 @@
         <stop offset="1" stop-color="#FFB300" />
       </linearGradient>
     </defs>
-    <path d="M27 0H73C92 0 100 8 100 27V73C100 92 92 100 73 100H27C8 100 0 92 0 73V27C0 8 8 0 27 0Z" fill="url(#blue)" />
-    <path d="M27 2H73C90 2 98 10 98 27V73C98 90 90 98 73 98H27C10 98 2 90 2 73V27C2 10 10 2 27 2Z" fill="none" stroke="#FFF" stroke-opacity=".35" />
+    <path d="M50 0C87 0 100 13 100 50S87 100 50 100 0 87 0 50 13 0 50 0Z" fill="url(#plate-color)" />
+    <path d="M50 0C87 0 100 13 100 50S87 100 50 100 0 87 0 50 13 0 50 0Z" fill="none" stroke="#fff" transform="translate(1 1) scale(.98)" stroke-opacity=".36" />
   </svg>
   <defs>
     <mask id="forge-symbol-gap" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100">

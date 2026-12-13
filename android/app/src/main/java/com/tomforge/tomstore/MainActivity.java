@@ -399,25 +399,7 @@ public final class MainActivity extends Activity {
         back.setOnClickListener(v -> closeDetail());
         list.addView(back, new LinearLayout.LayoutParams(-2, -2));
 
-        LinearLayout heading = new LinearLayout(this);
-        heading.setGravity(Gravity.CENTER_VERTICAL);
-        Drawable icon = listingIcon(apk.id);
-        if (icon != null) {
-            ImageView artwork = new ImageView(this);
-            artwork.setImageDrawable(icon);
-            artwork.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-            LinearLayout.LayoutParams artworkSize = new LinearLayout.LayoutParams(dp(52), dp(52));
-            artworkSize.setMarginEnd(dp(12));
-            heading.addView(artwork, artworkSize);
-        }
-        TextView name = label(apk.app, 30, INK);
-        name.setTypeface(null, Typeface.BOLD);
-        name.setAccessibilityHeading(true);
-        heading.addView(name, new LinearLayout.LayoutParams(0, -2, 1));
-        LinearLayout.LayoutParams headingSize = new LinearLayout.LayoutParams(-1, -2);
-        headingSize.topMargin = dp(18);
-        headingSize.bottomMargin = dp(6);
-        list.addView(heading, headingSize);
+        addDetailHeading(apk.app, 30);
         list.addView(label("TomForge · " + (apk.development ? "開發版本 " : "穩定版本 ") + apk.version, 15, MUTED));
         PackageInfo installed = installed(apk.id);
         String current = installed == null ? "尚未安裝" : "已安裝 " + installed.versionName;
@@ -488,7 +470,7 @@ public final class MainActivity extends Activity {
             String[] files = getAssets().list(folder);
             Arrays.sort(files);
             for (String file : files) {
-                if (!file.endsWith(".webp")) continue;
+                if (!file.matches("[0-9]{2}\\.webp")) continue;
                 try (InputStream input = getAssets().open(folder + "/" + file)) {
                     var bitmap = BitmapFactory.decodeStream(input);
                     if (bitmap == null) continue;
