@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100" role="img" aria-label="TomTower">
+  <svg viewBox="0 0 100 100" width="100" height="100">
+    <defs>
+      <linearGradient id="plate-color" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop stop-color="#2C9CAA" />
+        <stop offset="1" stop-color="#146574" />
+      </linearGradient>
+    </defs>
+    <path d="M50 0C87 0 100 13 100 50S87 100 50 100 0 87 0 50 13 0 50 0Z" fill="url(#plate-color)" />
+    <path d="M50 0C87 0 100 13 100 50S87 100 50 100 0 87 0 50 13 0 50 0Z" fill="none" stroke="#fff" transform="translate(1 1) scale(.98)" stroke-opacity=".36" />
+  </svg>
+  <defs>
+    <mask id="forge-symbol-gap" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100">
+      <rect width="100" height="100" fill="#fff" />
+      <path d="M75 13 60.5 32H70L66.5 43 83.5 24H74Z" fill="#000" stroke="#000" stroke-width="3.3" stroke-linejoin="round" />
+    </mask>
+  </defs>
+  <g mask="url(#forge-symbol-gap)">
+    <svg viewBox="0 0 100 100" width="100" height="100">
+      <g transform="translate(-9 -9) scale(1.18)">
+        <path fill="#073042" opacity=".32" transform="translate(0 2)" d="M31 37H39V43H45V37H53V43H59V37H67V48L62 54V74H66V78H53V65A4 4 0 0 0 45 65V78H32V74H36V54L31 48Z" />
+        <path fill="#FFFFFF" d="M31 37H39V43H45V37H53V43H59V37H67V48L62 54V74H66V78H53V65A4 4 0 0 0 45 65V78H32V74H36V54L31 48Z" />
+      </g>
+    </svg>
+  </g>
+  <defs>
+    <linearGradient id="forge-spark-gold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop stop-color="#FFD54F" />
+      <stop offset="1" stop-color="#FFB300" />
+    </linearGradient>
+  </defs>
+  <path id="forge-spark-shape" fill="url(#forge-spark-gold)" d="M75 13 60.5 32H70L66.5 43 83.5 24H74Z" />
+  <path fill="#FFF4BF" opacity=".68" d="M75 13 60.5 32H64.4L76 15Z" />
+</svg>

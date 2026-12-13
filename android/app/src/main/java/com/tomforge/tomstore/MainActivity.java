@@ -14,6 +14,7 @@ import android.graphics.Color;
 import android.graphics.Paint;
 import android.graphics.RectF;
 import android.graphics.Typeface;
+import android.graphics.drawable.BitmapDrawable;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
@@ -66,6 +67,7 @@ public final class MainActivity extends Activity {
 
     private final ExecutorService worker = Executors.newSingleThreadExecutor();
     private final Map<String, Apk> apks = new LinkedHashMap<>();
+    private final Map<String, Drawable> listingIcons = new LinkedHashMap<>();
     private JSONArray software = new JSONArray();
     private LinearLayout list;
     private LinearLayout catalogHeader;
@@ -174,7 +176,7 @@ public final class MainActivity extends Activity {
         LinearLayout brand = new LinearLayout(this);
         brand.setGravity(Gravity.CENTER_VERTICAL);
         ImageView logo = new ImageView(this);
-        logo.setImageResource(R.mipmap.tomstore_icon);
+        logo.setImageDrawable(listingIcon("com.tomforge.tomstore"));
         LinearLayout.LayoutParams logoSize = new LinearLayout.LayoutParams(dp(40), dp(40));
         logoSize.setMarginEnd(dp(10));
         brand.addView(logo, logoSize);
@@ -353,12 +355,9 @@ public final class MainActivity extends Activity {
                 String version = updateAvailable ? installed.versionName + " → " + apk.version
                         : "版本 " + (installed == null ? apk.version : installed.versionName);
                 String action = installed == null ? "下載" : updateAvailable ? "可更新" : "已安裝";
-                Drawable icon;
-                if ("com.tomforge.tomtower".equals(apk.id)) {
-                    icon = getDrawable(R.drawable.tomtower_logo);
-                } else {
-                    icon = installed == null || installed.applicationInfo == null ? null
-                            : installed.applicationInfo.loadIcon(getPackageManager());
+                Drawable icon = listingIcon(apk.id);
+                if (icon == null && installed != null && installed.applicationInfo != null) {
+                    icon = installed.applicationInfo.loadIcon(getPackageManager());
                 }
                 card(apk.app, version, action, canInstall, apk, icon);
             }
@@ -400,7 +399,25 @@ public final class MainActivity extends Activity {
         back.setOnClickListener(v -> closeDetail());
         list.addView(back, new LinearLayout.LayoutParams(-2, -2));
 
-        addDetailHeading(apk.app, 30);
+        LinearLayout heading = new LinearLayout(this);
+        heading.setGravity(Gravity.CENTER_VERTICAL);
+        Drawable icon = listingIcon(apk.id);
+        if (icon != null) {
+            ImageView artwork = new ImageView(this);
+            artwork.setImageDrawable(icon);
+            artwork.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+            LinearLayout.LayoutParams artworkSize = new LinearLayout.LayoutParams(dp(52), dp(52));
+            artworkSize.setMarginEnd(dp(12));
+            heading.addView(artwork, artworkSize);
+        }
+        TextView name = label(apk.app, 30, INK);
+        name.setTypeface(null, Typeface.BOLD);
+        name.setAccessibilityHeading(true);
+        heading.addView(name, new LinearLayout.LayoutParams(0, -2, 1));
+        LinearLayout.LayoutParams headingSize = new LinearLayout.LayoutParams(-1, -2);
+        headingSize.topMargin = dp(18);
+        headingSize.bottomMargin = dp(6);
+        list.addView(heading, headingSize);
         list.addView(label("TomForge · " + (apk.development ? "開發版本 " : "穩定版本 ") + apk.version, 15, MUTED));
         PackageInfo installed = installed(apk.id);
         String current = installed == null ? "尚未安裝" : "已安裝 " + installed.versionName;
@@ -439,6 +456,17 @@ public final class MainActivity extends Activity {
             // New packages can appear in the remotely updated catalog before a listing is bundled.
             return "";
         }
+    }
+
+    private Drawable listingIcon(String packageId) {
+        return listingIcons.computeIfAbsent(packageId, id -> {
+            try (InputStream input = getAssets().open("listings/" + id + "/icon.webp")) {
+                var bitmap = BitmapFactory.decodeStream(input);
+                return bitmap == null ? null : new BitmapDrawable(getResources(), bitmap);
+            } catch (IOException ignored) {
+                return null;
+            }
+        });
     }
 
     private void addDetailHeading(String text, int size) {

@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100" role="img" aria-label="TomLingo">
+  <svg viewBox="0 0 100 100" role="img" aria-label="TomLingo" width="100" height="100">
+    <defs>
+      <linearGradient id="blue" x2="1" y2="1">
+        <stop stop-color="#2FB4F5" />
+        <stop offset="1" stop-color="#1546B3" />
+      </linearGradient>
+      <linearGradient id="gold" x2="1" y2="1">
+        <stop stop-color="#FFD54F" />
+        <stop offset="1" stop-color="#FFB300" />
+      </linearGradient>
+    </defs>
+    <path d="M27 0H73C92 0 100 8 100 27V73C100 92 92 100 73 100H27C8 100 0 92 0 73V27C0 8 8 0 27 0Z" fill="url(#blue)" />
+    <path d="M27 2H73C90 2 98 10 98 27V73C98 90 90 98 73 98H27C10 98 2 90 2 73V27C2 10 10 2 27 2Z" fill="none" stroke="#FFF" stroke-opacity=".35" />
+  </svg>
+  <defs>
+    <mask id="forge-symbol-gap" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100">
+      <rect width="100" height="100" fill="#fff" />
+      <path d="M75 13 60.5 32H70L66.5 43 83.5 24H74Z" fill="#000" stroke="#000" stroke-width="3.3" stroke-linejoin="round" />
+    </mask>
+  </defs>
+  <g mask="url(#forge-symbol-gap)">
+    <svg viewBox="0 0 100 100" width="100" height="100">
+      <path d="M23 34 Q36 29 50 39 Q64 29 77 34 V61 Q64 58 50 69 Q36 58 23 61 Z M50 39 V69" transform="translate(0 1.8)" fill="none" stroke="#143D87" stroke-opacity=".45" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" />
+      <path d="M23 34 Q36 29 50 39 Q64 29 77 34 V61 Q64 58 50 69 Q36 58 23 61 Z M50 39 V69" fill="none" stroke="#FFF" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" />
+    </svg>
+  </g>
+  <defs>
+    <linearGradient id="forge-spark-gold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop stop-color="#FFD54F" />
+      <stop offset="1" stop-color="#FFB300" />
+    </linearGradient>
+  </defs>
+  <path id="forge-spark-shape" fill="url(#forge-spark-gold)" d="M75 13 60.5 32H70L66.5 43 83.5 24H74Z" />
+  <path fill="#FFF4BF" opacity=".68" d="M75 13 60.5 32H64.4L76 15Z" />
+</svg>
