@@ -11,17 +11,22 @@ import android.content.pm.PackageManager;
 import android.os.Build;
 import android.os.Bundle;
 import android.util.Log;
+import org.json.JSONObject;
 
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 
 public final class BatchInstaller {
     private static final String SESSION = "session";
     private static final String RESULT = "result";
     private static final String COUNT = "count";
+    private static final String TARGETS = "targets";
+    private static final String REPORT = "report";
+    private static final String PENDING_ISSUE = "pendingIssue";
     private static Runnable listener;
 
     record Item(String packageName, long versionCode, File file) {}
@@ -56,7 +61,10 @@ public final class BatchInstaller {
                 }
                 parent.addChildSessionId(childId);
             }
-            if (!prefs(context).edit().putInt(SESSION, parentId).putInt(COUNT, items.size()).remove(RESULT).commit()) {
+            var targets = new LinkedHashMap<String, Long>();
+            for (Item item : items) targets.put(item.packageName(), item.versionCode());
+            if (!prefs(context).edit().putInt(SESSION, parentId).putInt(COUNT, items.size())
+                    .putString(TARGETS, new JSONObject(targets).toString()).remove(RESULT).remove(PENDING_ISSUE).commit()) {
                 throw new IOException("Cannot save batch session");
             }
             Intent callback = new Intent(context, ResultReceiver.class).putExtra(SESSION, parentId);
@@ -68,7 +76,7 @@ public final class BatchInstaller {
             if (!committed) {
                 abandon(installer, parentId);
                 for (int childId : children) abandon(installer, childId);
-                prefs(context).edit().remove(SESSION).remove(COUNT).apply();
+                prefs(context).edit().remove(SESSION).remove(COUNT).remove(TARGETS).apply();
             }
         }
     }
@@ -85,6 +93,90 @@ public final class BatchInstaller {
 
     static boolean pending(Context context) {
         return prefs(context).contains(SESSION);
+    }
+
+    static int missingSession(Context context) {
+        int id = prefs(context).getInt(SESSION, -1);
+        return id != -1 && context.getPackageManager().getPackageInstaller().getSessionInfo(id) == null ? id : -1;
+    }
+
+    static void resolveMissingSession(Context context, int id) {
+        if (id == -1 || missingSession(context) != id) return;
+        if (targetsInstalled(context)) {
+            finish(context, id, "已核對所選 App 都已更新。", null);
+        } else {
+            finish(context, id, "Android 已結束這批安裝，但未回傳結果。請重新檢查更新。", null);
+        }
+    }
+
+    static String cancel(Context context) {
+        int id = prefs(context).getInt(SESSION, -1);
+        if (id == -1) return null;
+        if (missingSession(context) == id) {
+            resolveMissingSession(context, id);
+            return null;
+        }
+        try {
+            context.getPackageManager().getPackageInstaller().abandonSession(id);
+            finish(context, id, targetsInstalled(context) ? "已核對所選 App 都已更新。" : "已取消批次更新。", null);
+        } catch (SecurityException | IllegalArgumentException failure) {
+            Log.w("TomStore", "Could not cancel batch", failure);
+            if (missingSession(context) == id) resolveMissingSession(context, id);
+            else {
+                String message = "Android 目前無法取消這批安裝。可稍候再試或分享安裝回報。";
+                prefs(context).edit().putString(PENDING_ISSUE, message).apply();
+                return message;
+            }
+        }
+        return null;
+    }
+
+    private static boolean targetsInstalled(Context context) {
+        try {
+            var targets = new JSONObject(prefs(context).getString(TARGETS, "{}"));
+            if (targets.length() == 0) return false;
+            var packages = targets.keys();
+            while (packages.hasNext()) {
+                String name = packages.next();
+                if (context.getPackageManager().getPackageInfo(name, 0).getLongVersionCode() < targets.getLong(name)) {
+                    return false;
+                }
+            }
+            return true;
+        } catch (PackageManager.NameNotFoundException | org.json.JSONException invalid) {
+            return false;
+        }
+    }
+
+    static String report(Context context) {
+        SharedPreferences preferences = prefs(context);
+        if (pending(context)) return reportText(preferences,
+                preferences.getString(PENDING_ISSUE, "TomStore 正等待 Android 回傳批次安裝結果。"), null);
+        return preferences.getString(REPORT, null);
+    }
+
+    static boolean hasReport(Context context) {
+        return pending(context) || prefs(context).contains(REPORT);
+    }
+
+    static void recordPreparationResult(Context context, String message) {
+        prefs(context).edit().putString(REPORT, message).apply();
+    }
+
+    private static String reportText(SharedPreferences preferences, String message, Integer androidStatus) {
+        StringBuilder report = new StringBuilder(message);
+        if (androidStatus != null) report.append("\nAndroid 狀態碼 ").append(androidStatus);
+        try {
+            var targets = new JSONObject(preferences.getString(TARGETS, "{}"));
+            var packages = targets.keys();
+            while (packages.hasNext()) {
+                String name = packages.next();
+                report.append('\n').append(name).append(" · versionCode ").append(targets.getLong(name));
+            }
+        } catch (org.json.JSONException invalid) {
+            Log.w("TomStore", "Could not read batch report targets", invalid);
+        }
+        return report.toString();
     }
 
     static String takeResult(Context context) {
@@ -105,7 +197,8 @@ public final class BatchInstaller {
         int id = prefs(context).getInt(SESSION, -1);
         if (id == -1) return;
         abandon(context.getPackageManager().getPackageInstaller(), id);
-        finish(context, id, "無法開啟 Android 批次安裝確認畫面。");
+        finish(context, id, "無法開啟 Android 批次安裝確認畫面。", null);
+        notifyListener();
     }
 
     private static Intent confirmationIntent(Context context, int id) {
@@ -128,12 +221,17 @@ public final class BatchInstaller {
         }
     }
 
-    private static void finish(Context context, int id, String message) {
+    private static void finish(Context context, int id, String message, Integer androidStatus) {
         SharedPreferences preferences = prefs(context);
         if (preferences.getInt(SESSION, -1) != id) return;
         PendingIntent pending = confirmation(context);
         if (pending != null) pending.cancel();
-        preferences.edit().remove(SESSION).remove(COUNT).putString(RESULT, message).commit();
+        String report = reportText(preferences, message, androidStatus);
+        preferences.edit().remove(SESSION).remove(COUNT).remove(TARGETS).remove(PENDING_ISSUE)
+                .putString(RESULT, message).putString(REPORT, report).commit();
+    }
+
+    private static void notifyListener() {
         if (listener != null) listener.run();
     }
 
@@ -149,21 +247,30 @@ public final class BatchInstaller {
                     PendingIntent.getActivity(context, id,
                             confirmationIntent(context, id).putExtra(Intent.EXTRA_INTENT, confirmation),
                             PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_ONE_SHOT | PendingIntent.FLAG_UPDATE_CURRENT);
-                    if (listener != null) listener.run();
                 } else {
                     abandon(context.getPackageManager().getPackageInstaller(), id);
-                    finish(context, id, "Android 未提供批次安裝確認畫面。");
+                    finish(context, id, "Android 未提供批次安裝確認畫面。", status);
                 }
+                notifyListener();
                 return;
             }
             if (status == PackageInstaller.STATUS_SUCCESS) {
-                finish(context, id, "批次更新完成，已更新 " + preferences.getInt(COUNT, 0) + " 款 App。");
+                finish(context, id, "批次更新完成，已更新 " + preferences.getInt(COUNT, 0) + " 款 App。", status);
             } else {
                 Log.w("TomStore", "Batch install status " + status + ": "
                         + result.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE));
-                finish(context, id, status == PackageInstaller.STATUS_FAILURE_ABORTED
-                        ? "已取消批次更新。" : "Android 未能完成這批更新，請重新檢查更新。");
+                String message = switch (status) {
+                    case PackageInstaller.STATUS_FAILURE_ABORTED -> "已取消批次更新。";
+                    case PackageInstaller.STATUS_FAILURE_BLOCKED -> "Android 阻止了批次安裝，請查看系統提示。";
+                    case PackageInstaller.STATUS_FAILURE_STORAGE -> "Android 無法完成安裝，請確認可用儲存空間。";
+                    case PackageInstaller.STATUS_FAILURE_CONFLICT -> "批次更新與已安裝的 App 衝突，請重新檢查更新。";
+                    case PackageInstaller.STATUS_FAILURE_INVALID -> "Android 判定批次更新包含無效的安裝檔。";
+                    case PackageInstaller.STATUS_FAILURE_INCOMPATIBLE -> "批次更新包含與此裝置不相容的安裝檔。";
+                    default -> "Android 未能完成這批更新，請重新檢查更新。";
+                };
+                finish(context, id, message, status);
             }
+            notifyListener();
         }
     }
 
@@ -178,7 +285,8 @@ public final class BatchInstaller {
                 } catch (RuntimeException failure) {
                     Log.w("TomStore", "Could not open batch confirmation", failure);
                     abandon(getPackageManager().getPackageInstaller(), id);
-                    BatchInstaller.finish(this, id, "無法開啟 Android 批次安裝確認畫面。");
+                    BatchInstaller.finish(this, id, "無法開啟 Android 批次安裝確認畫面。", null);
+                    notifyListener();
                 }
             }
             finish();

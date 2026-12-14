@@ -16,10 +16,14 @@ import android.graphics.Typeface;
 import android.graphics.drawable.BitmapDrawable;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
+import android.hardware.biometrics.BiometricManager;
+import android.hardware.biometrics.BiometricPrompt;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.CancellationSignal;
 import android.os.Environment;
+import android.os.SystemClock;
 import android.provider.MediaStore;
 import android.provider.Settings;
 import android.util.Log;
@@ -64,6 +68,7 @@ public final class MainActivity extends ComponentActivity {
     private static final long APK_LIMIT = 512L * 1024 * 1024;
     private static final long CATALOG_AGE_MS = 24L * 60 * 60 * 1000;
     private static final int SIGNERS = PackageManager.GET_SIGNING_CERTIFICATES;
+    private static final long BATCH_STATUS_INTERVAL_MS = 3_000;
     private static final int DARK = 0xff16382d;
     private static final int INK = 0xff202b25;
     private static final int MUTED = 0xff55635a;
@@ -86,6 +91,14 @@ public final class MainActivity extends ComponentActivity {
     private int downloadPercent = -1;
     private String downloadLabel = "";
     private Button refresh;
+    private Button cancelBatch;
+    private Button shareBatchReport;
+    private CancellationSignal batchAuthentication;
+    private boolean checkBatchWhileVisible;
+    private boolean waitingForBatch;
+    private int missingBatchSession = -1;
+    private long missingBatchSince;
+    private final Runnable checkBatchStatus = this::showBatchResult;
     private final ArrayDeque<Apk> batchUpdates = new ArrayDeque<>();
     private final List<BatchInstaller.Item> batchFiles = new ArrayList<>();
     private int batchTotal;
@@ -235,6 +248,18 @@ public final class MainActivity extends ComponentActivity {
         status.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
         status.setVisibility(View.GONE);
         page.addView(status);
+        cancelBatch = actionButton("取消批次安裝");
+        cancelBatch.setVisibility(View.GONE);
+        cancelBatch.setOnClickListener(v -> {
+            String failure = BatchInstaller.cancel(this);
+            if (failure == null) showBatchResult();
+            else setBusy(true, failure);
+        });
+        page.addView(cancelBatch);
+        shareBatchReport = actionButton("分享安裝回報");
+        shareBatchReport.setVisibility(View.GONE);
+        shareBatchReport.setOnClickListener(v -> shareBatchReport());
+        page.addView(shareBatchReport);
         list = column();
         page.addView(list);
         var cache = getPreferences(MODE_PRIVATE);
@@ -264,24 +289,47 @@ public final class MainActivity extends ComponentActivity {
 
     @Override protected void onResume() {
         super.onResume();
+        checkBatchWhileVisible = true;
         BatchInstaller.listen(this::showBatchResult);
         showBatchResult();
         if (list != null) render();
     }
 
     @Override protected void onPause() {
+        checkBatchWhileVisible = false;
         BatchInstaller.listen(null);
+        status.removeCallbacks(checkBatchStatus);
         super.onPause();
     }
 
+    @Override protected void onDestroy() {
+        if (batchAuthentication != null) batchAuthentication.cancel();
+        super.onDestroy();
+    }
+
     private void showBatchResult() {
+        if (!checkBatchWhileVisible) return;
+        status.removeCallbacks(checkBatchStatus);
+        int missing = BatchInstaller.missingSession(this);
+        if (missing != missingBatchSession) {
+            missingBatchSession = missing;
+            missingBatchSince = SystemClock.elapsedRealtime();
+        } else if (missing != -1 && SystemClock.elapsedRealtime() - missingBatchSince >= BATCH_STATUS_INTERVAL_MS) {
+            BatchInstaller.resolveMissingSession(this, missing);
+        }
+
+        updateBatchActions();
         String result = BatchInstaller.takeResult(this);
         if (result != null) {
             finishBatch(result);
             return;
         }
         if (!BatchInstaller.pending(this)) return;
-        setBusy(true, "等待 Android 完成批次安裝…");
+        if (!waitingForBatch) {
+            waitingForBatch = true;
+            setBusy(true, "等待 Android 完成批次安裝…");
+        }
+        status.postDelayed(checkBatchStatus, BATCH_STATUS_INTERVAL_MS);
         var confirmation = BatchInstaller.confirmation(this);
         if (confirmation == null) return;
         try {
@@ -290,6 +338,21 @@ public final class MainActivity extends ComponentActivity {
             Log.w("TomStore", "Could not launch batch confirmation", failure);
             BatchInstaller.cancelConfirmation(this);
         }
+    }
+
+    private void updateBatchActions() {
+        cancelBatch.setVisibility(BatchInstaller.pending(this) ? View.VISIBLE : View.GONE);
+        shareBatchReport.setVisibility(BatchInstaller.hasReport(this) ? View.VISIBLE : View.GONE);
+    }
+
+    private void shareBatchReport() {
+        String report = BatchInstaller.report(this);
+        if (report == null) return;
+        PackageInfo app = installed(getPackageName());
+        String version = app == null ? "" : " " + app.versionName;
+        var intent = new Intent(Intent.ACTION_SEND).setType("text/plain")
+                .putExtra(Intent.EXTRA_TEXT, "TomStore" + version + " · Android " + Build.VERSION.RELEASE + "\n" + report);
+        startActivity(Intent.createChooser(intent, "分享安裝回報"));
     }
 
     private void refresh() {
@@ -307,10 +370,14 @@ public final class MainActivity extends ComponentActivity {
                     getPreferences(MODE_PRIVATE).edit().putString("android", rows.toString())
                             .putString("software", entries.toString()).putInt("catalogSchema", 1)
                             .putLong("lastChecked", System.currentTimeMillis()).apply();
-                    setBusy(false, "");
+                    if (BatchInstaller.pending(this)) showBatchResult();
+                    else setBusy(false, "");
                 });
             } catch (Exception error) {
-                runOnUiThread(() -> setBusy(false, "讀取失敗，請確認網路後再檢查更新。"));
+                runOnUiThread(() -> {
+                    if (BatchInstaller.pending(this)) showBatchResult();
+                    else setBusy(false, "讀取失敗，請確認網路後再檢查更新。");
+                });
             }
         });
     }
@@ -564,15 +631,17 @@ public final class MainActivity extends ComponentActivity {
     }
 
     private void chooseBatch(List<Apk> updates) {
-        String[] labels = new String[updates.size()];
+        CharSequence[] labels = new CharSequence[updates.size()];
         boolean[] checked = new boolean[updates.size()];
         Arrays.fill(checked, true);
         for (int i = 0; i < updates.size(); i++) {
             Apk apk = updates.get(i);
             PackageInfo current = installed(apk.id);
-            labels[i] = apk.app + " · " + (current == null ? apk.version : current.versionName + " → " + apk.version);
+            String versions = current == null ? apk.version : current.versionName + " → " + apk.version;
+            labels[i] = apk.app + " · " + versions + (androidMayRequestConfirmation(apk) ? "\nAndroid 可能另行確認" : "");
         }
-        new AlertDialog.Builder(this).setTitle("勾選要更新的 App")
+        String title = canAuthenticateBatch() ? "勾選要用生物辨識核准的更新" : "勾選要更新的 App";
+        new AlertDialog.Builder(this).setTitle(title)
                 .setMultiChoiceItems(labels, checked, (dialog, index, enabled) -> {
                     checked[index] = enabled;
                     boolean any = false;
@@ -585,8 +654,66 @@ public final class MainActivity extends ComponentActivity {
                     for (int i = 0; i < updates.size(); i++) {
                         if (checked[i]) selected.add(updates.get(i));
                     }
-                    startBatch(selected);
+                    authorizeBatch(selected);
                 }).show();
+    }
+
+    private boolean androidMayRequestConfirmation(Apk apk) {
+        if (Build.VERSION.SDK_INT < 31) return true;
+        if (getPackageName().equals(apk.id)) return false;
+        try {
+            var source = getPackageManager().getInstallSourceInfo(apk.id);
+            String owner = Build.VERSION.SDK_INT >= 34 ? source.getUpdateOwnerPackageName() : null;
+            return !getPackageName().equals(owner == null ? source.getInstallingPackageName() : owner);
+        } catch (PackageManager.NameNotFoundException unavailable) {
+            return true;
+        }
+    }
+
+    private boolean canAuthenticateBatch() {
+        var biometrics = getSystemService(BiometricManager.class);
+        return biometrics != null && biometrics.canAuthenticate(BiometricManager.Authenticators.BIOMETRIC_STRONG)
+                == BiometricManager.BIOMETRIC_SUCCESS;
+    }
+
+    private void authorizeBatch(List<Apk> updates) {
+        if (busy || updates.isEmpty() || batchAuthentication != null || BatchInstaller.pending(this)) return;
+        if (!canAuthenticateBatch()) {
+            startBatch(updates);
+            return;
+        }
+        var executor = getMainExecutor();
+        var request = new CancellationSignal();
+        batchAuthentication = request;
+        var prompt = new BiometricPrompt.Builder(this)
+                .setTitle("核准批次更新")
+                .setSubtitle("更新所選的 " + updates.size() + " 款 App")
+                .setDescription("Android 可能對部分 App 另外要求安裝確認。")
+                .setAllowedAuthenticators(BiometricManager.Authenticators.BIOMETRIC_STRONG)
+                .setNegativeButton("取消", executor, (dialog, button) -> {
+                    if (batchAuthentication != request || isFinishing() || isDestroyed()) return;
+                    batchAuthentication = null;
+                    finishBatchPreparation("已取消批次更新。");
+                })
+                .build();
+        prompt.authenticate(request, executor, new BiometricPrompt.AuthenticationCallback() {
+            @Override public void onAuthenticationSucceeded(BiometricPrompt.AuthenticationResult result) {
+                if (batchAuthentication != request || isFinishing() || isDestroyed()) return;
+                batchAuthentication = null;
+                startBatch(updates);
+            }
+
+            @Override public void onAuthenticationError(int code, CharSequence message) {
+                if (batchAuthentication != request || isFinishing() || isDestroyed()) return;
+                batchAuthentication = null;
+                String reason = switch (code) {
+                    case BiometricPrompt.BIOMETRIC_ERROR_CANCELED, BiometricPrompt.BIOMETRIC_ERROR_USER_CANCELED ->
+                            "已取消批次更新。";
+                    default -> "批次更新未通過生物辨識。" + message;
+                };
+                finishBatchPreparation(reason);
+            }
+        });
     }
 
     private void startBatch(List<Apk> updates) {
@@ -617,9 +744,10 @@ public final class MainActivity extends ComponentActivity {
         worker.execute(() -> {
             try {
                 BatchInstaller.submit(getApplicationContext(), files);
+                runOnUiThread(this::showBatchResult);
             } catch (Exception failure) {
                 Log.w("TomStore", "Could not submit batch install", failure);
-                runOnUiThread(() -> finishBatch("無法準備 Android 批次安裝，請重試。"));
+                runOnUiThread(() -> finishBatchPreparation("無法準備 Android 批次安裝，請重試。"));
             } finally {
                 for (BatchInstaller.Item item : files) item.file().delete();
             }
@@ -627,11 +755,18 @@ public final class MainActivity extends ComponentActivity {
     }
 
     private void finishBatch(String message) {
+        waitingForBatch = false;
         batchUpdates.clear();
         for (BatchInstaller.Item item : batchFiles) item.file().delete();
         batchFiles.clear();
         batchTotal = 0;
         setBusy(false, message);
+    }
+
+    private void finishBatchPreparation(String message) {
+        BatchInstaller.recordPreparationResult(this, message);
+        updateBatchActions();
+        finishBatch(message);
     }
 
     private void download(Apk apk) {
@@ -720,7 +855,7 @@ public final class MainActivity extends ComponentActivity {
                 runOnUiThread(() -> {
                     activeDownload = null;
                     failedDownload = task.cancelled ? null : apk;
-                    if (batch) finishBatch(task.cancelled ? "已停止批次更新。"
+                    if (batch) finishBatchPreparation(task.cancelled ? "已停止批次更新。"
                             : apk.app + " 下載或驗證失敗，已停止批次更新。");
                     else setBusy(false, "");
                 });
@@ -908,7 +1043,7 @@ public final class MainActivity extends ComponentActivity {
 
     private void cancelBatchInstall() {
         if (batchTotal == 0) return;
-        finishBatch("已停止批次更新。");
+        finishBatchPreparation("已停止批次更新。");
     }
 
     private void clearPendingInstall() {
