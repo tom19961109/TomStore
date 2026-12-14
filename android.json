@@ -213,17 +213,17 @@
   {
     "app": "TomTranslate",
     "packageId": "com.tomforge.tomtranslate",
-    "versionName": "1.2.4.2",
-    "versionCode": 28,
+    "versionName": "1.2.4.3",
+    "versionCode": 29,
     "abis": [
       "arm64-v8a"
     ],
     "signerSha256": "3c73771d6e1f3c84ea9d94649465fe217ec51c9e77f36fc03dd8a1df5e02c722",
-    "file": "TomTranslate-Android-v1.2.4.2-arm64-v8a.apk",
-    "sha256": "d7c05bf70c6e02a7a5a2ecda04aceacfb420be365e3566dba61839e1c2f88b8f",
-    "tag": "tomtranslate-android-v1.2.4.2",
+    "file": "TomTranslate-Android-v1.2.4.3-arm64-v8a.apk",
+    "sha256": "385e72f36faeca23009c3d3305043cb7bb3403559d4c0d4941b6ecc26bf9a627",
+    "tag": "tomtranslate-android-v1.2.4.3",
     "channel": "development",
-    "url": "https://github.com/tom19961109/TomStore/releases/download/tomtranslate-android-v1.2.4.2/TomTranslate-Android-v1.2.4.2-arm64-v8a.apk"
+    "url": "https://github.com/tom19961109/TomStore/releases/download/tomtranslate-android-v1.2.4.3/TomTranslate-Android-v1.2.4.3-arm64-v8a.apk"
   },
   {
     "file": "TomTranslate-Android-v1.2.4.1-x86_64.apk",
