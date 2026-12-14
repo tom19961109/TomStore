@@ -15,18 +15,18 @@
   {
     "app": "TomTower",
     "packageId": "com.tomforge.tomtower",
-    "versionName": "1.0.3.0",
-    "versionCode": 7,
+    "versionName": "1.0.4.0",
+    "versionCode": 8,
     "abis": [
       "arm64-v8a",
       "x86_64"
     ],
     "signerSha256": "4cb3e2e25fe6f70547c70f43b6ab8086ea7ad0363b546499231dadbee68fa64d",
-    "file": "TomTower-1.0.3.0.apk",
-    "sha256": "dddbd2899f67ae7e3d994eac6c004931b8dcd963a8f52685a7c47769dcaf5352",
-    "tag": "tomtower-android-v1.0.3.0",
+    "file": "TomTower-1.0.4.0.apk",
+    "sha256": "e54f140b49973e9de0b0c5af5f8298fad8786c86ed6d7a19484f27af6a56b3fd",
+    "tag": "tomtower-android-v1.0.4.0",
     "channel": "development",
-    "url": "https://github.com/tom19961109/TomStore/releases/download/tomtower-android-v1.0.3.0/TomTower-1.0.3.0.apk"
+    "url": "https://github.com/tom19961109/TomStore/releases/download/tomtower-android-v1.0.4.0/TomTower-1.0.4.0.apk"
   },
   {
     "app": "TomLife",
