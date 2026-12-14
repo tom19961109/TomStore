@@ -450,8 +450,20 @@ public final class MainActivity extends ComponentActivity {
                     Button updateAll = actionButton("批次更新（" + updates.size() + "）");
                     updateAll.setTextColor(Color.WHITE);
                     updateAll.setBackground(panel(DARK, 12, Color.TRANSPARENT));
-                    updateAll.setOnClickListener(v -> chooseBatch(updates));
-                    list.addView(updateAll, new LinearLayout.LayoutParams(-1, dp(44)));
+                    updateAll.setOnClickListener(v -> authorizeBatch(updates));
+                    LinearLayout actions = new LinearLayout(this);
+                    actions.addView(updateAll, new LinearLayout.LayoutParams(0, dp(44), 1));
+                    if (updates.size() > 1) {
+                        Button chooseUpdates = actionButton("選擇 App");
+                        chooseUpdates.setOnClickListener(v -> chooseBatch(updates));
+                        LinearLayout.LayoutParams chooseSize = new LinearLayout.LayoutParams(-2, dp(44));
+                        chooseSize.setMarginStart(dp(8));
+                        actions.addView(chooseUpdates, chooseSize);
+                    }
+                    list.addView(actions);
+                    if (updates.stream().anyMatch(this::androidMayRequestConfirmation)) {
+                        list.addView(label("部分 App 可能需要 Android 逐一確認。", 13, MUTED));
+                    }
                 }
             }
             boolean any = false;
@@ -688,7 +700,8 @@ public final class MainActivity extends ComponentActivity {
         var prompt = new BiometricPrompt.Builder(this)
                 .setTitle("核准批次更新")
                 .setSubtitle("更新所選的 " + updates.size() + " 款 App")
-                .setDescription("Android 可能對部分 App 另外要求安裝確認。")
+                .setDescription(updates.stream().anyMatch(this::androidMayRequestConfirmation)
+                        ? "Android 可能對部分 App 另外要求安裝確認。" : "核准後，TomStore 將下載並安裝這批更新。")
                 .setAllowedAuthenticators(BiometricManager.Authenticators.BIOMETRIC_STRONG)
                 .setNegativeButton("取消", executor, (dialog, button) -> {
                     if (batchAuthentication != request || isFinishing() || isDestroyed()) return;
