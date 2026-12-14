@@ -170,14 +170,14 @@
     "url": "https://github.com/tom19961109/TomStore/releases/download/tomlink-android-v1.0.0.0/TomLink-Android-preview.apk"
   },
   {
-    "file": "TomNote-0.8.3.2.apk",
-    "url": "https://github.com/tom19961109/TomStore/releases/download/tomnote-android-v0.8.3.2/TomNote-0.8.3.2.apk",
-    "sha256": "df506e4df8068f149b93fef1f48e66cc6fa41bd09d918b10dfb1a0b515d2e2c2",
-    "tag": "tomnote-android-v0.8.3.2",
-    "versionName": "0.8.3.2",
+    "file": "TomNote-0.8.3.3.apk",
+    "url": "https://github.com/tom19961109/TomStore/releases/download/tomnote-android-v0.8.3.3/TomNote-0.8.3.3.apk",
+    "sha256": "db571c670b15f8574620272caef080e95d3154d619c89749ee74574a5367f50f",
+    "tag": "tomnote-android-v0.8.3.3",
+    "versionName": "0.8.3.3",
     "app": "TomNote",
     "packageId": "com.tomforge.tomnote",
-    "versionCode": 24,
+    "versionCode": 25,
     "abis": [
       "arm64-v8a",
       "armeabi-v7a",
