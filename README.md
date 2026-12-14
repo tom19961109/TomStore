@@ -4,7 +4,7 @@ TomStore 是 Android 下載 App。第一次安裝後，可在 App 內瀏覽 Andr
 
 [下載 TomStore Android APK](https://github.com/tom19961109/TomStore/releases/download/tomstore-android-v1.1.1.0/TomStore-1.1.1.0.apk) · [TomForge 作品頁](https://tomforge.com/projects/tomstore)
 
-第一次安裝 TomStore 時，Android 可能要求允許目前瀏覽器安裝 App。之後由 TomStore 安裝或更新其他 APK 時，由 Android 確認 TomStore 的安裝權限及每一次安裝。手機版可瀏覽桌面與擴充套件清單；請用 Windows 版 TomStore 下載及安裝這兩類項目。
+第一次安裝 TomStore 時，Android 可能要求允許目前瀏覽器安裝 App。之後由 TomStore 安裝或更新其他 APK 時，由 Android 檢查 TomStore 的安裝權限，並在需要時要求確認。手機版可瀏覽桌面與擴充套件清單；請用 Windows 版 TomStore 下載及安裝這兩類項目。
 
 作品以卡片顯示。Android 卡片列出發行與安裝狀態，桌面與擴充套件卡片列出支援平台和版號，下載操作置於卡片底部。
 
@@ -21,6 +21,8 @@ Android APK 卡片的「查看詳情」會顯示 App 介紹、發行通道、版
 系列圖示取自 `design/app-icons/` 的各 App SVG 母稿，閃電規格由 `design/forge-spark.svg` 定義。各作品以同一母稿匯出 Android 啟動器圖示和 TomStore 的 `listings/<套件 ID>/icon.webp`。TomStore 在卡片與詳情優先顯示同一張圖示。新增目錄項目時一併登錄圖示。驗收以實體機並排核對尺寸、色差及遮罩。
 
 驗證時在穩定與開發通道各開啟一個詳情頁，確認版本、安裝狀態、圖片橫滑、放大、返回原清單及下載入口。
+
+Android 1.3.3.0 的「批次更新」依目前通道列出可更新的 App，預先勾選各項，可取消勾選。TomStore 在下載前檢查 Android 是否允許安裝，並逐份核對雜湊、套件、版號與發行簽章。`MainActivity` 負責選取、下載與驗證，`BatchInstaller` 將驗證通過的檔案放入同一個 Android 多套件安裝工作階段。使用者在 TomStore 按一次「開始更新」。Android 允許 TomStore 直接更新時，不會逐款詢問；由其他來源管理或系統要求確認的 App，仍依 Android 提示處理。下載失敗、驗證失敗或拒絕安裝會終止整批。實機驗證至少選兩個更新並保留一個未勾選項目，核對只更新勾選的 App，並分別驗證允許直接更新及需系統確認的安裝來源。
 
 ## Windows 版
 

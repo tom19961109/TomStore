@@ -1,6 +1,5 @@
 package com.tomforge.tomstore;
 
-import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.ContentValues;
 import android.content.Context;
@@ -33,6 +32,8 @@ import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
+import androidx.activity.ComponentActivity;
+import androidx.activity.OnBackPressedCallback;
 import androidx.core.content.FileProvider;
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -46,7 +47,10 @@ import java.io.OutputStream;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
+import java.util.ArrayDeque;
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.List;
 import java.util.LinkedHashMap;
 import java.util.Locale;
 import java.util.Map;
@@ -54,7 +58,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import javax.net.ssl.HttpsURLConnection;
 
-public final class MainActivity extends Activity {
+public final class MainActivity extends ComponentActivity {
     private static final String RAW = "https://raw.githubusercontent.com/tom19961109/TomStore/main/";
     private static final String RELEASES = "https://github.com/tom19961109/TomStore/releases/download/";
     private static final long APK_LIMIT = 512L * 1024 * 1024;
@@ -82,6 +86,9 @@ public final class MainActivity extends Activity {
     private int downloadPercent = -1;
     private String downloadLabel = "";
     private Button refresh;
+    private final ArrayDeque<Apk> batchUpdates = new ArrayDeque<>();
+    private final List<BatchInstaller.Item> batchFiles = new ArrayList<>();
+    private int batchTotal;
     private final Button[] categoryTabs = new Button[3];
     private final Button[] channelTabs = new Button[2];
     private boolean development;
@@ -89,6 +96,9 @@ public final class MainActivity extends Activity {
     private int category;
     private Apk pending;
     private File pendingFile;
+    private final OnBackPressedCallback backFromDetail = new OnBackPressedCallback(false) {
+        @Override public void handleOnBackPressed() { closeDetail(); }
+    };
 
     private record Apk(String app, String id, String version, long code, String url, String hash, String signer, int rank, boolean development) {}
 
@@ -151,6 +161,7 @@ public final class MainActivity extends Activity {
 
     @Override public void onCreate(Bundle saved) {
         super.onCreate(saved);
+        getOnBackPressedDispatcher().addCallback(this, backFromDetail);
         scroll = new ScrollView(this);
         scroll.setBackgroundColor(SURFACE);
         LinearLayout page = column();
@@ -251,14 +262,34 @@ public final class MainActivity extends Activity {
         super.onSaveInstanceState(state);
     }
 
-    @Override public void onBackPressed() {
-        if (detailKey == null) super.onBackPressed();
-        else closeDetail();
-    }
-
     @Override protected void onResume() {
         super.onResume();
+        BatchInstaller.listen(this::showBatchResult);
+        showBatchResult();
         if (list != null) render();
+    }
+
+    @Override protected void onPause() {
+        BatchInstaller.listen(null);
+        super.onPause();
+    }
+
+    private void showBatchResult() {
+        String result = BatchInstaller.takeResult(this);
+        if (result != null) {
+            finishBatch(result);
+            return;
+        }
+        if (!BatchInstaller.pending(this)) return;
+        setBusy(true, "等待 Android 完成批次安裝…");
+        var confirmation = BatchInstaller.confirmation(this);
+        if (confirmation == null) return;
+        try {
+            startIntentSenderForResult(confirmation.getIntentSender(), -1, null, 0, 0, 0);
+        } catch (android.content.IntentSender.SendIntentException failure) {
+            Log.w("TomStore", "Could not launch batch confirmation", failure);
+            BatchInstaller.cancelConfirmation(this);
+        }
     }
 
     private void refresh() {
@@ -330,6 +361,7 @@ public final class MainActivity extends Activity {
     }
 
     private void render() {
+        backFromDetail.setEnabled(detailKey != null);
         for (int i = 0; i < categoryTabs.length; i++) {
             markSelected(categoryTabs[i], i == category);
         }
@@ -345,6 +377,16 @@ public final class MainActivity extends Activity {
             return;
         }
         if (category == 0) {
+            if (!busy) {
+                List<Apk> updates = availableUpdates();
+                if (!updates.isEmpty()) {
+                    Button updateAll = actionButton("批次更新（" + updates.size() + "）");
+                    updateAll.setTextColor(Color.WHITE);
+                    updateAll.setBackground(panel(DARK, 12, Color.TRANSPARENT));
+                    updateAll.setOnClickListener(v -> chooseBatch(updates));
+                    list.addView(updateAll, new LinearLayout.LayoutParams(-1, dp(44)));
+                }
+            }
             boolean any = false;
             for (Apk apk : apks.values()) {
                 if (apk.development != development) continue;
@@ -510,14 +552,98 @@ public final class MainActivity extends Activity {
         list.addView(gallery);
     }
 
+    private List<Apk> availableUpdates() {
+        List<Apk> updates = new ArrayList<>();
+        for (Apk apk : apks.values()) {
+            if (apk.development != development) continue;
+            PackageInfo installed = installed(apk.id);
+            if (installed == null || installed.getLongVersionCode() >= apk.code) continue;
+            updates.add(apk);
+        }
+        return updates;
+    }
+
+    private void chooseBatch(List<Apk> updates) {
+        String[] labels = new String[updates.size()];
+        boolean[] checked = new boolean[updates.size()];
+        Arrays.fill(checked, true);
+        for (int i = 0; i < updates.size(); i++) {
+            Apk apk = updates.get(i);
+            PackageInfo current = installed(apk.id);
+            labels[i] = apk.app + " · " + (current == null ? apk.version : current.versionName + " → " + apk.version);
+        }
+        new AlertDialog.Builder(this).setTitle("勾選要更新的 App")
+                .setMultiChoiceItems(labels, checked, (dialog, index, enabled) -> {
+                    checked[index] = enabled;
+                    boolean any = false;
+                    for (boolean value : checked) any |= value;
+                    ((AlertDialog) dialog).getButton(AlertDialog.BUTTON_POSITIVE).setEnabled(any);
+                })
+                .setNegativeButton("取消", null)
+                .setPositiveButton("開始更新", (dialog, button) -> {
+                    List<Apk> selected = new ArrayList<>();
+                    for (int i = 0; i < updates.size(); i++) {
+                        if (checked[i]) selected.add(updates.get(i));
+                    }
+                    startBatch(selected);
+                }).show();
+    }
+
+    private void startBatch(List<Apk> updates) {
+        if (busy || updates.isEmpty() || BatchInstaller.pending(this)) return;
+        batchUpdates.addAll(updates);
+        batchTotal = updates.size();
+        if (getPackageManager().canRequestPackageInstalls()) nextBatchUpdate();
+        else askInstallPermission();
+    }
+
+    private void nextBatchUpdate() {
+        while (!batchUpdates.isEmpty()) {
+            Apk apk = batchUpdates.removeFirst();
+            PackageInfo installed = installed(apk.id);
+            if (installed != null && installed.getLongVersionCode() < apk.code) {
+                busy = false;
+                download(apk);
+                return;
+            }
+        }
+        if (batchFiles.isEmpty()) {
+            finishBatch("所選 App 已是最新版。");
+            return;
+        }
+        setBusy(true, "正在準備一次安裝所選的 App…");
+        List<BatchInstaller.Item> files = List.copyOf(batchFiles);
+        batchFiles.clear();
+        worker.execute(() -> {
+            try {
+                BatchInstaller.submit(getApplicationContext(), files);
+            } catch (Exception failure) {
+                Log.w("TomStore", "Could not submit batch install", failure);
+                runOnUiThread(() -> finishBatch("無法準備 Android 批次安裝，請重試。"));
+            } finally {
+                for (BatchInstaller.Item item : files) item.file().delete();
+            }
+        });
+    }
+
+    private void finishBatch(String message) {
+        batchUpdates.clear();
+        for (BatchInstaller.Item item : batchFiles) item.file().delete();
+        batchFiles.clear();
+        batchTotal = 0;
+        setBusy(false, message);
+    }
+
     private void download(Apk apk) {
         if (busy) return;
+        boolean batch = batchTotal > 0;
         Download task = new Download(apk);
         activeDownload = task;
         failedDownload = null;
         downloadPercent = -1;
         downloadLabel = "準備下載";
-        setBusy(true, "");
+        setBusy(true, batch ? "批次更新 " + (batchTotal - batchUpdates.size()) + "／"
+                + batchTotal + " · " + apk.app : "");
         worker.execute(() -> {
             File file = null;
             String stage = "download";
@@ -564,16 +690,21 @@ public final class MainActivity extends Activity {
                 runOnUiThread(() -> {
                     if (activeDownload == task) setDownloadProgress(-1, "儲存中");
                 });
-                String filename = saveVerifiedDownload(apk, file);
+                String filename = batch ? null : saveVerifiedDownload(apk, file);
                 File verified = file;
                 runOnUiThread(() -> {
+                    activeDownload = null;
+                    if (batch) {
+                        batchFiles.add(new BatchInstaller.Item(apk.id, apk.code, verified));
+                        nextBatchUpdate();
+                        return;
+                    }
                     if (pendingFile != null) pendingFile.delete();
                     pending = apk;
                     pendingFile = verified;
                     String instructions = filename == null
                             ? "APK 已驗證。這次無法存入「下載」資料夾，仍可按「立即安裝」。"
                             : "請開啟「檔案」App，進入「下載」，點選 " + filename + " 安裝。";
-                    activeDownload = null;
                     setBusy(false, "");
                     new AlertDialog.Builder(this).setTitle("APK 下載完成")
                             .setMessage(instructions)
@@ -589,7 +720,9 @@ public final class MainActivity extends Activity {
                 runOnUiThread(() -> {
                     activeDownload = null;
                     failedDownload = task.cancelled ? null : apk;
-                    setBusy(false, "");
+                    if (batch) finishBatch(task.cancelled ? "已停止批次更新。"
+                            : apk.app + " 下載或驗證失敗，已停止批次更新。");
+                    else setBusy(false, "");
                 });
             }
         });
@@ -750,34 +883,53 @@ public final class MainActivity extends Activity {
     private void promptInstall() {
         if (pending == null) return;
         if (!getPackageManager().canRequestPackageInstalls()) {
-            new AlertDialog.Builder(this).setTitle("允許 TomStore 安裝 App")
-                    .setMessage("開啟 Android 設定，允許來自 TomStore 的安裝，再返回繼續。")
-                    .setNegativeButton("稍後", null).setPositiveButton("開啟設定", (dialog, button) ->
-                        startActivityForResult(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
-                                Uri.parse("package:" + getPackageName())), 1)).show();
+            askInstallPermission();
             return;
         }
         try {
             verify(pending, pendingFile);
             Uri uri = FileProvider.getUriForFile(this, getPackageName() + ".downloads", pendingFile);
-            startActivityForResult(new Intent(Intent.ACTION_VIEW).setDataAndType(uri, "application/vnd.android.package-archive")
-                    .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION), 2);
+            Intent installer = new Intent(Intent.ACTION_VIEW).setDataAndType(uri, "application/vnd.android.package-archive");
+            startActivityForResult(installer.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION), 2);
         } catch (Exception error) {
             status.setText("無法開啟安裝程式，請重新檢查更新。");
         }
     }
 
+    private void askInstallPermission() {
+        new AlertDialog.Builder(this).setTitle("允許 TomStore 安裝 App")
+                .setMessage("開啟 Android 設定，允許來自 TomStore 的安裝，再返回繼續。")
+                .setOnCancelListener(dialog -> cancelBatchInstall())
+                .setNegativeButton("稍後", (dialog, button) -> cancelBatchInstall())
+                .setPositiveButton("開啟設定", (dialog, button) ->
+                        startActivityForResult(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                                Uri.parse("package:" + getPackageName())), 1)).show();
+    }
+
+    private void cancelBatchInstall() {
+        if (batchTotal == 0) return;
+        finishBatch("已停止批次更新。");
+    }
+
+    private void clearPendingInstall() {
+        if (pendingFile != null) pendingFile.delete();
+        pending = null;
+        pendingFile = null;
+    }
+
     @Override protected void onActivityResult(int request, int result, Intent data) {
         super.onActivityResult(request, result, data);
-        if (request == 1 && getPackageManager().canRequestPackageInstalls()) promptInstall();
+        if (request == 1) {
+            if (!getPackageManager().canRequestPackageInstalls()) cancelBatchInstall();
+            else if (batchTotal > 0) nextBatchUpdate();
+            else promptInstall();
+        }
         if (request == 2 && pending != null) {
             PackageInfo installed = installed(pending.id);
-            if (installed != null && installed.getLongVersionCode() == pending.code) {
-                status.setText("已安裝 " + pending.app + " " + pending.version);
-            }
-            pendingFile.delete();
-            pending = null;
-            pendingFile = null;
+            boolean updated = installed != null && installed.getLongVersionCode() == pending.code;
+            Apk completed = pending;
+            clearPendingInstall();
+            if (updated) status.setText("已安裝 " + completed.app + " " + completed.version);
             render();
         }
     }
@@ -830,7 +982,7 @@ public final class MainActivity extends Activity {
         } finally { connection.disconnect(); }
     }
 
-    private static void copy(InputStream input, OutputStream output, long limit) throws IOException {
+    static void copy(InputStream input, OutputStream output, long limit) throws IOException {
         byte[] buffer = new byte[16384];
         long total = 0;
         for (int count; (count = input.read(buffer)) != -1;) {
