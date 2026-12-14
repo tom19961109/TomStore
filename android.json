@@ -211,19 +211,19 @@
     "channel": "stable"
   },
   {
-    "file": "TomTranslate-Android-v1.2.4.1-arm64-v8a.apk",
-    "url": "https://github.com/tom19961109/TomStore/releases/download/tomtranslate-android-v1.2.4.1/TomTranslate-Android-v1.2.4.1-arm64-v8a.apk",
-    "sha256": "05ee680df21e67f9e03db70e39a8ac775abe6f6bbbac5678f74b7f52fcca1c3d",
-    "tag": "tomtranslate-android-v1.2.4.1",
-    "versionName": "1.2.4.1",
     "app": "TomTranslate",
     "packageId": "com.tomforge.tomtranslate",
-    "versionCode": 27,
+    "versionName": "1.2.4.2",
+    "versionCode": 28,
     "abis": [
       "arm64-v8a"
     ],
     "signerSha256": "3c73771d6e1f3c84ea9d94649465fe217ec51c9e77f36fc03dd8a1df5e02c722",
-    "channel": "development"
+    "file": "TomTranslate-Android-v1.2.4.2-arm64-v8a.apk",
+    "sha256": "d7c05bf70c6e02a7a5a2ecda04aceacfb420be365e3566dba61839e1c2f88b8f",
+    "tag": "tomtranslate-android-v1.2.4.2",
+    "channel": "development",
+    "url": "https://github.com/tom19961109/TomStore/releases/download/tomtranslate-android-v1.2.4.2/TomTranslate-Android-v1.2.4.2-arm64-v8a.apk"
   },
   {
     "file": "TomTranslate-Android-v1.2.4.1-x86_64.apk",
