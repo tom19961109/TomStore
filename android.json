@@ -1,45 +1,45 @@
 [
   {
-    "packageId": "com.tomforge.tomwarrior",
-    "versionName": "1.0.0.1",
-    "versionCode": 3,
-    "sha256": "733a6d4971452a68d4045e74bce7858cdc16253d01c1490bc14000576e58be55",
-    "url": "https://github.com/tom19961109/TomStore/releases/download/tomwarrior-android-v1.0.0.1/TomWarrior-1.0.0.1.apk",
     "app": "TomWarrior",
+    "packageId": "com.tomforge.tomwarrior",
+    "versionName": "1.0.0.2",
+    "versionCode": 4,
     "abis": [],
-    "file": "TomWarrior-1.0.0.1.apk",
-    "tag": "tomwarrior-android-v1.0.0.1",
     "signerSha256": "bbf7d9158b7ba9c05c3a507ff2a1e4f8b7a82efe9296810764fd7fad8157eefa",
-    "channel": "development"
+    "file": "TomWarrior-1.0.0.2.apk",
+    "sha256": "6f3acaaea135e19d4c575430c3a0be71e510de2c3d94354cf3e9766524349c1c",
+    "tag": "tomwarrior-android-v1.0.0.2",
+    "channel": "development",
+    "url": "https://github.com/tom19961109/TomStore/releases/download/tomwarrior-android-v1.0.0.2/TomWarrior-1.0.0.2.apk"
   },
   {
     "app": "TomTower",
     "packageId": "com.tomforge.tomtower",
-    "versionName": "1.0.2.1",
-    "versionCode": 6,
+    "versionName": "1.0.3.0",
+    "versionCode": 7,
     "abis": [
       "arm64-v8a",
       "x86_64"
     ],
-    "file": "TomTower-1.0.2.1.apk",
-    "sha256": "635c3036192af0c64c8e1dfa58a2be5f6422c1793121b80a1ee4d84c63e86183",
     "signerSha256": "4cb3e2e25fe6f70547c70f43b6ab8086ea7ad0363b546499231dadbee68fa64d",
-    "tag": "tomtower-android-v1.0.2.1",
-    "url": "https://github.com/tom19961109/TomStore/releases/download/tomtower-android-v1.0.2.1/TomTower-1.0.2.1.apk",
-    "channel": "development"
+    "file": "TomTower-1.0.3.0.apk",
+    "sha256": "dddbd2899f67ae7e3d994eac6c004931b8dcd963a8f52685a7c47769dcaf5352",
+    "tag": "tomtower-android-v1.0.3.0",
+    "channel": "development",
+    "url": "https://github.com/tom19961109/TomStore/releases/download/tomtower-android-v1.0.3.0/TomTower-1.0.3.0.apk"
   },
   {
     "app": "TomLife",
     "packageId": "com.tomforge.lift",
-    "versionName": "1.0.2.1",
-    "versionCode": 36,
+    "versionName": "1.0.2.3",
+    "versionCode": 38,
     "abis": [],
-    "file": "TomLife-1.0.2.1.apk",
-    "sha256": "417a25a483c6f319dfb1f348732085a62ab1cc0c03902c34d0cb191eed728784",
     "signerSha256": "a7cea6983632c2bacde877c728c6cc3ee0d1bfc7afc78b131dfb5a6c2f99b2a0",
-    "tag": "tomlife-android-v1.0.2.1",
-    "url": "https://github.com/tom19961109/TomStore/releases/download/tomlife-android-v1.0.2.1/TomLife-1.0.2.1.apk",
-    "channel": "development"
+    "file": "TomLife-1.0.2.3.apk",
+    "sha256": "29face0988e7c4019b27d3ead6b0df6397a141ec99b3d52cb69d7e0888c59997",
+    "tag": "tomlife-android-v1.0.2.3",
+    "channel": "development",
+    "url": "https://github.com/tom19961109/TomStore/releases/download/tomlife-android-v1.0.2.3/TomLife-1.0.2.3.apk"
   },
   {
     "app": "TomLife",
@@ -80,31 +80,18 @@
   {
     "app": "TomLingo",
     "packageId": "com.tomforge.tomlingo",
-    "versionName": "0.2.8.1",
-    "versionCode": 23,
+    "versionName": "0.2.8.2",
+    "versionCode": 24,
     "abis": [
       "arm64-v8a",
       "x86_64"
     ],
-    "file": "TomLingo-0.2.8.1.apk",
-    "sha256": "1d5facc3f802564eaafd7d883c3abb6457b74c72de54450f2f14a477c88fa845",
     "signerSha256": "2ff5212d1d3ddf79947e3b46d6c7d1e384a0b722f144f8ecb961f8f3aad84214",
-    "tag": "tomlingo-android-v0.2.8.1",
-    "url": "https://github.com/tom19961109/TomStore/releases/download/tomlingo-android-v0.2.8.1/TomLingo-0.2.8.1.apk",
-    "channel": "development"
-  },
-  {
-    "file": "TomLingo-0.2.6.1.apk",
-    "url": "https://github.com/tom19961109/TomStore/releases/download/tomlingo-android-v0.2.6.1/TomLingo-0.2.6.1.apk",
-    "sha256": "908c039efd5aff53ebe8663bf0244ba6d507a449bc4dbb3b03d1a1d1dda57691",
-    "tag": "tomlingo-android-v0.2.6.1",
-    "versionName": "0.2.6.1",
-    "app": "TomLingo",
-    "packageId": "com.tomforge.tomlingo",
-    "versionCode": 20,
-    "abis": [],
-    "signerSha256": "2ff5212d1d3ddf79947e3b46d6c7d1e384a0b722f144f8ecb961f8f3aad84214",
-    "channel": "development"
+    "file": "TomLingo-0.2.8.2.apk",
+    "sha256": "bc42f7a1c13ae77b8e72ac420d52cb5e7a93b0ef5c491ffda8663592fdccd808",
+    "tag": "tomlingo-android-v0.2.8.2",
+    "channel": "development",
+    "url": "https://github.com/tom19961109/TomStore/releases/download/tomlingo-android-v0.2.8.2/TomLingo-0.2.8.2.apk"
   },
   {
     "app": "TomLingo",
@@ -121,41 +108,15 @@
   {
     "app": "TomLink",
     "packageId": "com.tomforge.tomlink",
-    "versionName": "1.0.1.1",
-    "versionCode": 17,
-    "abis": [],
-    "file": "TomLink-Android-1.0.1.1.apk",
-    "sha256": "03f6bb6e052b36ebe38298a4cca0a4c2f09d8c67a05ad73918ce2eec74995398",
-    "signerSha256": "05877b12205ab6824875b5e8ed864dbaa0746a99855fcaa7cce37b3d19f21738",
-    "tag": "tomlink-android-v1.0.1.1",
-    "url": "https://github.com/tom19961109/TomStore/releases/download/tomlink-android-v1.0.1.1/TomLink-Android-1.0.1.1.apk",
-    "channel": "development"
-  },
-  {
-    "app": "TomLink",
-    "packageId": "com.tomforge.tomlink",
-    "versionName": "1.0.1.0",
-    "versionCode": 16,
-    "abis": [],
-    "file": "TomLink-Android-1.0.1.0.apk",
-    "sha256": "4fe9bfd870fedf85d1738075830d090b37944f6783a073cc09c2fb75bd68759e",
-    "signerSha256": "05877b12205ab6824875b5e8ed864dbaa0746a99855fcaa7cce37b3d19f21738",
-    "tag": "tomlink-android-v1.0.1.0",
-    "url": "https://github.com/tom19961109/TomStore/releases/download/tomlink-android-v1.0.1.0/TomLink-Android-1.0.1.0.apk",
-    "channel": "development"
-  },
-  {
-    "file": "TomLink-Android-1.0.0.1.apk",
-    "url": "https://github.com/tom19961109/TomStore/releases/download/tomlink-android-v1.0.0.1/TomLink-Android-1.0.0.1.apk",
-    "sha256": "7aa9012e4ba3a946c05b22dc2dd3ef91480d117af2db39f03b2c0337f807d39a",
-    "tag": "tomlink-android-v1.0.0.1",
-    "versionName": "1.0.0.1",
-    "app": "TomLink",
-    "packageId": "com.tomforge.tomlink",
-    "versionCode": 15,
+    "versionName": "1.0.1.2",
+    "versionCode": 18,
     "abis": [],
     "signerSha256": "05877b12205ab6824875b5e8ed864dbaa0746a99855fcaa7cce37b3d19f21738",
-    "channel": "development"
+    "file": "TomLink-Android-1.0.1.2.apk",
+    "sha256": "d4090585588a10cabfea818eb2587405ecef9f389c1a0272cc497622595fae79",
+    "tag": "tomlink-android-v1.0.1.2",
+    "channel": "development",
+    "url": "https://github.com/tom19961109/TomStore/releases/download/tomlink-android-v1.0.1.2/TomLink-Android-1.0.1.2.apk"
   },
   {
     "app": "TomLink",
@@ -312,14 +273,14 @@
   {
     "app": "TomSurvivor",
     "packageId": "com.tomforge.tomsurvivor",
-    "versionName": "1.0.0.1",
-    "versionCode": 3,
+    "versionName": "1.0.0.2",
+    "versionCode": 4,
     "abis": [],
-    "file": "TomSurvivor-1.0.0.1.apk",
-    "sha256": "7d253b167b76110dea0af8e85bfa85dd773e68e468e473c91c356460dfd2104d",
     "signerSha256": "ec2448c3dedf1e303f389082d859497c0fc012324a0102af5e95f8a6a946dd50",
-    "tag": "tomsurvivor-android-v1.0.0.1",
-    "url": "https://github.com/tom19961109/TomStore/releases/download/tomsurvivor-android-v1.0.0.1/TomSurvivor-1.0.0.1.apk",
-    "channel": "development"
+    "file": "TomSurvivor-1.0.0.2.apk",
+    "sha256": "148ccf90cbc0a572707ecf551b22d5b7b6c59a5b0f8cb94cee08754157dfeaa9",
+    "tag": "tomsurvivor-android-v1.0.0.2",
+    "channel": "development",
+    "url": "https://github.com/tom19961109/TomStore/releases/download/tomsurvivor-android-v1.0.0.2/TomSurvivor-1.0.0.2.apk"
   }
 ]
