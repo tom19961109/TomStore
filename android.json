@@ -146,7 +146,7 @@
       "x86_64"
     ],
     "signerSha256": "221d085854d849f4213e64321fc9f1d35e8a330c7c434eea3aa71d1d92d31fb3",
-    "channel": "development"
+    "channel": "stable"
   },
   {
     "file": "TomNote-0.8.4.0.apk",
