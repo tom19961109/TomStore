@@ -1,5 +1,18 @@
 [
   {
+    "app": "TomNFC",
+    "packageId": "com.tomforge.tomnfc",
+    "versionName": "1.0.0.0",
+    "versionCode": 4,
+    "abis": [],
+    "signerSha256": "a2499d7209a8e97aacbdc1174b6db5a18843082b59e75e19c404dd9d4597bb0b",
+    "file": "TomNFC-1.0.0.0.apk",
+    "sha256": "1b1e4a4f8ecc55f685ed75f2f2c37ac9aec64f8044a7725855ef84cabea4acd0",
+    "tag": "tomnfc-android-v1.0.0.0",
+    "channel": "development",
+    "url": "https://github.com/tom19961109/TomStore/releases/download/tomnfc-android-v1.0.0.0/TomNFC-1.0.0.0.apk"
+  },
+  {
     "app": "TomWarrior",
     "packageId": "com.tomforge.tomwarrior",
     "versionName": "1.0.0.2",
