@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100" role="img" aria-label="TomTranslate">
+  <svg viewBox="0 0 100 100" width="100" height="100">
+    <defs>
+      <linearGradient id="plate-color" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop stop-color="#86BB42" />
+        <stop offset="1" stop-color="#4F8E2C" />
+      </linearGradient>
+      <linearGradient id="green" x1="0" y1="0" x2="1" y2="1">
+        <stop stop-color="#97C849" />
+        <stop offset="1" stop-color="#3E8025" />
+      </linearGradient>
+      <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+        <stop stop-color="#FFD54F" />
+        <stop offset="1" stop-color="#FFB300" />
+      </linearGradient>
+    </defs>
+    <path d="M50 0C87 0 100 13 100 50S87 100 50 100 0 87 0 50 13 0 50 0Z" fill="url(#plate-color)" />
+    <path d="M50 0C87 0 100 13 100 50S87 100 50 100 0 87 0 50 13 0 50 0Z" fill="none" stroke="#fff" transform="translate(1 1) scale(.98)" stroke-opacity=".36" />
+  </svg>
+  <defs>
+    <mask id="forge-symbol-gap" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100">
+      <rect width="100" height="100" fill="#fff" />
+      <path d="M59.48,18.77 L32.27,59.48 H54 L48.52,89.02 L78.26,43.24 H54 Z" fill="#000" stroke="#000" stroke-width="11.59" stroke-linejoin="round" transform="translate(57.3333333333 2.3333333333) scale(.2847777778)" />
+    </mask>
+  </defs>
+  <g mask="url(#forge-symbol-gap)">
+    <svg viewBox="0 0 100 100" width="100" height="100">
+      <g transform="translate(-25.6 -25.6) scale(1.4)">
+        <g transform="translate(2.5 -1.5)">
+          <path d="M51.5 38.5 A17 17 0 1 1 51.5 72.5 A17 17 0 1 1 51.5 38.5 Z" transform="translate(0 1.4)" fill="none" stroke="#2B641B" stroke-opacity=".34" stroke-width="3.5" />
+          <path d="M51.5 38.5 A17 17 0 1 1 51.5 72.5 A17 17 0 1 1 51.5 38.5 Z" fill="none" stroke="#fff" stroke-width="3.5" />
+          <path d="M51.5 38.5 C46.6 41.5 43.8 47.8 43.8 55.5 C43.8 63.2 46.6 69.5 51.5 72.5 M51.5 38.5 C56.4 41.5 59.2 47.8 59.2 55.5 C59.2 63.2 56.4 69.5 51.5 72.5 M36 49 H67 M36 62 H67" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" />
+        </g>
+      </g>
+    </svg>
+  </g>
+  <defs>
+    <linearGradient id="forge-spark-gold" gradientUnits="userSpaceOnUse" x1="42" y1="20" x2="67" y2="88">
+      <stop stop-color="#FFD54F" />
+      <stop offset="1" stop-color="#FFB300" />
+    </linearGradient>
+  </defs>
+  <path id="forge-spark-shape" fill="url(#forge-spark-gold)" transform="translate(57.3333333333 2.3333333333) scale(.2847777778)" d="M59.48,18.77 L32.27,59.48 H54 L48.52,89.02 L78.26,43.24 H54 Z" />
+</svg>

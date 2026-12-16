@@ -1,16 +1,36 @@
 # TomStore
 
-TomStore 是 Android 下載 App。第一次安裝後，可在 App 內瀏覽 Android APK、桌面軟體及瀏覽器擴充套件三個分類。啟動時優先使用最近 24 小時的靜態清單快取，手動按「檢查更新」可立即讀取 GitHub 上的清單。Android 分類會比較已安裝和已發布版本，顯示 APK 下載進度。驗證通過後，APK 保存到「檔案」App 的「下載」資料夾，完成提示會顯示實際檔名，也可按「立即安裝」開啟 Android 系統安裝器。若系統無法寫入「下載」，仍可從已驗證的暫存 APK 立即安裝。
+TomStore 是 Android 下載 App。第一次安裝後，可在 App 內瀏覽 Android APK、桌面軟體及瀏覽器擴充套件三個分類。啟動時優先使用最近 24 小時的靜態清單快取，手動按「檢查更新」可立即讀取 GitHub 上的清單。Android 分類用卡片顯示每個軟體。有新版時，名稱旁會出現「可更新」。下載時，原按鈕切換成「停止」，左邊的圓圈持續轉動，並在中央顯示百分比。停止後可重新下載，失敗也可在同一張卡片重試。驗證通過後，APK 保存到「檔案」App 的「下載」資料夾，完成提示會顯示實際檔名，也可按「立即安裝」開啟 Android 系統安裝器。若系統無法寫入「下載」，仍可從已驗證的暫存 APK 立即安裝。
 
 [下載 TomStore Android APK](https://github.com/tom19961109/TomStore/releases/download/tomstore-android-v1.1.1.0/TomStore-1.1.1.0.apk) · [TomForge 作品頁](https://tomforge.com/projects/tomstore)
 
-第一次安裝 TomStore 時，Android 可能要求允許目前瀏覽器安裝 App。之後由 TomStore 安裝或更新其他 APK 時，由 Android 確認 TomStore 的安裝權限及每一次安裝。手機版可瀏覽桌面與擴充套件清單；請用 Windows 版 TomStore 下載及安裝這兩類項目。
+第一次安裝 TomStore 時，Android 可能要求允許目前瀏覽器安裝 App。之後由 TomStore 安裝或更新其他 APK 時，由 Android 檢查 TomStore 的安裝權限，並在需要時要求確認。手機版可瀏覽桌面與擴充套件清單；請用 Windows 版 TomStore 下載及安裝這兩類項目。
 
 作品以卡片顯示。Android 卡片列出發行與安裝狀態，桌面與擴充套件卡片列出支援平台和版號，下載操作置於卡片底部。
 
 Android 版 1.1.2.0 新增「穩定版本／開發版本」篩選，開啟 App 時預設顯示穩定版本。各通道可保留自己的最新版。TomStore 同步 GitHub 發行時依 prerelease 狀態分類。缺少 channel 欄位的舊目錄項目視為穩定版。
 
 Android 版 1.1.1.1 讓上方分類標籤自動換行，三個按鈕保持等高並將文字置中，適用於窄螢幕及放大的系統字體。
+
+## Android App 詳情頁
+
+Android APK 卡片的「查看詳情」會顯示 App 介紹、發行通道、版本、安裝狀態、實機畫面和下載操作。可橫向滑動瀏覽畫面，點按圖片放大，再返回原清單位置。
+
+`MainActivity.java` 使用已驗證的發行清單選取裝置相容版本，並依套件 ID 讀取 `android/app/src/main/assets/listings/` 下的 `about.txt` 與依檔名排序的 WebP 實機截圖。介紹和截圖隨 TomStore 安裝，沒有可用素材時仍可查看版本與下載。新增目錄項目時，請補上套件的公開簡介及 USB 實機畫面。確認畫面無私人資料，並在 `preview-version.txt` 填入取圖版號。
+
+系列圖示取自 `design/app-icons/` 的各 App SVG 母稿，閃電規格由 `design/forge-spark.svg` 定義。各作品以同一母稿匯出 Android 啟動器圖示和 TomStore 的 `listings/<套件 ID>/icon.webp`。TomStore 在卡片與詳情優先顯示同一張圖示。新增目錄項目時一併登錄圖示。驗收以實體機並排核對尺寸、色差及遮罩。
+
+驗證時在穩定與開發通道各開啟一個詳情頁，確認版本、安裝狀態、圖片橫滑、放大、返回原清單及下載入口。
+
+Android 1.3.3.0 的「批次更新」依目前通道列出可更新的 App，預先勾選各項，可取消勾選。TomStore 在下載前檢查 Android 是否允許安裝，並逐份核對雜湊、套件、版號與發行簽章。`MainActivity` 負責選取、下載與驗證，`BatchInstaller` 將驗證通過的檔案放入同一個 Android 多套件安裝工作階段。使用者在 TomStore 按一次「開始更新」。Android 允許 TomStore 直接更新時，不會逐款詢問；由其他來源管理或系統要求確認的 App，仍依 Android 提示處理。下載失敗、驗證失敗或拒絕安裝會終止整批。實機驗證至少選兩個更新並保留一個未勾選項目，核對只更新勾選的 App，並分別驗證允許直接更新及需系統確認的安裝來源。
+
+從 1.3.3.1 起，按一次「批次更新」即可開始更新目前通道的全部可更新 App。只想更新其中幾款時，按「選擇 App」。支援的裝置用指紋或其他強生物辨識核准整批一次，TomStore 再將所選 App 交由 Android 安裝。清單會標記 Android 可能需要個別確認的 App，例如由其他來源安裝的 App。系統會根據安裝來源、裝置版本及所下載 App 的目標 API 決定所需的確認。沒有可用生物辨識時，仍可依 Android 的安裝提示完成批次更新。
+
+## 功能索引
+
+| 功能 | 入口、主要檔案與權限 | 驗證 |
+| --- | --- | --- |
+| 批次安裝取消與回報 | Android APK 的「批次更新」由 `MainActivity.java` 顯示「取消批次安裝」及「分享安裝回報」。`BatchInstaller.java` 查核 TomStore 建立的 Android 安裝工作階段。工作階段已結束但未收到結果時，核對目標 App 版號並恢復操作。回報保存在 TomStore，由使用者透過 Android 分享選單送出。 | 驗證等待、取消、Android 拒絕及完成。從 1.3.3.0 更新時保留一筆已結束的工作階段記錄，確認重開後可再檢查更新，也可查看並分享結果。 |
 
 ## Windows 版
 
@@ -52,6 +72,8 @@ powershell -File scripts/Sync-TomCodeRelease.ps1 -Tag tomcode-windows-v1.1.2.0 -
 
 ## 建置與驗證
 
+Android 的 TomTower 卡片按套件 ID 使用內建的正式塔樓 Logo，圖檔位於 `android/app/src/main/res/drawable-nodpi/tomtower_logo.png`。在「開發版本」的軟體清單確認 TomTower 標題左側出現塔樓 Logo。未安裝 TomTower 或裝有舊版時皆使用同一張圖。其他 App 圖示沿用現有顯示方式。
+
 Android 11／12 使用串流讀取版本清單及儲存已驗證的 APK。遇到下載失敗時，可在 adb logcat 的 TomStore 標籤查到失敗階段。
 
 使用 JDK 21、Android SDK 36，從根目錄執行 `android/gradlew.bat -p android :app:assembleRelease`。使用 TomStore 既有的發行金鑰簽署 APK，私鑰和密碼存於 Git 工作樹外。套件 ID 為 `com.tomforge.tomstore`，支援 Android 11 以上。發行時以 `apksigner verify --print-certs` 和 `Get-FileHash` 驗證 APK，再確認至少一台 Android 裝置可開啟目錄及完成系統安裝流程。
@@ -60,6 +82,11 @@ Android 11／12 使用串流讀取版本清單及儲存已驗證的 APK。遇到
 
 | 版本 | 狀態 | 安裝檔 | 功能變更 |
 |---|---|---|---|
+| 1.3.1.0 | ??? | [?? APK](https://github.com/tom19961109/TomStore/releases/download/tomstore-android-v1.3.1.0/TomStore-1.3.1.0.apk) | ??????????????? 32 ????? |
+| 1.3.0.2 | 開發中 | — | TomTower 主符號置中，閃電維持系列規格 |
+| 1.3.0.1 | 開發中 | — | 統一 10 款 App 的商店圖示與系列閃電，詳情頁顯示 App 圖示 |
+| 1.3.0.0 | 開發中 | — | Android APK 詳情頁、基本介紹及可放大的 App 截圖 |
+| 1.2.1.1 | 開發中 | — | TomTower 卡片使用正式塔樓 Logo |
 | 1.1.2.0 | 開發中 | [APK](https://github.com/tom19961109/TomStore/releases/download/tomstore-android-v1.1.2.0/TomStore-1.1.2.0.apk) | 穩定版本／開發版本篩選，預設顯示穩定版 |
 | 1.1.1.1 | 開發中 | [APK](https://github.com/tom19961109/TomStore/releases/download/tomstore-android-v1.1.1.1/TomStore-1.1.1.1.apk) | Android APK、桌面軟體及擴充套件按鈕等高對齊，標籤置中換行 |
 | 1.1.1.0 | 穩定版本 | [APK](https://github.com/tom19961109/TomStore/releases/download/tomstore-android-v1.1.1.0/TomStore-1.1.1.0.apk) | Android 11／12 串流相容性、已驗證 APK 的安裝備援、桌面與擴充套件由 Windows 版下載 |
@@ -76,7 +103,7 @@ Android 11／12 使用串流讀取版本清單及儲存已驗證的 APK。遇到
 | TomNote | [0.7.0.0（穩定版本）](https://github.com/tom19961109/TomStore/releases/tag/tomnote-android-v0.7.0.0) | [下載 APK](https://github.com/tom19961109/TomStore/releases/download/tomnote-android-v0.7.0.0/TomNote-0.7.0.0.apk) |
 | TomNote | [0.6.2.0（歷史版本）](https://github.com/tom19961109/TomStore/releases/tag/tomnote-android-v0.6.2.0) | [下載 APK](https://github.com/tom19961109/TomStore/releases/download/tomnote-android-v0.6.2.0/TomNote-0.6.2.0.apk) |
 | TomNote | [0.6.1.1（穩定版本）](https://github.com/tom19961109/TomStore/releases/tag/tomnote-android-v0.6.1.1) | [下載 APK](https://github.com/tom19961109/TomStore/releases/download/tomnote-android-v0.6.1.1/TomNote-0.6.1.1.apk) |
-| TomNote | [0.6.1.0?????](https://github.com/tom19961109/TomStore/releases/tag/tomnote-android-v0.6.1.0) | [?? APK](https://github.com/tom19961109/TomStore/releases/download/tomnote-android-v0.6.1.0/TomNote-0.6.1.0.apk) |
+| TomNote | [0.6.1.0???? TomRemote ???????????????????????????????? TomRemote 0.2.1.0 APK????](https://github.com/tom19961109/TomStore/releases/tag/tomnote-android-v0.6.1.0) | [?? APK](https://github.com/tom19961109/TomStore/releases/download/tomnote-android-v0.6.1.0/TomNote-0.6.1.0.apk) |
 | TomNote | [0.6.0.0](https://github.com/tom19961109/TomStore/releases/tag/tomnote-android-v0.6.0.0) | [下載 APK](https://github.com/tom19961109/TomStore/releases/download/tomnote-android-v0.6.0.0/TomNote-0.6.0.0.apk) |
 | TomRemote | [0.1.19.0](https://github.com/tom19961109/TomStore/releases/tag/tomremote-android-v0.1.19.0) | [下載 APK](https://github.com/tom19961109/TomStore/releases/download/tomremote-android-v0.1.19.0/TomRemote-Android-0.1.19.0.apk) |
 | TomTranslate | [1.2.3.1](https://github.com/tom19961109/TomStore/releases/tag/tomtranslate-android-v1.2.3.1) | [arm64-v8a](https://github.com/tom19961109/TomStore/releases/download/tomtranslate-android-v1.2.3.1/TomTranslate-Android-v1.2.3.1-arm64-v8a.apk) · [x86_64](https://github.com/tom19961109/TomStore/releases/download/tomtranslate-android-v1.2.3.1/TomTranslate-Android-v1.2.3.1-x86_64.apk) |

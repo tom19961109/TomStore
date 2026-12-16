@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100" role="img" aria-label="TomLingo">
+  <svg viewBox="0 0 100 100" width="100" height="100">
+    <defs>
+      <linearGradient id="plate-color" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop stop-color="#2A9FE8" />
+        <stop offset="1" stop-color="#1A5CC0" />
+      </linearGradient>
+      <linearGradient id="blue" x2="1" y2="1">
+        <stop stop-color="#2FB4F5" />
+        <stop offset="1" stop-color="#1546B3" />
+      </linearGradient>
+      <linearGradient id="gold" x2="1" y2="1">
+        <stop stop-color="#FFD54F" />
+        <stop offset="1" stop-color="#FFB300" />
+      </linearGradient>
+    </defs>
+    <path d="M50 0C87 0 100 13 100 50S87 100 50 100 0 87 0 50 13 0 50 0Z" fill="url(#plate-color)" />
+    <path d="M50 0C87 0 100 13 100 50S87 100 50 100 0 87 0 50 13 0 50 0Z" fill="none" stroke="#fff" transform="translate(1 1) scale(.98)" stroke-opacity=".36" />
+  </svg>
+  <defs>
+    <mask id="forge-symbol-gap" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100">
+      <rect width="100" height="100" fill="#fff" />
+      <path d="M59.48,18.77 L32.27,59.48 H54 L48.52,89.02 L78.26,43.24 H54 Z" fill="#000" stroke="#000" stroke-width="11.59" stroke-linejoin="round" transform="translate(57.3333333333 2.3333333333) scale(.2847777778)" />
+    </mask>
+  </defs>
+  <g mask="url(#forge-symbol-gap)">
+    <svg viewBox="0 0 100 100" width="100" height="100">
+      <path d="M23 34 Q36 29 50 39 Q64 29 77 34 V61 Q64 58 50 69 Q36 58 23 61 Z M50 39 V69" transform="translate(0 1.8)" fill="none" stroke="#143D87" stroke-opacity=".45" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" />
+      <path d="M23 34 Q36 29 50 39 Q64 29 77 34 V61 Q64 58 50 69 Q36 58 23 61 Z M50 39 V69" fill="none" stroke="#FFF" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" />
+    </svg>
+  </g>
+  <defs>
+    <linearGradient id="forge-spark-gold" gradientUnits="userSpaceOnUse" x1="42" y1="20" x2="67" y2="88">
+      <stop stop-color="#FFD54F" />
+      <stop offset="1" stop-color="#FFB300" />
+    </linearGradient>
+  </defs>
+  <path id="forge-spark-shape" fill="url(#forge-spark-gold)" transform="translate(57.3333333333 2.3333333333) scale(.2847777778)" d="M59.48,18.77 L32.27,59.48 H54 L48.52,89.02 L78.26,43.24 H54 Z" />
+</svg>

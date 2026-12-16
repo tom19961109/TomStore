@@ -1,6 +1,5 @@
 package com.tomforge.tomstore;
 
-import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.ContentValues;
 import android.content.Context;
@@ -8,8 +7,14 @@ import android.content.Intent;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.content.pm.Signature;
+import android.graphics.Canvas;
+import android.graphics.BitmapFactory;
 import android.graphics.Color;
+import android.graphics.Paint;
+import android.graphics.RectF;
 import android.graphics.Typeface;
+import android.graphics.drawable.BitmapDrawable;
+import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.os.Build;
@@ -22,11 +27,13 @@ import android.view.Gravity;
 import android.view.View;
 import android.view.WindowInsets;
 import android.widget.Button;
+import android.widget.HorizontalScrollView;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
-import android.widget.ProgressBar;
 import android.widget.ScrollView;
 import android.widget.TextView;
+import androidx.activity.ComponentActivity;
+import androidx.activity.OnBackPressedCallback;
 import androidx.core.content.FileProvider;
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -40,7 +47,9 @@ import java.io.OutputStream;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.List;
 import java.util.LinkedHashMap;
 import java.util.Locale;
 import java.util.Map;
@@ -48,7 +57,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import javax.net.ssl.HttpsURLConnection;
 
-public final class MainActivity extends Activity {
+public final class MainActivity extends ComponentActivity {
     private static final String RAW = "https://raw.githubusercontent.com/tom19961109/TomStore/main/";
     private static final String RELEASES = "https://github.com/tom19961109/TomStore/releases/download/";
     private static final long APK_LIMIT = 512L * 1024 * 1024;
@@ -61,10 +70,20 @@ public final class MainActivity extends Activity {
 
     private final ExecutorService worker = Executors.newSingleThreadExecutor();
     private final Map<String, Apk> apks = new LinkedHashMap<>();
+    private final Map<String, Drawable> listingIcons = new LinkedHashMap<>();
     private JSONArray software = new JSONArray();
     private LinearLayout list;
+    private LinearLayout catalogHeader;
+    private ScrollView scroll;
+    private String detailKey;
+    private int catalogScrollY;
     private TextView status;
-    private ProgressBar apkProgress;
+    private DownloadRing cardProgress;
+    private Button stopButton;
+    private Download activeDownload;
+    private Apk failedDownload;
+    private int downloadPercent = -1;
+    private String downloadLabel = "";
     private Button refresh;
     private final Button[] categoryTabs = new Button[3];
     private final Button[] channelTabs = new Button[2];
@@ -73,8 +92,51 @@ public final class MainActivity extends Activity {
     private int category;
     private Apk pending;
     private File pendingFile;
+    private final OnBackPressedCallback backFromDetail = new OnBackPressedCallback(false) {
+        @Override public void handleOnBackPressed() { closeDetail(); }
+    };
 
     private record Apk(String app, String id, String version, long code, String url, String hash, String signer, int rank, boolean development) {}
+
+    private static final class Download {
+        final Apk apk;
+        private volatile boolean cancelled;
+        private boolean saving;
+        private HttpsURLConnection connection;
+
+        Download(Apk apk) { this.apk = apk; }
+
+        synchronized void attach(HttpsURLConnection value) throws IOException {
+            check();
+            connection = value;
+        }
+
+        synchronized void detach(HttpsURLConnection value) {
+            if (connection == value) connection = null;
+        }
+
+        void check() throws IOException {
+            if (cancelled) throw new IOException("Download stopped");
+        }
+
+        synchronized boolean canStop() { return !cancelled && !saving; }
+
+        synchronized void beginSaving() throws IOException {
+            check();
+            saving = true;
+        }
+
+        void stop() {
+            HttpsURLConnection current;
+            synchronized (this) {
+                if (!canStop()) return;
+                cancelled = true;
+                current = connection;
+            }
+            // Closing a connection must not block the UI thread.
+            if (current != null) new Thread(current::disconnect, "TomStore download stop").start();
+        }
+    }
 
     private static final class CategoryTabs extends LinearLayout {
         CategoryTabs(Context context) {
@@ -95,29 +157,44 @@ public final class MainActivity extends Activity {
 
     @Override public void onCreate(Bundle saved) {
         super.onCreate(saved);
-        ScrollView scroll = new ScrollView(this);
+        cancelLegacyInstallSession();
+        getOnBackPressedDispatcher().addCallback(this, backFromDetail);
+        scroll = new ScrollView(this);
         scroll.setBackgroundColor(SURFACE);
         LinearLayout page = column();
         page.setPadding(dp(18), dp(18), dp(18), dp(22));
         scroll.addView(page);
         setContentView(scroll);
+        if (saved != null) {
+            detailKey = saved.getString("detailKey");
+            catalogScrollY = saved.getInt("catalogScrollY");
+            category = saved.getInt("category");
+            development = saved.getBoolean("development");
+        }
+        catalogHeader = column();
+        page.addView(catalogHeader);
+
         page.setOnApplyWindowInsetsListener((view, insets) -> {
             var bars = insets.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
             page.setPadding(dp(18) + bars.left, dp(18) + bars.top, dp(18) + bars.right, dp(22) + bars.bottom);
             return insets;
         });
-        TextView title = label("TomStore", 32, DARK);
+        TextView title = label("TomStore", 26, DARK);
         title.setTypeface(null, Typeface.BOLD);
         LinearLayout brand = new LinearLayout(this);
         brand.setGravity(Gravity.CENTER_VERTICAL);
         ImageView logo = new ImageView(this);
-        logo.setImageResource(R.mipmap.tomstore_icon);
-        LinearLayout.LayoutParams logoSize = new LinearLayout.LayoutParams(dp(48), dp(48));
+        logo.setImageDrawable(listingIcon("com.tomforge.tomstore"));
+        LinearLayout.LayoutParams logoSize = new LinearLayout.LayoutParams(dp(40), dp(40));
         logoSize.setMarginEnd(dp(10));
         brand.addView(logo, logoSize);
-        brand.addView(title);
-        page.addView(brand);
-        page.addView(label("下載 App、桌面軟體與瀏覽器擴充套件", 15, MUTED));
+        brand.addView(title, new LinearLayout.LayoutParams(0, -2, 1));
+        refresh = actionButton("檢查更新");
+        refresh.setOnClickListener(v -> refresh());
+        refresh.setTextColor(DARK);
+        refresh.setBackground(panel(Color.WHITE, 12, 0xffdce6de));
+        brand.addView(refresh, new LinearLayout.LayoutParams(-2, dp(44)));
+        catalogHeader.addView(brand);
         LinearLayout tabs = new CategoryTabs(this);
         String[] names = {"Android APK", "桌面軟體", "擴充套件"};
         for (int i = 0; i < names.length; i++) {
@@ -132,9 +209,9 @@ public final class MainActivity extends Activity {
             tabs.addView(button, tabSize);
         }
         LinearLayout.LayoutParams tabsSize = new LinearLayout.LayoutParams(-1, -2);
-        tabsSize.topMargin = dp(16);
-        tabsSize.bottomMargin = dp(10);
-        page.addView(tabs, tabsSize);
+        tabsSize.topMargin = dp(12);
+        tabsSize.bottomMargin = dp(6);
+        catalogHeader.addView(tabs, tabsSize);
         LinearLayout channels = new CategoryTabs(this);
         String[] channelNames = {"穩定版本", "開發版本"};
         for (int i = 0; i < channelNames.length; i++) {
@@ -149,20 +226,12 @@ public final class MainActivity extends Activity {
             channels.addView(button, params);
         }
         LinearLayout.LayoutParams channelsSize = new LinearLayout.LayoutParams(-1, -2);
-        channelsSize.bottomMargin = dp(10);
-        page.addView(channels, channelsSize);
-        refresh = actionButton("檢查更新");
-        refresh.setOnClickListener(v -> refresh());
-        refresh.setTextColor(DARK);
-        refresh.setBackground(panel(Color.WHITE, 12, 0xffdce6de));
-        page.addView(refresh, new LinearLayout.LayoutParams(-2, dp(44)));
+        channelsSize.bottomMargin = dp(4);
+        catalogHeader.addView(channels, channelsSize);
         status = label("", 14, MUTED);
         status.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
+        status.setVisibility(View.GONE);
         page.addView(status);
-        apkProgress = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
-        apkProgress.setContentDescription("APK 下載進度");
-        apkProgress.setVisibility(View.GONE);
-        page.addView(apkProgress, new LinearLayout.LayoutParams(-1, -2));
         list = column();
         page.addView(list);
         var cache = getPreferences(MODE_PRIVATE);
@@ -182,9 +251,38 @@ public final class MainActivity extends Activity {
         refresh();
     }
 
+    @Override protected void onSaveInstanceState(Bundle state) {
+        state.putString("detailKey", detailKey);
+        state.putInt("catalogScrollY", catalogScrollY);
+        state.putInt("category", category);
+        state.putBoolean("development", development);
+        super.onSaveInstanceState(state);
+    }
+
     @Override protected void onResume() {
         super.onResume();
         if (list != null) render();
+    }
+
+    private void cancelLegacyInstallSession() {
+        // Only the multi-package session recorded by an older TomStore release belongs to this migration.
+        var legacy = getSharedPreferences("batch_install", MODE_PRIVATE);
+        int sessionId = legacy.getInt("session", -1);
+        if (sessionId == -1) return;
+        var installer = getPackageManager().getPackageInstaller();
+        for (var session : installer.getMySessions()) {
+            if (session.getSessionId() != sessionId || !session.isMultiPackage()) continue;
+            try {
+                installer.abandonSession(sessionId);
+            } catch (SecurityException | IllegalArgumentException race) {
+                if (installer.getSessionInfo(sessionId) != null) {
+                    Log.w("TomStore", "Could not cancel legacy install session", race);
+                    return;
+                }
+            }
+            break;
+        }
+        legacy.edit().remove("session").apply();
     }
 
     private void refresh() {
@@ -205,7 +303,9 @@ public final class MainActivity extends Activity {
                     setBusy(false, "");
                 });
             } catch (Exception error) {
-                runOnUiThread(() -> setBusy(false, "讀取失敗，請確認網路後再檢查更新。"));
+                runOnUiThread(() -> {
+                    setBusy(false, "讀取失敗，請確認網路後再檢查更新。");
+                });
             }
         });
     }
@@ -256,23 +356,37 @@ public final class MainActivity extends Activity {
     }
 
     private void render() {
+        backFromDetail.setEnabled(detailKey != null);
         for (int i = 0; i < categoryTabs.length; i++) {
             markSelected(categoryTabs[i], i == category);
         }
         markSelected(channelTabs[0], !development);
         markSelected(channelTabs[1], development);
         list.removeAllViews();
+        cardProgress = null;
+        stopButton = null;
+        Apk detail = detailKey == null ? null : apks.get(detailKey);
+        catalogHeader.setVisibility(detail == null ? View.VISIBLE : View.GONE);
+        if (detail != null) {
+            renderDetail(detail);
+            return;
+        }
         if (category == 0) {
             boolean any = false;
             for (Apk apk : apks.values()) {
                 if (apk.development != development) continue;
                 any = true;
                 PackageInfo installed = installed(apk.id);
-                String current = installed == null ? "尚未安裝" : "已安裝 " + installed.versionName;
-                boolean canInstall = installed == null || installed.getLongVersionCode() < apk.code;
-                String action = installed == null ? "下載 APK" : canInstall ? "下載更新"
-                        : installed.getLongVersionCode() > apk.code ? "已安裝較新版本" : "已是最新版";
-                card(apk.app, "發行版 " + apk.version, current, action, canInstall, () -> download(apk));
+                boolean updateAvailable = installed != null && installed.getLongVersionCode() < apk.code;
+                boolean canInstall = installed == null || updateAvailable;
+                String version = updateAvailable ? installed.versionName + " → " + apk.version
+                        : "版本 " + (installed == null ? apk.version : installed.versionName);
+                String action = installed == null ? "下載" : updateAvailable ? "可更新" : "已安裝";
+                Drawable icon = listingIcon(apk.id);
+                if (icon == null && installed != null && installed.applicationInfo != null) {
+                    icon = installed.applicationInfo.loadIcon(getPackageManager());
+                }
+                card(apk.app, version, action, canInstall, apk, icon);
             }
             if (!any && !busy) list.addView(label("此發行通道沒有相容的 APK。", 15, MUTED));
             return;
@@ -288,65 +402,206 @@ public final class MainActivity extends Activity {
             if (!url.startsWith(RELEASES) || !url.endsWith("/" + file)
                     || !file.matches("[A-Za-z0-9_.-]+\\.(exe|msi|zip)")) continue;
             count++;
-            card(row.optString("app"), row.optString("platform"), "版本 " + row.optString("versionName"),
-                    "電腦下載", false, null);
+            card(row.optString("app"), row.optString("platform") + " · " + row.optString("versionName"),
+                    "", false, null, null);
         }
         if (count == 0) list.addView(label("此分類目前沒有已登錄的發行檔。", 15, MUTED));
     }
 
+    private void openDetail(Apk apk) {
+        catalogScrollY = scroll.getScrollY();
+        detailKey = apk.id + "/" + apk.development;
+        render();
+        scroll.scrollTo(0, 0);
+    }
+
+    private void closeDetail() {
+        detailKey = null;
+        render();
+        scroll.post(() -> scroll.scrollTo(0, catalogScrollY));
+    }
+
+    private void renderDetail(Apk apk) {
+        Button back = actionButton("返回 APK 清單");
+        back.setOnClickListener(v -> closeDetail());
+        list.addView(back, new LinearLayout.LayoutParams(-2, -2));
+
+        addDetailHeading(apk.app, 30);
+        list.addView(label("TomForge · " + (apk.development ? "開發版本 " : "穩定版本 ") + apk.version, 15, MUTED));
+        PackageInfo installed = installed(apk.id);
+        String current = installed == null ? "尚未安裝" : "已安裝 " + installed.versionName;
+        list.addView(label(current, 15, MUTED));
+        if (activeDownload != null && activeDownload.apk.equals(apk)) {
+            list.addView(downloadIndicator(activeDownload));
+        } else {
+            boolean canInstall = installed == null || installed.getLongVersionCode() < apk.code;
+            String action = installed == null ? "下載 APK" : canInstall ? "下載更新"
+                    : installed.getLongVersionCode() > apk.code ? "已安裝較新版本" : "已是最新版";
+            boolean failed = apk.equals(failedDownload);
+            Button download = actionButton(failed ? "重試下載" : action);
+            download.setMinimumHeight(dp(48));
+            download.setEnabled(canInstall && !busy);
+            download.setTextColor(download.isEnabled() ? Color.WHITE : MUTED);
+            download.setBackground(panel(download.isEnabled() ? DARK : 0xffe7ede6, 12, Color.TRANSPARENT));
+            download.setOnClickListener(v -> download(apk));
+            LinearLayout.LayoutParams downloadSize = new LinearLayout.LayoutParams(-1, -2);
+            downloadSize.topMargin = dp(14);
+            list.addView(download, downloadSize);
+        }
+
+        addDetailHeading("關於這個 App", 20);
+        String folder = "listings/" + apk.id;
+        String description = listingText(folder + "/about.txt");
+        list.addView(label(description.isEmpty() ? "目前尚無 App 介紹。" : description, 16, INK));
+        renderScreenshots(apk, folder);
+    }
+
+    private String listingText(String asset) {
+        try (InputStream input = getAssets().open(asset)) {
+            ByteArrayOutputStream output = new ByteArrayOutputStream();
+            copy(input, output, 16 * 1024);
+            return new String(output.toByteArray(), StandardCharsets.UTF_8).trim();
+        } catch (IOException ignored) {
+            // New packages can appear in the remotely updated catalog before a listing is bundled.
+            return "";
+        }
+    }
+
+    private Drawable listingIcon(String packageId) {
+        return listingIcons.computeIfAbsent(packageId, id -> {
+            try (InputStream input = getAssets().open("listings/" + id + "/icon.webp")) {
+                var bitmap = BitmapFactory.decodeStream(input);
+                return bitmap == null ? null : new BitmapDrawable(getResources(), bitmap);
+            } catch (IOException ignored) {
+                return null;
+            }
+        });
+    }
+
+    private void addDetailHeading(String text, int size) {
+        TextView heading = label(text, size, INK);
+        heading.setTypeface(null, Typeface.BOLD);
+        heading.setAccessibilityHeading(true);
+        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(-1, -2);
+        params.topMargin = dp(18);
+        params.bottomMargin = dp(6);
+        list.addView(heading, params);
+    }
+
+    private void renderScreenshots(Apk apk, String folder) {
+        addDetailHeading("App 畫面", 20);
+        HorizontalScrollView gallery = new HorizontalScrollView(this);
+        LinearLayout images = new LinearLayout(this);
+        gallery.addView(images);
+        try {
+            String[] files = getAssets().list(folder);
+            Arrays.sort(files);
+            for (String file : files) {
+                if (!file.matches("[0-9]{2}\\.webp")) continue;
+                try (InputStream input = getAssets().open(folder + "/" + file)) {
+                    var bitmap = BitmapFactory.decodeStream(input);
+                    if (bitmap == null) continue;
+                    String title = apk.app + " 畫面 " + (images.getChildCount() + 1);
+                    ImageView preview = new ImageView(this);
+                    preview.setImageBitmap(bitmap);
+                    preview.setContentDescription(title + "，點按放大");
+                    preview.setFocusable(true);
+                    preview.setScaleType(ImageView.ScaleType.FIT_CENTER);
+                    int height = dp(318);
+                    int width = Math.min(dp(300), height * bitmap.getWidth() / bitmap.getHeight());
+                    LinearLayout.LayoutParams size = new LinearLayout.LayoutParams(width, height);
+                    size.setMarginEnd(dp(10));
+                    images.addView(preview, size);
+                    preview.setOnClickListener(v -> {
+                        ImageView expanded = new ImageView(this);
+                        expanded.setImageBitmap(bitmap);
+                        expanded.setContentDescription(title);
+                        expanded.setAdjustViewBounds(true);
+                        expanded.setMaxHeight(Math.round(getResources().getDisplayMetrics().heightPixels * 0.65f));
+                        new AlertDialog.Builder(this).setTitle(title).setView(expanded)
+                                .setPositiveButton("關閉", null).show();
+                    });
+                }
+            }
+        } catch (IOException ignored) {
+            // App details remain usable if there are no readable previews.
+        }
+        if (images.getChildCount() == 0) {
+            list.addView(label("目前尚無畫面。", 15, MUTED));
+            return;
+        }
+        String previewVersion = listingText(folder + "/preview-version.txt");
+        if (!previewVersion.isEmpty() && !previewVersion.equals(apk.version)) {
+            list.addView(label("畫面取自 " + previewVersion, 14, MUTED));
+        }
+        list.addView(gallery);
+    }
+
     private void download(Apk apk) {
         if (busy) return;
-        setBusy(true, "正在下載 " + apk.app + "…");
-        apkProgress.setProgress(0);
-        apkProgress.setIndeterminate(true);
-        apkProgress.setVisibility(View.VISIBLE);
+        Download task = new Download(apk);
+        activeDownload = task;
+        failedDownload = null;
+        downloadPercent = -1;
+        downloadLabel = "準備下載";
+        setBusy(true, "");
         worker.execute(() -> {
             File file = null;
             String stage = "download";
             try {
+                task.check();
                 File dir = new File(getCacheDir(), "installs");
                 if (!dir.isDirectory() && !dir.mkdirs()) throw new IOException("Cache unavailable");
                 file = File.createTempFile("tomstore-", ".apk", dir);
                 MessageDigest digest = MessageDigest.getInstance("SHA-256");
-                HttpsURLConnection connection = open(apk.url, true);
+                HttpsURLConnection connection = open(apk.url, task);
                 try (InputStream input = connection.getInputStream(); FileOutputStream output = new FileOutputStream(file)) {
                     long expected = connection.getContentLengthLong();
                     if (expected > APK_LIMIT) throw new IOException("APK too large");
-                    runOnUiThread(() -> apkProgress.setIndeterminate(expected <= 0));
+                    runOnUiThread(() -> { if (activeDownload == task && !task.cancelled) showDownloadProgress(0, expected); });
                     byte[] buffer = new byte[65536];
                     long total = 0;
                     long lastUpdate = android.os.SystemClock.elapsedRealtime();
                     for (int n; (n = input.read(buffer)) != -1;) {
+                        task.check();
                         total += n;
                         if (total > APK_LIMIT) throw new IOException("APK too large");
                         long now = android.os.SystemClock.elapsedRealtime();
                         if (now - lastUpdate >= 200) {
                             lastUpdate = now;
                             long downloaded = total;
-                            runOnUiThread(() -> showDownloadProgress(apk.app, downloaded, expected));
+                            runOnUiThread(() -> { if (activeDownload == task && !task.cancelled) showDownloadProgress(downloaded, expected); });
                         }
                         digest.update(buffer, 0, n);
                         output.write(buffer, 0, n);
                     }
-                } finally { connection.disconnect(); }
+                } finally {
+                    task.detach(connection);
+                    connection.disconnect();
+                }
+                task.check();
                 runOnUiThread(() -> {
-                    apkProgress.setIndeterminate(true);
-                    status.setText("正在驗證 " + apk.app + "…");
+                    if (activeDownload == task && !task.cancelled) setDownloadProgress(-1, "驗證中");
                 });
                 stage = "sha256";
                 if (!hex(digest.digest()).equalsIgnoreCase(apk.hash)) throw new IOException("Hash mismatch");
                 stage = "package verification";
                 verify(apk, file);
+                task.beginSaving();
+                runOnUiThread(() -> {
+                    if (activeDownload == task) setDownloadProgress(-1, "儲存中");
+                });
                 String filename = saveVerifiedDownload(apk, file);
                 File verified = file;
                 runOnUiThread(() -> {
+                    activeDownload = null;
                     if (pendingFile != null) pendingFile.delete();
                     pending = apk;
                     pendingFile = verified;
                     String instructions = filename == null
                             ? "APK 已驗證。這次無法存入「下載」資料夾，仍可按「立即安裝」。"
                             : "請開啟「檔案」App，進入「下載」，點選 " + filename + " 安裝。";
-                    setBusy(false, instructions);
+                    setBusy(false, "");
                     new AlertDialog.Builder(this).setTitle("APK 下載完成")
                             .setMessage(instructions)
                             .setNegativeButton("知道了", null)
@@ -354,21 +609,113 @@ public final class MainActivity extends Activity {
                             .show();
                 });
             } catch (Exception error) {
-                Log.w("TomStore", apk.id + ": " + stage + " failed (" + error.getClass().getSimpleName() + ")");
+                if (!task.cancelled) {
+                    Log.w("TomStore", apk.id + ": " + stage + " failed (" + error.getClass().getSimpleName() + ")");
+                }
                 if (file != null) file.delete();
-                runOnUiThread(() -> setBusy(false, "下載或驗證失敗，請重新檢查版本後再試。"));
+                runOnUiThread(() -> {
+                    activeDownload = null;
+                    failedDownload = task.cancelled ? null : apk;
+                    setBusy(false, "");
+                });
             }
         });
     }
 
-    private void showDownloadProgress(String app, long downloaded, long expected) {
+    private void showDownloadProgress(long downloaded, long expected) {
         if (expected > 0) {
             int percent = (int) Math.min(100, downloaded * 100 / expected);
-            apkProgress.setProgress(percent, true);
-            status.setText("正在下載 " + app + " · " + percent + "%");
+            setDownloadProgress(percent, percent + "%");
         } else {
-            status.setText(String.format(Locale.ROOT, "正在下載 %s · %.1f MiB", app, downloaded / 1048576.0));
+            setDownloadProgress(-1, downloaded == 0 ? "下載中"
+                    : String.format(Locale.ROOT, "%.1f MB", downloaded / 1_000_000.0));
         }
+    }
+
+    private void setDownloadProgress(int percent, String message) {
+        downloadPercent = percent;
+        downloadLabel = message;
+        if (cardProgress == null) return;
+        cardProgress.update(percent, message);
+        cardProgress.setContentDescription(activeDownload.apk.app + " 下載進度 " + message);
+        stopButton.setEnabled(activeDownload.canStop());
+    }
+
+    private static final class DownloadRing extends View {
+        private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final RectF arc = new RectF();
+        private final float preferredTextSize;
+        private int percent;
+        private String text = "";
+
+        DownloadRing(Context context) {
+            super(context);
+            preferredTextSize = 12f * getResources().getDisplayMetrics().scaledDensity;
+            paint.setTextAlign(Paint.Align.CENTER);
+            paint.setStrokeCap(Paint.Cap.ROUND);
+        }
+
+        void update(int value, String message) {
+            percent = value;
+            text = value >= 0 ? value + "%" : switch (message) {
+                case "驗證中" -> "驗證";
+                case "儲存中" -> "儲存";
+                case "正在停止" -> "停止";
+                default -> "…";
+            };
+            invalidate();
+        }
+
+        @Override protected void onDraw(Canvas canvas) {
+            super.onDraw(canvas);
+            float size = Math.min(getWidth(), getHeight());
+            float stroke = size / 15f;
+            float radius = size / 2f - stroke;
+            float x = getWidth() / 2f;
+            float y = getHeight() / 2f;
+            arc.set(x - radius, y - radius, x + radius, y + radius);
+            paint.setStyle(Paint.Style.STROKE);
+            paint.setStrokeWidth(stroke);
+            paint.setColor(0xffc8d8cf);
+            canvas.drawCircle(x, y, radius, paint);
+            if (percent > 0) {
+                paint.setColor(DARK);
+                canvas.drawArc(arc, -90f, percent * 3.6f, false, paint);
+            }
+
+            float phase = android.os.SystemClock.uptimeMillis() % 1100L / 1100f;
+            paint.setColor(0xffc05b2a);
+            canvas.drawArc(arc, phase * 360f - 90f, 62f, false, paint);
+
+            paint.setStyle(Paint.Style.FILL);
+            paint.setColor(DARK);
+            paint.setTextSize(Math.min(preferredTextSize, size / 3.8f));
+            float textWidth = paint.measureText(text);
+            if (textWidth > size * .70f) paint.setTextSize(paint.getTextSize() * size * .70f / textWidth);
+            canvas.drawText(text, x, y - (paint.ascent() + paint.descent()) / 2f, paint);
+            if (isShown() && getWindowVisibility() == View.VISIBLE) postInvalidateOnAnimation();
+        }
+    }
+
+    private View downloadIndicator(Download task) {
+        LinearLayout indicator = new LinearLayout(this);
+        indicator.setGravity(Gravity.CENTER_VERTICAL);
+        cardProgress = new DownloadRing(this);
+        cardProgress.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_YES);
+        LinearLayout.LayoutParams circleSize = new LinearLayout.LayoutParams(dp(43), dp(43));
+        circleSize.setMarginEnd(dp(6));
+        indicator.addView(cardProgress, circleSize);
+
+        stopButton = actionButton("停止");
+        stopButton.setTextColor(DARK);
+        stopButton.setBackground(panel(0xffe7ede6, 12, Color.TRANSPARENT));
+        stopButton.setOnClickListener(v -> {
+            task.stop();
+            if (task.cancelled) setDownloadProgress(-1, "正在停止");
+        });
+        indicator.addView(stopButton, new LinearLayout.LayoutParams(-2, dp(44)));
+        setDownloadProgress(downloadPercent, downloadLabel);
+        return indicator;
     }
 
     private String saveToDownloads(Apk apk, File file) throws IOException {
@@ -430,34 +777,49 @@ public final class MainActivity extends Activity {
     private void promptInstall() {
         if (pending == null) return;
         if (!getPackageManager().canRequestPackageInstalls()) {
-            new AlertDialog.Builder(this).setTitle("允許 TomStore 安裝 App")
-                    .setMessage("開啟 Android 設定，允許來自 TomStore 的安裝，再返回繼續。")
-                    .setNegativeButton("稍後", null).setPositiveButton("開啟設定", (dialog, button) ->
-                        startActivityForResult(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
-                                Uri.parse("package:" + getPackageName())), 1)).show();
+            askInstallPermission();
             return;
         }
         try {
             verify(pending, pendingFile);
             Uri uri = FileProvider.getUriForFile(this, getPackageName() + ".downloads", pendingFile);
-            startActivityForResult(new Intent(Intent.ACTION_VIEW).setDataAndType(uri, "application/vnd.android.package-archive")
-                    .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION), 2);
+            Intent installer = new Intent(Intent.ACTION_VIEW).setDataAndType(uri, "application/vnd.android.package-archive");
+            startActivityForResult(installer.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION), 2);
         } catch (Exception error) {
             status.setText("無法開啟安裝程式，請重新檢查更新。");
         }
     }
 
+    private void askInstallPermission() {
+        new AlertDialog.Builder(this).setTitle("允許 TomStore 安裝 App")
+                .setMessage("開啟 Android 設定，允許來自 TomStore 的安裝，再返回繼續。")
+                .setNegativeButton("稍後", null)
+                .setPositiveButton("開啟設定", (dialog, button) ->
+                        startActivityForResult(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                                Uri.parse("package:" + getPackageName())), 1)).show();
+    }
+
+    private void clearPendingInstall() {
+        if (pendingFile != null) pendingFile.delete();
+        pending = null;
+        pendingFile = null;
+    }
+
     @Override protected void onActivityResult(int request, int result, Intent data) {
         super.onActivityResult(request, result, data);
-        if (request == 1 && getPackageManager().canRequestPackageInstalls()) promptInstall();
+        if (request == 1 && pending != null && getPackageManager().canRequestPackageInstalls()) {
+            new AlertDialog.Builder(this).setTitle("安裝 " + pending.app)
+                    .setMessage("點選「立即安裝」後，請在 Android 安裝畫面確認。")
+                    .setNegativeButton("稍後", null)
+                    .setPositiveButton("立即安裝", (dialog, button) -> promptInstall())
+                    .show();
+        }
         if (request == 2 && pending != null) {
             PackageInfo installed = installed(pending.id);
-            if (installed != null && installed.getLongVersionCode() == pending.code) {
-                status.setText("已安裝 " + pending.app + " " + pending.version);
-            }
-            pendingFile.delete();
-            pending = null;
-            pendingFile = null;
+            boolean updated = installed != null && installed.getLongVersionCode() == pending.code;
+            Apk completed = pending;
+            clearPendingInstall();
+            if (updated) status.setText("已安裝 " + completed.app + " " + completed.version);
             render();
         }
     }
@@ -467,20 +829,35 @@ public final class MainActivity extends Activity {
         catch (PackageManager.NameNotFoundException absent) { return null; }
     }
 
-    private static HttpsURLConnection open(String path, boolean asset) throws IOException {
+    private static HttpsURLConnection open(String path, Download task) throws IOException {
         URL url = new URL(path);
         for (int hop = 0; hop < 5; hop++) {
             HttpsURLConnection connection = (HttpsURLConnection) url.openConnection();
             connection.setInstanceFollowRedirects(false);
             connection.setConnectTimeout(15000);
             connection.setReadTimeout(30000);
-            int response = connection.getResponseCode();
-            if (response == 200) return connection;
-            String location = connection.getHeaderField("Location");
-            connection.disconnect();
-            if (!asset || response < 300 || response > 399 || location == null) throw new IOException("HTTP " + response);
+            int response;
+            String location;
+            boolean keep = false;
+            try {
+                if (task != null) task.attach(connection);
+                response = connection.getResponseCode();
+                if (task != null) task.check();
+                if (response == 200) {
+                    keep = true;
+                    return connection;
+                }
+                location = connection.getHeaderField("Location");
+            } finally {
+                if (!keep) {
+                    if (task != null) task.detach(connection);
+                    connection.disconnect();
+                }
+            }
+            if (task == null || response < 300 || response > 399 || location == null) throw new IOException("HTTP " + response);
             url = new URL(url, location);
-            if (!url.getProtocol().equals("https") || !url.getHost().equals("release-assets.githubusercontent.com")) {
+            if (!url.getProtocol().equals("https") || !url.getHost().equals("release-assets.githubusercontent.com")
+                    || url.getUserInfo() != null || (url.getPort() != -1 && url.getPort() != 443)) {
                 throw new IOException("Unexpected release host");
             }
         }
@@ -488,7 +865,7 @@ public final class MainActivity extends Activity {
     }
 
     private static JSONArray catalog(String basename) throws Exception {
-        HttpsURLConnection connection = open(RAW + basename, false);
+        HttpsURLConnection connection = open(RAW + basename, null);
         try (InputStream input = connection.getInputStream()) {
             ByteArrayOutputStream output = new ByteArrayOutputStream();
             copy(input, output, 1024 * 1024);
@@ -496,7 +873,7 @@ public final class MainActivity extends Activity {
         } finally { connection.disconnect(); }
     }
 
-    private static void copy(InputStream input, OutputStream output, long limit) throws IOException {
+    static void copy(InputStream input, OutputStream output, long limit) throws IOException {
         byte[] buffer = new byte[16384];
         long total = 0;
         for (int count; (count = input.read(buffer)) != -1;) {
@@ -517,69 +894,84 @@ public final class MainActivity extends Activity {
     private void setBusy(boolean value, String message) {
         busy = value;
         refresh.setEnabled(!value);
-        if (!value) apkProgress.setVisibility(View.GONE);
         status.setText(message);
+        status.setVisibility(message.isEmpty() ? View.GONE : View.VISIBLE);
         render();
     }
 
-    private void card(String name, String subtitle, String detail, String action, boolean downloadable, Runnable click) {
+    private void card(String name, String version, String action, boolean downloadable, Apk apk, Drawable icon) {
         LinearLayout card = column();
-        card.setPadding(dp(16), dp(15), dp(16), dp(14));
+        card.setPadding(dp(12), dp(10), dp(12), dp(10));
         card.setBackground(panel(Color.WHITE, 18, 0xffdce6de));
 
-        LinearLayout heading = new LinearLayout(this);
-        heading.setGravity(Gravity.CENTER_VERTICAL);
-        String markText = name.replaceFirst("^Tom", "");
-        if (markText.isEmpty()) markText = name;
-        String initials = markText.substring(0, Math.min(2, markText.length())).toUpperCase(Locale.ROOT);
-        TextView mark = label(initials, 16, DARK);
-        mark.setGravity(Gravity.CENTER);
-        mark.setTypeface(null, Typeface.BOLD);
-        mark.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-        int tile = switch (category) {
-            case 1 -> 0xfff3e4ca;
-            case 2 -> 0xffe9e3f1;
-            default -> 0xffdceadf;
-        };
-        mark.setBackground(panel(tile, 14, Color.TRANSPARENT));
-        LinearLayout.LayoutParams markSize = new LinearLayout.LayoutParams(dp(48), dp(48));
-        markSize.setMarginEnd(dp(12));
-        heading.addView(mark, markSize);
+        LinearLayout row = new LinearLayout(this);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setBaselineAligned(false);
+        View artwork;
+        if (icon != null) {
+            ImageView image = new ImageView(this);
+            image.setImageDrawable(icon);
+            image.setScaleType(ImageView.ScaleType.FIT_CENTER);
+            artwork = image;
+        } else {
+            String markText = name.replaceFirst("^Tom", "");
+            if (markText.isEmpty()) markText = name;
+            String initials = markText.substring(0, Math.min(2, markText.length())).toUpperCase(Locale.ROOT);
+            TextView mark = label(initials, 15, DARK);
+            mark.setGravity(Gravity.CENTER);
+            mark.setTypeface(null, Typeface.BOLD);
+            int tile = switch (category) {
+                case 1 -> 0xfff3e4ca;
+                case 2 -> 0xffe9e3f1;
+                default -> 0xffdceadf;
+            };
+            mark.setBackground(panel(tile, 12, Color.TRANSPARENT));
+            artwork = mark;
+        }
+        artwork.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        LinearLayout.LayoutParams artSize = new LinearLayout.LayoutParams(dp(42), dp(42));
+        artSize.setMarginEnd(dp(10));
+        row.addView(artwork, artSize);
 
+        boolean failed = apk != null && apk.equals(failedDownload);
         LinearLayout labels = column();
-        TextView title = label(name, 19, INK);
+        TextView title = label(name, 17, INK);
         title.setTypeface(null, Typeface.BOLD);
         labels.addView(title);
-        labels.addView(label(subtitle, 14, MUTED));
-        heading.addView(labels, new LinearLayout.LayoutParams(0, -2, 1));
-        card.addView(heading);
+        labels.addView(label(failed ? "下載或驗證失敗" : version, 13, failed ? 0xffa13927 : MUTED));
+        if (apk != null) {
+            TextView details = label("查看詳情", 13, DARK);
+            labels.addView(details);
+            labels.setContentDescription(name + "，查看詳情");
+            labels.setFocusable(true);
+            labels.setOnClickListener(v -> openDetail(apk));
+            artwork.setOnClickListener(v -> openDetail(apk));
+        }
+        row.addView(labels, new LinearLayout.LayoutParams(0, -2, 1));
 
-        View divider = new View(this);
-        divider.setBackgroundColor(0xffe5ebe5);
-        LinearLayout.LayoutParams dividerSize = new LinearLayout.LayoutParams(-1, dp(1));
-        dividerSize.topMargin = dp(13);
-        dividerSize.bottomMargin = dp(9);
-        card.addView(divider, dividerSize);
-
-        LinearLayout footer = new LinearLayout(this);
-        footer.setGravity(Gravity.CENTER_VERTICAL);
-        footer.addView(label(detail, 14, MUTED), new LinearLayout.LayoutParams(0, -2, 1));
-        if (downloadable) {
-            Button button = actionButton(action);
+        View control = null;
+        if (activeDownload != null && activeDownload.apk.equals(apk)) {
+            control = downloadIndicator(activeDownload);
+        } else if (downloadable) {
+            Button button = actionButton(failed ? "重試" : action);
             button.setEnabled(!busy);
             button.setTextColor(busy ? MUTED : Color.WHITE);
             button.setBackground(panel(busy ? 0xffe7ede6 : DARK, 12, Color.TRANSPARENT));
-            button.setOnClickListener(v -> click.run());
-            footer.addView(button, new LinearLayout.LayoutParams(-2, dp(44)));
-        } else {
-            TextView badge = label(action, 13, DARK);
-            badge.setPadding(dp(10), dp(7), dp(10), dp(7));
-            badge.setBackground(panel(0xffe7ede6, 10, Color.TRANSPARENT));
-            footer.addView(badge);
+            button.setOnClickListener(v -> download(apk));
+            control = button;
+        } else if (!action.isEmpty()) {
+            TextView badge = label(action, 12, MUTED);
+            badge.setPadding(dp(7), dp(5), dp(7), dp(5));
+            control = badge;
         }
-        card.addView(footer);
+        if (control != null) {
+            LinearLayout.LayoutParams size = new LinearLayout.LayoutParams(-2, downloadable ? dp(44) : -2);
+            size.setMarginStart(dp(5));
+            row.addView(control, size);
+        }
+        card.addView(row);
         LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(-1, -2);
-        params.topMargin = dp(12);
+        params.topMargin = dp(8);
         list.addView(card, params);
     }
 

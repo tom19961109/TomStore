@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100" role="img" aria-label="TomNote">
+  <svg viewBox="0 0 100 100" width="100" height="100">
+    <defs>
+      <linearGradient id="plate-color" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop stop-color="#D3584D" />
+        <stop offset="1" stop-color="#B23E3E" />
+      </linearGradient>
+    </defs>
+    <path d="M50 0C87 0 100 13 100 50S87 100 50 100 0 87 0 50 13 0 50 0Z" fill="url(#plate-color)" />
+    <path d="M50 0C87 0 100 13 100 50S87 100 50 100 0 87 0 50 13 0 50 0Z" fill="none" stroke="#fff" transform="translate(1 1) scale(.98)" stroke-opacity=".36" />
+  </svg>
+  <defs>
+    <mask id="forge-symbol-gap" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100">
+      <rect width="100" height="100" fill="#fff" />
+      <path d="M59.48,18.77 L32.27,59.48 H54 L48.52,89.02 L78.26,43.24 H54 Z" fill="#000" stroke="#000" stroke-width="11.59" stroke-linejoin="round" transform="translate(57.3333333333 2.3333333333) scale(.2847777778)" />
+    </mask>
+  </defs>
+  <g>
+    <svg viewBox="0 0 100 100" width="100" height="100">
+      <g>
+        <path d="M35 24H63Q73 24 73 34V69Q73 76 66 76H35Q29 76 29 70V30Q29 24 35 24ZM36 30V70H66Q67 70 67 69V34Q67 30 63 30Z M29 33H34V39H29C25 39 25 33 29 33Z M29 47H34V53H29C25 53 25 47 29 47Z M29 61H34V67H29C25 67 25 61 29 61Z M43 41H60Q63 41 63 44Q63 47 60 47H43Q40 47 40 44Q40 41 43 41Z M43 53H57Q60 53 60 56Q60 59 57 59H43Q40 59 40 56Q40 53 43 53Z" fill="#641E27" opacity=".35" transform="translate(0 1.6)" fill-rule="evenodd" />
+        <path d="M35 24H63Q73 24 73 34V69Q73 76 66 76H35Q29 76 29 70V30Q29 24 35 24ZM36 30V70H66Q67 70 67 69V34Q67 30 63 30Z" fill="#fff" fill-rule="evenodd" />
+        <path d="M29 33H34V39H29C25 39 25 33 29 33Z M29 47H34V53H29C25 53 25 47 29 47Z M29 61H34V67H29C25 67 25 61 29 61Z M43 41H60Q63 41 63 44Q63 47 60 47H43Q40 47 40 44Q40 41 43 41Z M43 53H57Q60 53 60 56Q60 59 57 59H43Q40 59 40 56Q40 53 43 53Z" fill="#fff" />
+      </g>
+    </svg>
+  </g>
+  <defs>
+    <linearGradient id="forge-spark-gold" gradientUnits="userSpaceOnUse" x1="42" y1="20" x2="67" y2="88">
+      <stop stop-color="#FFD54F" />
+      <stop offset="1" stop-color="#FFB300" />
+    </linearGradient>
+  </defs>
+  <path id="forge-spark-shape" fill="url(#forge-spark-gold)" transform="translate(57.3333333333 2.3333333333) scale(.2847777778)" d="M59.48,18.77 L32.27,59.48 H54 L48.52,89.02 L78.26,43.24 H54 Z" />
+</svg>
