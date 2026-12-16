@@ -1,10 +1,10 @@
 # TomStore
 
-TomStore 是 Android 下載 App。第一次安裝後，可在 App 內瀏覽 Android APK、桌面軟體及瀏覽器擴充套件三個分類。啟動時優先使用最近 24 小時的靜態清單快取，手動按「檢查更新」可立即讀取 GitHub 上的清單。Android 分類用卡片顯示每個軟體。有新版時，名稱旁會出現「可更新」。下載時，原按鈕切換成「停止」，左邊的圓圈持續轉動，並在中央顯示百分比。停止後可重新下載，失敗也可在同一張卡片重試。驗證通過後，APK 保存到「檔案」App 的「下載」資料夾，完成提示會顯示實際檔名，也可按「立即安裝」開啟 Android 系統安裝器。若系統無法寫入「下載」，仍可從已驗證的暫存 APK 立即安裝。
+TomStore 是 Android 下載 App。第一次安裝後，可在 App 內瀏覽 Android APK、桌面軟體、瀏覽器擴充套件及 PWA 四個分類。啟動時優先使用最近 24 小時的靜態清單快取，手動按「檢查更新」可立即讀取 GitHub 上的清單。Android 分類用卡片顯示每個軟體。有新版時，名稱旁會出現「可更新」。下載時，原按鈕切換成「停止」，左邊的圓圈持續轉動，並在中央顯示百分比。停止後可重新下載，失敗也可在同一張卡片重試。驗證通過後，APK 保存到「檔案」App 的「下載」資料夾，完成提示會顯示實際檔名，也可按「立即安裝」開啟 Android 系統安裝器。若系統無法寫入「下載」，仍可從已驗證的暫存 APK 立即安裝。
 
 [下載 TomStore Android APK](https://github.com/tom19961109/TomStore/releases/download/tomstore-android-v1.1.1.0/TomStore-1.1.1.0.apk) · [TomForge 作品頁](https://tomforge.com/projects/tomstore)
 
-第一次安裝 TomStore 時，Android 可能要求允許目前瀏覽器安裝 App。之後由 TomStore 安裝或更新其他 APK 時，由 Android 檢查 TomStore 的安裝權限，並在需要時要求確認。手機版可瀏覽桌面與擴充套件清單；請用 Windows 版 TomStore 下載及安裝這兩類項目。
+第一次安裝 TomStore 時，Android 可能要求允許目前瀏覽器安裝 App。之後由 TomStore 安裝或更新其他 APK 時，由 Android 檢查 TomStore 的安裝權限，並逐個交由 Android 安裝器確認。手機版可瀏覽桌面與擴充套件清單；請用 Windows 版 TomStore 下載及安裝這兩類項目。
 
 作品以卡片顯示。Android 卡片列出發行與安裝狀態，桌面與擴充套件卡片列出支援平台和版號，下載操作置於卡片底部。
 
@@ -22,15 +22,18 @@ Android APK 卡片的「查看詳情」會顯示 App 介紹、發行通道、版
 
 驗證時在穩定與開發通道各開啟一個詳情頁，確認版本、安裝狀態、圖片橫滑、放大、返回原清單及下載入口。
 
-Android 1.3.3.0 的「批次更新」依目前通道列出可更新的 App，預先勾選各項，可取消勾選。TomStore 在下載前檢查 Android 是否允許安裝，並逐份核對雜湊、套件、版號與發行簽章。`MainActivity` 負責選取、下載與驗證，`BatchInstaller` 將驗證通過的檔案放入同一個 Android 多套件安裝工作階段。使用者在 TomStore 按一次「開始更新」。Android 允許 TomStore 直接更新時，不會逐款詢問；由其他來源管理或系統要求確認的 App，仍依 Android 提示處理。下載失敗、驗證失敗或拒絕安裝會終止整批。實機驗證至少選兩個更新並保留一個未勾選項目，核對只更新勾選的 App，並分別驗證允許直接更新及需系統確認的安裝來源。
+從 1.3.4.1 起，TomStore 改為逐一下載與安裝。每份 APK 驗證雜湊、套件、版號和簽章後，使用者按「立即安裝」，由 Android 檢查安裝來源權限及確認。首次從系統設定開啟來源權限後，回到 TomStore 再按一次「立即安裝」。
 
-從 1.3.3.1 起，按一次「批次更新」即可開始更新目前通道的全部可更新 App。只想更新其中幾款時，按「選擇 App」。支援的裝置用指紋或其他強生物辨識核准整批一次，TomStore 再將所選 App 交由 Android 安裝。清單會標記 Android 可能需要個別確認的 App，例如由其他來源安裝的 App。系統會根據安裝來源、裝置版本及所下載 App 的目標 API 決定所需的確認。沒有可用生物辨識時，仍可依 Android 的安裝提示完成批次更新。
+## Android PWA 與版本篩選
+
+從 1.3.5.0 起，Android App 使用與網頁相同的四個分類。搜尋可比對目前目錄的 App、版本或平台。版本選單可切換穩定版本、開發版本或全部通道，預設顯示穩定版本。PWA 分類提供 TomForge、TomExplore 和 TomStore，可搜尋名稱與介紹。按「開啟」會交給 Android 瀏覽器，瀏覽器選單可視支援情況安裝或加入主畫面。
 
 ## 功能索引
 
 | 功能 | 入口、主要檔案與權限 | 驗證 |
 | --- | --- | --- |
-| 批次安裝取消與回報 | Android APK 的「批次更新」由 `MainActivity.java` 顯示「取消批次安裝」及「分享安裝回報」。`BatchInstaller.java` 查核 TomStore 建立的 Android 安裝工作階段。工作階段已結束但未收到結果時，核對目標 App 版號並恢復操作。回報保存在 TomStore，由使用者透過 Android 分享選單送出。 | 驗證等待、取消、Android 拒絕及完成。從 1.3.3.0 更新時保留一筆已結束的工作階段記錄，確認重開後可再檢查更新，也可查看並分享結果。 |
+| PWA、搜尋與版本篩選 | Android 首頁的分類列、搜尋欄和發行通道選單由 `MainActivity.java` 維護。APK 與桌面目錄沿用現有來源和快取。PWA 使用 TomForge 網頁目錄的官方網址，由系統瀏覽器開啟。 | 切換穩定、開發和全部通道，依名稱與版本搜尋。驗證 PWA 清單、搜尋、開啟三個官方網址及窄螢幕排版。 |
+| APK 個別安裝 | Android APK 的卡片與詳情頁由 `MainActivity.java` 下載與驗證，再由「立即安裝」交給 Android 系統安裝器。 | 驗證舊版覆蓋、停止下載、檔案驗證、安裝確認及 Play Protect。 |
 
 ## Windows 版
 
@@ -76,7 +79,7 @@ Android 的 TomTower 卡片按套件 ID 使用內建的正式塔樓 Logo，圖�
 
 Android 11／12 使用串流讀取版本清單及儲存已驗證的 APK。遇到下載失敗時，可在 adb logcat 的 TomStore 標籤查到失敗階段。
 
-使用 JDK 21、Android SDK 36，從根目錄執行 `android/gradlew.bat -p android :app:assembleRelease`。使用 TomStore 既有的發行金鑰簽署 APK，私鑰和密碼存於 Git 工作樹外。套件 ID 為 `com.tomforge.tomstore`，支援 Android 11 以上。發行時以 `apksigner verify --print-certs` 和 `Get-FileHash` 驗證 APK，再確認至少一台 Android 裝置可開啟目錄及完成系統安裝流程。
+使用 JDK 21、Android SDK 36，加入打包排程後從根目錄執行 `scripts/package-apk.ps1` 進行 Release Lint、建置、簽章及 APK 校驗。使用 TomStore 既有的發行金鑰簽署 APK，私鑰和密碼存於 Git 工作樹外。套件 ID 為 `com.tomforge.tomstore`，支援 Android 11 以上。發行時以 `apksigner verify --print-certs` 和 `Get-FileHash` 驗證 APK，再確認至少一台 Android 裝置可開啟目錄及完成系統安裝流程。
 
 ## TomStore 版本
 

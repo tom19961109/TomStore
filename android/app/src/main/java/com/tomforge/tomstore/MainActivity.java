@@ -1,6 +1,7 @@
 package com.tomforge.tomstore;
 
 import android.app.AlertDialog;
+import android.content.ActivityNotFoundException;
 import android.content.ContentValues;
 import android.content.Context;
 import android.content.Intent;
@@ -22,15 +23,22 @@ import android.os.Bundle;
 import android.os.Environment;
 import android.provider.MediaStore;
 import android.provider.Settings;
+import android.text.Editable;
+import android.text.TextWatcher;
 import android.util.Log;
 import android.view.Gravity;
 import android.view.View;
 import android.view.WindowInsets;
+import android.view.inputmethod.EditorInfo;
+import android.widget.AdapterView;
+import android.widget.ArrayAdapter;
 import android.widget.Button;
+import android.widget.EditText;
 import android.widget.HorizontalScrollView;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
+import android.widget.Spinner;
 import android.widget.TextView;
 import androidx.activity.ComponentActivity;
 import androidx.activity.OnBackPressedCallback;
@@ -47,6 +55,7 @@ import java.io.OutputStream;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
+import java.text.Normalizer;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -66,7 +75,14 @@ public final class MainActivity extends ComponentActivity {
     private static final int DARK = 0xff16382d;
     private static final int INK = 0xff202b25;
     private static final int MUTED = 0xff55635a;
-    private static final int SURFACE = 0xfff6f5ee;
+    private static final int SURFACE = 0xfff1f5f0;
+    private static final int BORDER = 0xffd2e1d5;
+    private static final int TAB_SURFACE = 0xffe7efe8;
+    private static final int PWA_CATEGORY = 3;
+    private static final List<WebApp> WEB_APPS = List.of(
+            new WebApp("TomForge", "作品與生活分享", "/", R.drawable.pwa_tomforge),
+            new WebApp("TomExplore", "停車定位與地點收藏", "/tomexplore", R.drawable.pwa_tomexplore),
+            new WebApp("TomStore", "TomForge 軟體目錄", "/tomstore/", R.drawable.pwa_tomstore));
 
     private final ExecutorService worker = Executors.newSingleThreadExecutor();
     private final Map<String, Apk> apks = new LinkedHashMap<>();
@@ -85,9 +101,10 @@ public final class MainActivity extends ComponentActivity {
     private int downloadPercent = -1;
     private String downloadLabel = "";
     private Button refresh;
-    private final Button[] categoryTabs = new Button[3];
-    private final Button[] channelTabs = new Button[2];
-    private boolean development;
+    private final Button[] categoryTabs = new Button[4];
+    private LinearLayout channelFilter;
+    private Channel channel = Channel.STABLE;
+    private String search = "";
     private boolean busy;
     private int category;
     private Apk pending;
@@ -97,6 +114,16 @@ public final class MainActivity extends ComponentActivity {
     };
 
     private record Apk(String app, String id, String version, long code, String url, String hash, String signer, int rank, boolean development) {}
+
+    private record WebApp(String name, String description, String path, int icon) {}
+
+    private enum Channel {
+        STABLE, DEVELOPMENT, ALL;
+
+        boolean includes(boolean development) {
+            return this == ALL || (this == DEVELOPMENT) == development;
+        }
+    }
 
     private static final class Download {
         final Apk apk;
@@ -146,7 +173,8 @@ public final class MainActivity extends ComponentActivity {
 
         @Override protected void onMeasure(int widthSpec, int heightSpec) {
             super.onMeasure(widthSpec, heightSpec);
-            int rowHeight = MeasureSpec.makeMeasureSpec(getMeasuredHeight(), MeasureSpec.EXACTLY);
+            int height = Math.max(0, getMeasuredHeight() - getPaddingTop() - getPaddingBottom());
+            int rowHeight = MeasureSpec.makeMeasureSpec(height, MeasureSpec.EXACTLY);
             for (int i = 0; i < getChildCount(); i++) {
                 View tab = getChildAt(i);
                 int tabWidth = MeasureSpec.makeMeasureSpec(tab.getMeasuredWidth(), MeasureSpec.EXACTLY);
@@ -162,6 +190,7 @@ public final class MainActivity extends ComponentActivity {
         scroll = new ScrollView(this);
         scroll.setBackgroundColor(SURFACE);
         LinearLayout page = column();
+        page.setFocusableInTouchMode(true);
         page.setPadding(dp(18), dp(18), dp(18), dp(22));
         scroll.addView(page);
         setContentView(scroll);
@@ -169,7 +198,8 @@ public final class MainActivity extends ComponentActivity {
             detailKey = saved.getString("detailKey");
             catalogScrollY = saved.getInt("catalogScrollY");
             category = saved.getInt("category");
-            development = saved.getBoolean("development");
+            channel = Channel.values()[saved.getInt("channel")];
+            search = saved.getString("search", "");
         }
         catalogHeader = column();
         page.addView(catalogHeader);
@@ -196,38 +226,27 @@ public final class MainActivity extends ComponentActivity {
         brand.addView(refresh, new LinearLayout.LayoutParams(-2, dp(44)));
         catalogHeader.addView(brand);
         LinearLayout tabs = new CategoryTabs(this);
-        String[] names = {"Android APK", "桌面軟體", "擴充套件"};
+        tabs.setPadding(dp(4), dp(4), dp(4), dp(4));
+        tabs.setBackground(panel(TAB_SURFACE, 14, BORDER));
+        String[] names = {"Android APK", "桌面軟體", "擴充套件", "PWA"};
         for (int i = 0; i < names.length; i++) {
             int tab = i;
             Button button = actionButton(names[i]);
             categoryTabs[i] = button;
             button.setGravity(Gravity.CENTER);
-            button.setPadding(dp(6), dp(8), dp(6), dp(8));
+            button.setMinimumHeight(dp(48));
+            button.setTextSize(13);
+            button.setPadding(dp(3), dp(5), dp(3), dp(5));
             button.setOnClickListener(v -> { category = tab; render(); });
             LinearLayout.LayoutParams tabSize = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1);
-            if (i > 0) tabSize.setMarginStart(dp(6));
+            if (i > 0) tabSize.setMarginStart(dp(2));
             tabs.addView(button, tabSize);
         }
         LinearLayout.LayoutParams tabsSize = new LinearLayout.LayoutParams(-1, -2);
         tabsSize.topMargin = dp(12);
-        tabsSize.bottomMargin = dp(6);
+        tabsSize.bottomMargin = dp(10);
         catalogHeader.addView(tabs, tabsSize);
-        LinearLayout channels = new CategoryTabs(this);
-        String[] channelNames = {"穩定版本", "開發版本"};
-        for (int i = 0; i < channelNames.length; i++) {
-            boolean preview = i == 1;
-            Button button = actionButton(channelNames[i]);
-            channelTabs[i] = button;
-            button.setGravity(Gravity.CENTER);
-            button.setPadding(dp(6), dp(6), dp(6), dp(6));
-            button.setOnClickListener(v -> { development = preview; render(); });
-            LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1);
-            if (i > 0) params.setMarginStart(dp(6));
-            channels.addView(button, params);
-        }
-        LinearLayout.LayoutParams channelsSize = new LinearLayout.LayoutParams(-1, -2);
-        channelsSize.bottomMargin = dp(4);
-        catalogHeader.addView(channels, channelsSize);
+        addCatalogFilters();
         status = label("", 14, MUTED);
         status.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
         status.setVisibility(View.GONE);
@@ -255,7 +274,8 @@ public final class MainActivity extends ComponentActivity {
         state.putString("detailKey", detailKey);
         state.putInt("catalogScrollY", catalogScrollY);
         state.putInt("category", category);
-        state.putBoolean("development", development);
+        state.putInt("channel", channel.ordinal());
+        state.putString("search", search);
         super.onSaveInstanceState(state);
     }
 
@@ -349,10 +369,63 @@ public final class MainActivity extends ComponentActivity {
         return "development".equals(row.optString("channel"));
     }
 
+    private void addCatalogFilters() {
+        EditText query = new EditText(this);
+        query.setSingleLine();
+        query.setImeOptions(EditorInfo.IME_ACTION_SEARCH);
+        query.setHint("搜尋 App、版本或平台");
+        query.setText(search);
+        query.setTextSize(15);
+        query.setTextColor(INK);
+        query.setHintTextColor(MUTED);
+        query.setMinimumHeight(dp(48));
+        query.setPadding(dp(12), dp(8), dp(12), dp(8));
+        query.setBackground(panel(Color.WHITE, 12, BORDER));
+        query.addTextChangedListener(new TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence value, int start, int count, int after) {}
+            @Override public void onTextChanged(CharSequence value, int start, int before, int count) {
+                search = value.toString();
+                if (list != null) render();
+            }
+            @Override public void afterTextChanged(Editable value) {}
+        });
+        catalogHeader.addView(query, new LinearLayout.LayoutParams(-1, -2));
+
+        channelFilter = new LinearLayout(this);
+        channelFilter.setBackground(panel(Color.WHITE, 12, BORDER));
+        channelFilter.setPadding(dp(6), 0, dp(6), 0);
+        Spinner variants = new Spinner(this, Spinner.MODE_DROPDOWN);
+        variants.setContentDescription("發行通道");
+        variants.setMinimumHeight(dp(48));
+        var adapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item,
+                new String[]{"穩定版本", "開發版本", "全部通道"});
+        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        variants.setAdapter(adapter);
+        variants.setSelection(channel.ordinal());
+        variants.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+            @Override public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
+                channel = Channel.values()[position];
+                if (list != null) render();
+            }
+            @Override public void onNothingSelected(AdapterView<?> parent) {}
+        });
+        channelFilter.addView(variants, new LinearLayout.LayoutParams(-1, -2));
+        LinearLayout.LayoutParams size = new LinearLayout.LayoutParams(-2, -2);
+        size.topMargin = dp(8);
+        size.bottomMargin = dp(2);
+        catalogHeader.addView(channelFilter, size);
+    }
+
+    private static String normalized(String value) {
+        return Normalizer.normalize(value.trim(), Normalizer.Form.NFKC).toLowerCase(Locale.ROOT);
+    }
+
     private void markSelected(Button button, boolean selected) {
         button.setSelected(selected);
-        button.setTextColor(selected ? Color.WHITE : DARK);
-        button.setBackground(panel(selected ? DARK : 0xffe7ede6, 12, Color.TRANSPARENT));
+        button.setTextColor(selected ? DARK : MUTED);
+        button.setTypeface(null, selected ? Typeface.BOLD : Typeface.NORMAL);
+        button.setBackground(panel(selected ? Color.WHITE : Color.TRANSPARENT, 10,
+                selected ? BORDER : Color.TRANSPARENT));
     }
 
     private void render() {
@@ -360,8 +433,7 @@ public final class MainActivity extends ComponentActivity {
         for (int i = 0; i < categoryTabs.length; i++) {
             markSelected(categoryTabs[i], i == category);
         }
-        markSelected(channelTabs[0], !development);
-        markSelected(channelTabs[1], development);
+        channelFilter.setVisibility(category == PWA_CATEGORY ? View.GONE : View.VISIBLE);
         list.removeAllViews();
         cardProgress = null;
         stopButton = null;
@@ -371,41 +443,74 @@ public final class MainActivity extends ComponentActivity {
             renderDetail(detail);
             return;
         }
+        String query = normalized(search);
+        if (category == PWA_CATEGORY) {
+            renderWebApps(query);
+            return;
+        }
         if (category == 0) {
             boolean any = false;
             for (Apk apk : apks.values()) {
-                if (apk.development != development) continue;
+                if (!channel.includes(apk.development)
+                        || !normalized(apk.app + " " + apk.version + " Android " + apk.id).contains(query)) continue;
                 any = true;
                 PackageInfo installed = installed(apk.id);
                 boolean updateAvailable = installed != null && installed.getLongVersionCode() < apk.code;
                 boolean canInstall = installed == null || updateAvailable;
-                String version = updateAvailable ? installed.versionName + " → " + apk.version
-                        : "版本 " + (installed == null ? apk.version : installed.versionName);
+                String version = updateAvailable ? installed.versionName + " → " + apk.version : apk.version;
+                version += channel == Channel.ALL ? (apk.development ? " · 開發版本" : " · 穩定版本") : " · Android";
                 String action = installed == null ? "下載" : updateAvailable ? "可更新" : "已安裝";
                 Drawable icon = listingIcon(apk.id);
                 if (icon == null && installed != null && installed.applicationInfo != null) {
                     icon = installed.applicationInfo.loadIcon(getPackageManager());
                 }
-                card(apk.app, version, action, canInstall, apk, icon);
+                card(apk.app, version, action, canInstall, apk, icon, null);
             }
-            if (!any && !busy) list.addView(label("此發行通道沒有相容的 APK。", 15, MUTED));
+            if (!any && !busy) list.addView(label(query.isEmpty() ? "此發行通道沒有相容的 APK。" : "找不到符合條件的 APK。", 15, MUTED));
             return;
         }
         list.addView(label(category == 1 ? "請使用 Windows 版 TomStore 下載桌面應用程式。" : "請使用 Windows 版 TomStore 下載擴充套件。", 15, MUTED));
         int count = 0;
         for (int i = 0; i < software.length(); i++) {
             JSONObject row = software.optJSONObject(i);
-            if (row == null || isDevelopment(row) != development ||
+            if (row == null || !channel.includes(isDevelopment(row)) ||
                     !row.optString("category").equals(category == 1 ? "desktop" : "extension")) continue;
+            String app = row.optString("app");
+            String version = row.optString("versionName");
+            String platform = row.optString("platform");
+            if (!normalized(app + " " + version + " " + platform).contains(query)) continue;
             String url = row.optString("url");
             String file = row.optString("file");
             if (!url.startsWith(RELEASES) || !url.endsWith("/" + file)
                     || !file.matches("[A-Za-z0-9_.-]+\\.(exe|msi|zip)")) continue;
             count++;
-            card(row.optString("app"), row.optString("platform") + " · " + row.optString("versionName"),
-                    "", false, null, null);
+            String meta = version + " · " + platform;
+            if (channel == Channel.ALL) meta += isDevelopment(row) ? " · 開發版本" : " · 穩定版本";
+            card(app, meta, "", false, null, null, null);
         }
         if (count == 0) list.addView(label("此分類目前沒有已登錄的發行檔。", 15, MUTED));
+    }
+
+    private void renderWebApps(String query) {
+        list.addView(label("在瀏覽器開啟後，從瀏覽器選單選擇「安裝」或「加到主畫面」。", 14, MUTED));
+        int shown = 0;
+        for (WebApp app : WEB_APPS) {
+            if (!normalized(app.name() + " " + app.description() + " PWA").contains(query)) continue;
+            card(app.name(), app.description(), "開啟", false, null, getDrawable(app.icon()), app);
+            shown++;
+        }
+        if (shown == 0) list.addView(label("找不到符合條件的 PWA。", 15, MUTED));
+    }
+
+    private void openWebApp(WebApp app) {
+        Intent browser = new Intent(Intent.ACTION_VIEW, Uri.parse("https://tomforge.com" + app.path()))
+                .addCategory(Intent.CATEGORY_BROWSABLE);
+        try {
+            startActivity(browser);
+        } catch (ActivityNotFoundException unavailable) {
+            new AlertDialog.Builder(this).setTitle("無法開啟瀏覽器")
+                    .setMessage(browser.getDataString()).setPositiveButton("確定", null).show();
+        }
     }
 
     private void openDetail(Apk apk) {
@@ -899,10 +1004,10 @@ public final class MainActivity extends ComponentActivity {
         render();
     }
 
-    private void card(String name, String version, String action, boolean downloadable, Apk apk, Drawable icon) {
+    private void card(String name, String version, String action, boolean downloadable, Apk apk, Drawable icon, WebApp webApp) {
         LinearLayout card = column();
         card.setPadding(dp(12), dp(10), dp(12), dp(10));
-        card.setBackground(panel(Color.WHITE, 18, 0xffdce6de));
+        card.setBackground(panel(Color.WHITE, 14, BORDER));
 
         LinearLayout row = new LinearLayout(this);
         row.setGravity(Gravity.CENTER_VERTICAL);
@@ -958,6 +1063,14 @@ public final class MainActivity extends ComponentActivity {
             button.setTextColor(busy ? MUTED : Color.WHITE);
             button.setBackground(panel(busy ? 0xffe7ede6 : DARK, 12, Color.TRANSPARENT));
             button.setOnClickListener(v -> download(apk));
+            control = button;
+        } else if (webApp != null) {
+            Button button = actionButton(action);
+            button.setContentDescription("在瀏覽器開啟 " + webApp.name());
+            button.setMinimumHeight(dp(48));
+            button.setTextColor(Color.WHITE);
+            button.setBackground(panel(DARK, 10, Color.TRANSPARENT));
+            button.setOnClickListener(v -> openWebApp(webApp));
             control = button;
         } else if (!action.isEmpty()) {
             TextView badge = label(action, 12, MUTED);
