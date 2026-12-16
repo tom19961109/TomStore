@@ -1,0 +1,3 @@
+- Android 目錄新增 PWA 分類，可搜尋並在瀏覽器開啟 TomForge、TomExplore 和 TomStore。
+- 分類列、搜尋及卡片採用網頁版樣式，版本選單可切換穩定版本、開發版本及全部通道。
+- 維持逐份驗證 APK 的安裝流程，並交由 Android 系統安裝器確認。
