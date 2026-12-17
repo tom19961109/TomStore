@@ -325,14 +325,14 @@
     "channel": "stable"
   },
   {
-    "file": "TomStore-1.3.5.0.apk",
-    "url": "https://github.com/tom19961109/TomStore/releases/download/tomstore-android-v1.3.5.0/TomStore-1.3.5.0.apk",
-    "sha256": "5cfc339efe0977df1908081393968bfddbd82e64b2c8dce7b8fe2df1a6267eb4",
-    "tag": "tomstore-android-v1.3.5.0",
-    "versionName": "1.3.5.0",
+    "file": "TomStore-1.3.6.0.apk",
+    "url": "https://github.com/tom19961109/TomStore/releases/download/tomstore-android-v1.3.6.0/TomStore-1.3.6.0.apk",
+    "sha256": "75d3990f09543a0610bb530e8ebf7566caf0308dee6dd3607ddf101ecffcc1f6",
+    "tag": "tomstore-android-v1.3.6.0",
+    "versionName": "1.3.6.0",
     "app": "TomStore",
     "packageId": "com.tomforge.tomstore",
-    "versionCode": 20,
+    "versionCode": 21,
     "abis": [],
     "signerSha256": "31cf218a44836b032cecb672495709cc067b1699c55c72e6a2f4bb22967f4c35",
     "channel": "development"
