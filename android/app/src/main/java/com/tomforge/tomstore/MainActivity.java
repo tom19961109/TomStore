@@ -56,21 +56,22 @@ import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.text.Normalizer;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.List;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.function.IntConsumer;
 import javax.net.ssl.HttpsURLConnection;
 
 public final class MainActivity extends ComponentActivity {
     private static final String RAW = "https://raw.githubusercontent.com/tom19961109/TomStore/main/";
     private static final String RELEASES = "https://github.com/tom19961109/TomStore/releases/download/";
     private static final long APK_LIMIT = 512L * 1024 * 1024;
-    private static final long CATALOG_AGE_MS = 24L * 60 * 60 * 1000;
     private static final int SIGNERS = PackageManager.GET_SIGNING_CERTIFICATES;
     private static final int DARK = 0xff16382d;
     private static final int INK = 0xff202b25;
@@ -104,6 +105,7 @@ public final class MainActivity extends ComponentActivity {
     private final Button[] categoryTabs = new Button[4];
     private LinearLayout channelFilter;
     private Channel channel = Channel.STABLE;
+    private boolean allVersions;
     private String search = "";
     private boolean busy;
     private int category;
@@ -199,6 +201,7 @@ public final class MainActivity extends ComponentActivity {
             catalogScrollY = saved.getInt("catalogScrollY");
             category = saved.getInt("category");
             channel = Channel.values()[saved.getInt("channel")];
+            allVersions = saved.getBoolean("allVersions");
             search = saved.getString("search", "");
         }
         catalogHeader = column();
@@ -254,20 +257,26 @@ public final class MainActivity extends ComponentActivity {
         list = column();
         page.addView(list);
         var cache = getPreferences(MODE_PRIVATE);
-        long age = System.currentTimeMillis() - cache.getLong("lastChecked", 0);
-        if (cache.getInt("catalogSchema", 0) == 1 && age >= 0 && age < CATALOG_AGE_MS) {
+        if (cache.getInt("catalogSchema", 0) == 1) {
             try {
-                apks.putAll(compatibleApks(new JSONArray(cache.getString("android", "[]"))));
+                Map<String, Apk> cachedApks = compatibleApks(new JSONArray(cache.getString("android", "[]")));
                 software = new JSONArray(cache.getString("software", "[]"));
-                if (!apks.isEmpty()) {
-                    setBusy(false, "已載入上次檢查的版本清單");
-                    return;
-                }
+                apks.putAll(cachedApks);
             } catch (Exception ignored) {
                 // A missing or invalid cache is replaced by the next successful refresh.
             }
         }
-        refresh();
+        setBusy(false, apks.isEmpty() && software.length() == 0 ? "" : "已載入上次檢查的版本清單");
+    }
+
+    @Override protected void onStart() {
+        super.onStart();
+        var cache = getPreferences(MODE_PRIVATE);
+        String today = LocalDate.now().toString();
+        if (!busy && !today.equals(cache.getString("autoRefreshDay", ""))) {
+            cache.edit().putString("autoRefreshDay", today).apply();
+            refresh();
+        }
     }
 
     @Override protected void onSaveInstanceState(Bundle state) {
@@ -275,6 +284,7 @@ public final class MainActivity extends ComponentActivity {
         state.putInt("catalogScrollY", catalogScrollY);
         state.putInt("category", category);
         state.putInt("channel", channel.ordinal());
+        state.putBoolean("allVersions", allVersions);
         state.putString("search", search);
         super.onSaveInstanceState(state);
     }
@@ -318,8 +328,7 @@ public final class MainActivity extends ComponentActivity {
                     apks.putAll(next);
                     software = entries;
                     getPreferences(MODE_PRIVATE).edit().putString("android", rows.toString())
-                            .putString("software", entries.toString()).putInt("catalogSchema", 1)
-                            .putLong("lastChecked", System.currentTimeMillis()).apply();
+                            .putString("software", entries.toString()).putInt("catalogSchema", 1).apply();
                     setBusy(false, "");
                 });
             } catch (Exception error) {
@@ -332,27 +341,81 @@ public final class MainActivity extends ComponentActivity {
 
     private Map<String, Apk> compatibleApks(JSONArray rows) throws Exception {
         Map<String, Apk> next = new LinkedHashMap<>();
-                for (int i = 0; i < rows.length(); i++) {
-                    JSONObject row = rows.getJSONObject(i);
-                    String id = row.getString("packageId");
-                    String version = row.getString("versionName");
-                    long code = row.getLong("versionCode");
-                    String url = row.getString("url");
-                    String hash = row.getString("sha256");
-                    String signer = row.getString("signerSha256");
-                    int rank = abiRank(row.getJSONArray("abis"));
-                    if (rank < 0 || code < 1 || !id.matches("[a-zA-Z0-9_.]+")
-                            || !version.matches("[0-9]+(?:\\.[0-9]+){3}") || !hexHash(hash) || !hexHash(signer)
-                            || !url.matches(RELEASES.replace(".", "\\.") + "[a-z0-9.-]+/[A-Za-z0-9_.-]+\\.apk")) continue;
-                    boolean preview = isDevelopment(row);
-                    Apk item = new Apk(row.getString("app"), id, version, code, url, hash, signer, rank, preview);
-                    String key = id + "/" + preview;
-                    Apk current = next.get(key);
-                    if (current == null || code > current.code || (code == current.code && rank < current.rank)) {
-                        next.put(key, item);
-                    }
-                }
+        for (int i = 0; i < rows.length(); i++) {
+            JSONObject row = rows.getJSONObject(i);
+            String id = row.getString("packageId");
+            String version = row.getString("versionName");
+            long code = row.getLong("versionCode");
+            String url = row.getString("url");
+            String hash = row.getString("sha256");
+            String signer = row.getString("signerSha256");
+            int rank = abiRank(row.getJSONArray("abis"));
+            if (rank < 0 || code < 1 || !id.matches("[a-zA-Z0-9_.]+")
+                    || !version.matches("[0-9]+(?:\\.[0-9]+){3}") || !hexHash(hash) || !hexHash(signer)
+                    || !url.matches(RELEASES.replace(".", "\\.") + "[a-z0-9.-]+/[A-Za-z0-9_.-]+\\.apk")) continue;
+            boolean preview = isDevelopment(row);
+            Apk item = new Apk(row.getString("app"), id, version, code, url, hash, signer, rank, preview);
+            String key = apkKey(item);
+            Apk current = next.get(key);
+            if (current == null || rank < current.rank) {
+                next.put(key, item);
+            }
+        }
         return next;
+    }
+
+    private static String apkKey(Apk apk) {
+        return apk.id + "/" + apk.code + "/" + apk.development;
+    }
+
+    private List<Apk> visibleApks() {
+        Map<String, Apk> visible = new LinkedHashMap<>();
+        for (Apk apk : apks.values()) {
+            if (!channel.includes(apk.development)) continue;
+            String key = allVersions ? apk.id + "/" + apk.code : apk.id;
+            Apk previous = visible.get(key);
+            if (previous == null || apk.code > previous.code
+                    || (apk.code == previous.code && !apk.development && previous.development)) {
+                visible.put(key, apk);
+            }
+        }
+        return new ArrayList<>(visible.values());
+    }
+
+    private static int compareVersions(String left, String right) {
+        String[] a = left.split("\\.");
+        String[] b = right.split("\\.");
+        for (int i = 0; i < a.length; i++) {
+            int order = Integer.compare(a[i].length(), b[i].length());
+            if (order == 0) order = a[i].compareTo(b[i]);
+            if (order != 0) return order;
+        }
+        return 0;
+    }
+
+    private List<JSONObject> visibleSoftware() {
+        Map<List<String>, JSONObject> visible = new LinkedHashMap<>();
+        for (int i = 0; i < software.length(); i++) {
+            JSONObject row = software.optJSONObject(i);
+            if (row == null || !channel.includes(isDevelopment(row))
+                    || !row.optString("category").equals(category == 1 ? "desktop" : "extension")) continue;
+            String version = row.optString("versionName");
+            String app = row.optString("app");
+            String url = row.optString("url");
+            String file = row.optString("file");
+            boolean storeInstaller = category == 1 && app.equals("TomStore")
+                    && file.equals("TomStore-" + version + "-setup-x64.exe")
+                    && url.equals("https://tomstore-downloads.pages.dev/" + file);
+            if (!version.matches("(0|[1-9][0-9]*)(?:\\.(0|[1-9][0-9]*)){3}")
+                    || !file.matches("[A-Za-z0-9_.-]+\\.(exe|msi|zip)")
+                    || !(storeInstaller || (url.startsWith(RELEASES) && url.endsWith("/" + file)))) continue;
+            List<String> key = allVersions ? List.of(url) : List.of(app, row.optString("platform"));
+            JSONObject previous = visible.get(key);
+            if (previous == null || compareVersions(version, previous.optString("versionName")) > 0) {
+                visible.put(key, row);
+            }
+        }
+        return new ArrayList<>(visible.values());
     }
 
     private int abiRank(JSONArray abis) {
@@ -392,28 +455,38 @@ public final class MainActivity extends ComponentActivity {
         catalogHeader.addView(query, new LinearLayout.LayoutParams(-1, -2));
 
         channelFilter = new LinearLayout(this);
-        channelFilter.setBackground(panel(Color.WHITE, 12, BORDER));
-        channelFilter.setPadding(dp(6), 0, dp(6), 0);
-        Spinner variants = new Spinner(this, Spinner.MODE_DROPDOWN);
-        variants.setContentDescription("發行通道");
-        variants.setMinimumHeight(dp(48));
-        var adapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item,
-                new String[]{"穩定版本", "開發版本", "全部通道"});
+        addFilter("發行通道", new String[]{"穩定版本", "開發版本", "全部通道"}, channel.ordinal(),
+                position -> channel = Channel.values()[position]);
+        addFilter("顯示版本", new String[]{"最新", "全部"}, allVersions ? 1 : 0,
+                position -> allVersions = position == 1);
+        LinearLayout.LayoutParams size = new LinearLayout.LayoutParams(-1, -2);
+        size.topMargin = dp(8);
+        size.bottomMargin = dp(2);
+        catalogHeader.addView(channelFilter, size);
+    }
+
+    private void addFilter(String description, String[] options, int selected, IntConsumer select) {
+        Spinner spinner = new Spinner(this, Spinner.MODE_DROPDOWN);
+        spinner.setContentDescription(description);
+        spinner.setMinimumHeight(dp(48));
+        LinearLayout box = new LinearLayout(this);
+        box.setPadding(dp(6), 0, dp(6), 0);
+        box.setBackground(panel(Color.WHITE, 12, BORDER));
+        var adapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, options);
         adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
-        variants.setAdapter(adapter);
-        variants.setSelection(channel.ordinal());
-        variants.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+        spinner.setAdapter(adapter);
+        spinner.setSelection(selected);
+        spinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
             @Override public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
-                channel = Channel.values()[position];
+                select.accept(position);
                 if (list != null) render();
             }
             @Override public void onNothingSelected(AdapterView<?> parent) {}
         });
-        channelFilter.addView(variants, new LinearLayout.LayoutParams(-1, -2));
-        LinearLayout.LayoutParams size = new LinearLayout.LayoutParams(-2, -2);
-        size.topMargin = dp(8);
-        size.bottomMargin = dp(2);
-        catalogHeader.addView(channelFilter, size);
+        LinearLayout.LayoutParams size = new LinearLayout.LayoutParams(0, -2, 1);
+        if (channelFilter.getChildCount() > 0) size.setMarginStart(dp(8));
+        box.addView(spinner, new LinearLayout.LayoutParams(-1, -2));
+        channelFilter.addView(box, size);
     }
 
     private static String normalized(String value) {
@@ -450,16 +523,16 @@ public final class MainActivity extends ComponentActivity {
         }
         if (category == 0) {
             boolean any = false;
-            for (Apk apk : apks.values()) {
-                if (!channel.includes(apk.development)
-                        || !normalized(apk.app + " " + apk.version + " Android " + apk.id).contains(query)) continue;
+            for (Apk apk : visibleApks()) {
+                if (!normalized(apk.app + " " + apk.version + " Android " + apk.id).contains(query)) continue;
                 any = true;
                 PackageInfo installed = installed(apk.id);
                 boolean updateAvailable = installed != null && installed.getLongVersionCode() < apk.code;
                 boolean canInstall = installed == null || updateAvailable;
                 String version = updateAvailable ? installed.versionName + " → " + apk.version : apk.version;
                 version += channel == Channel.ALL ? (apk.development ? " · 開發版本" : " · 穩定版本") : " · Android";
-                String action = installed == null ? "下載" : updateAvailable ? "可更新" : "已安裝";
+                String action = installed == null ? "下載" : updateAvailable ? "可更新"
+                        : installed.getLongVersionCode() > apk.code ? "已安裝較新版本" : "已安裝";
                 Drawable icon = listingIcon(apk.id);
                 if (icon == null && installed != null && installed.applicationInfo != null) {
                     icon = installed.applicationInfo.loadIcon(getPackageManager());
@@ -471,18 +544,11 @@ public final class MainActivity extends ComponentActivity {
         }
         list.addView(label(category == 1 ? "請使用 Windows 版 TomStore 下載桌面應用程式。" : "請使用 Windows 版 TomStore 下載擴充套件。", 15, MUTED));
         int count = 0;
-        for (int i = 0; i < software.length(); i++) {
-            JSONObject row = software.optJSONObject(i);
-            if (row == null || !channel.includes(isDevelopment(row)) ||
-                    !row.optString("category").equals(category == 1 ? "desktop" : "extension")) continue;
+        for (JSONObject row : visibleSoftware()) {
             String app = row.optString("app");
             String version = row.optString("versionName");
             String platform = row.optString("platform");
             if (!normalized(app + " " + version + " " + platform).contains(query)) continue;
-            String url = row.optString("url");
-            String file = row.optString("file");
-            if (!url.startsWith(RELEASES) || !url.endsWith("/" + file)
-                    || !file.matches("[A-Za-z0-9_.-]+\\.(exe|msi|zip)")) continue;
             count++;
             String meta = version + " · " + platform;
             if (channel == Channel.ALL) meta += isDevelopment(row) ? " · 開發版本" : " · 穩定版本";
@@ -515,7 +581,7 @@ public final class MainActivity extends ComponentActivity {
 
     private void openDetail(Apk apk) {
         catalogScrollY = scroll.getScrollY();
-        detailKey = apk.id + "/" + apk.development;
+        detailKey = apkKey(apk);
         render();
         scroll.scrollTo(0, 0);
     }

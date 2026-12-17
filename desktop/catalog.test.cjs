@@ -2,11 +2,12 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { parseCatalog } = require('./catalog.cjs');
 
-test('Android releases are listed once and never enter the desktop download map', () => {
+test('Android releases retain each version and mark only the highest code as latest', () => {
   const apk = { packageId: 'com.tomforge.tomstore', app: 'TomStore', versionName: '1.0.0.0', versionCode: 1 };
-  const { entries, downloads } = parseCatalog([apk, {...apk, versionName: '1.1.0.0', versionCode: 2}], []);
-  assert.equal(entries.length, 1);
-  assert.equal(entries[0].version, '1.1.0.0');
+  const newest = { ...apk, versionName: '1.1.0.0', versionCode: 2, channel: 'development', abis: ['arm64-v8a'] };
+  const { entries, downloads } = parseCatalog([apk, newest, { ...newest, abis: ['x86_64'] }], []);
+  assert.deepEqual(entries.map(item => [item.version, item.latest]), [['1.0.0.0', false], ['1.1.0.0', true]]);
+  assert.deepEqual(entries.map(item => [item.channel, item.latestInChannel]), [['stable', true], ['development', true]]);
   assert.equal(downloads.size, 0);
 });
 
@@ -40,4 +41,22 @@ test('the dedicated Pages origin serves only version-matched TomStore Windows in
   ]) {
     assert.equal(parseCatalog([], [invalid]).downloads.size, 0);
   }
+});
+
+test('latest is calculated separately for each software channel and platform', () => {
+  function release(category, platform, version) {
+    const tag = 'tomapp-' + category + '-v' + version;
+    const file = 'TomApp-' + platform + '-' + version + '.zip';
+    return { app: 'TomApp', category, platform, versionName: version, tag, file, sha256: 'a'.repeat(64),
+      url: 'https://github.com/tom19961109/TomStore/releases/download/' + tag + '/' + file };
+  }
+  const { entries, downloads } = parseCatalog([], [
+    { ...release('desktop', 'x64', '1.0.10.0'), channel: 'development' },
+    release('desktop', 'x64', '1.0.9.0'),
+    release('extension', 'x64', '1.0.1.0'),
+    release('desktop', 'arm64', '1.0.2.0'),
+  ]);
+  assert.deepEqual(entries.map(item => item.latest), [true, false, true, true]);
+  assert.deepEqual(entries.map(item => item.latestInChannel), [true, true, true, true]);
+  assert.equal(downloads.size, 4);
 });

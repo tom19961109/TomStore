@@ -1,6 +1,8 @@
 const catalog = document.querySelector('#catalog');
 const status = document.querySelector('#status');
 const refresh = document.querySelector('#refresh');
+const channels = document.querySelector('#channels');
+const versions = document.querySelector('#versions');
 const tabs = [...document.querySelectorAll('[data-category]')];
 let category = 'desktop';
 let entries = [];
@@ -16,9 +18,12 @@ function node(tag, text, className) {
 
 function render() {
   catalog.replaceChildren();
-  document.querySelector('#platform-note').hidden = category !== 'android';
+  document.querySelector('#platform-note').hidden = category !== 'android' && category !== 'all';
   for (const tab of tabs) tab.setAttribute('aria-pressed', String(tab.dataset.category === category));
-  const visible = entries.filter(item => item.category === category);
+  const channel = channels.value;
+  const visible = entries.filter(item => (category === 'all' || item.category === category)
+    && (channel === 'all' || channel === item.channel)
+    && (versions.value === 'all' || (channel === 'all' ? item.latest : item.latestInChannel)));
   if (!visible.length && !loading) catalog.append(node('p', '目前沒有作品。', 'empty'));
   for (const item of visible) {
     const card = node('article', '', 'card');
@@ -26,7 +31,9 @@ function render() {
     const initials = node('span', (item.app.replace(/^Tom/, '') || item.app).slice(0, 2).toUpperCase(), 'initials');
     initials.setAttribute('aria-hidden', 'true');
     const title = node('div');
-    title.append(node('h2', item.app), node('p', item.platform));
+    const releaseChannel = item.channel === 'development' ? '開發版本' : '穩定版本';
+    const platform = channel === 'all' ? item.platform + ' · ' + releaseChannel : item.platform;
+    title.append(node('h2', item.app), node('p', platform));
     head.append(initials, title);
     const footer = node('div', '', 'card-footer');
     footer.append(node('span', '版本 ' + item.version));
@@ -43,28 +50,22 @@ function render() {
   }
 }
 
-function compareVersions(a, b) {
-  const version = b.split('.').map(Number);
-  for (const [i, part] of a.split('.').map(Number).entries()) {
-    if (part !== version[i]) return part - version[i];
-  }
-  return 0;
+function showCatalog(data) {
+  entries = data.entries;
+  document.querySelector('#version').textContent = 'Windows ' + data.version;
+  status.textContent = data.update
+    ? 'TomStore 可更新至 ' + data.update + '，請在桌面應用程式下載。'
+    : data.hasTomStore ? 'TomStore 已是最新版。' : '';
 }
 
-async function refreshCatalog() {
+async function refreshCatalog(automatic) {
   if (loading) return;
   loading = true;
   refresh.disabled = true;
-  status.textContent = '正在讀取作品清單…';
+  if (!automatic) status.textContent = '正在讀取作品清單…';
   try {
-    const catalogData = await window.tomStore.refresh();
-    entries = catalogData.entries;
-    const newest = entries.filter(item => item.category === 'desktop' && item.app === 'TomStore')
-      .sort((a, b) => compareVersions(b.version, a.version))[0];
-    document.querySelector('#version').textContent = 'Windows ' + catalogData.version;
-    status.textContent = newest && compareVersions(newest.version, catalogData.version) > 0
-      ? 'TomStore 可更新至 ' + newest.version + '，請在桌面應用程式下載。'
-      : newest ? 'TomStore 已是最新版。' : '';
+    const data = await window.tomStore.refresh(automatic);
+    if (data) showCatalog(data);
   } catch {
     status.textContent = '讀取失敗，請確認網路後再試。';
   } finally {
@@ -94,5 +95,18 @@ for (const tab of tabs) tab.addEventListener('click', () => {
   category = tab.dataset.category;
   render();
 });
-refresh.addEventListener('click', refreshCatalog);
-refreshCatalog();
+channels.addEventListener('change', render);
+versions.addEventListener('change', render);
+refresh.addEventListener('click', () => refreshCatalog(false));
+window.tomStore.onOpened(() => refreshCatalog(true));
+async function openCatalog() {
+  refresh.disabled = true;
+  try {
+    showCatalog(await window.tomStore.load());
+    render();
+  } catch {
+    status.textContent = '無法讀取上次儲存的作品清單。';
+  }
+  await refreshCatalog(true);
+}
+openCatalog();

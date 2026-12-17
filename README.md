@@ -1,6 +1,6 @@
 # TomStore
 
-TomStore 是 Android 下載 App。第一次安裝後，可在 App 內瀏覽 Android APK、桌面軟體、瀏覽器擴充套件及 PWA 四個分類。啟動時優先使用最近 24 小時的靜態清單快取，手動按「檢查更新」可立即讀取 GitHub 上的清單。Android 分類用卡片顯示每個軟體。有新版時，名稱旁會出現「可更新」。下載時，原按鈕切換成「停止」，左邊的圓圈持續轉動，並在中央顯示百分比。停止後可重新下載，失敗也可在同一張卡片重試。驗證通過後，APK 保存到「檔案」App 的「下載」資料夾，完成提示會顯示實際檔名，也可按「立即安裝」開啟 Android 系統安裝器。若系統無法寫入「下載」，仍可從已驗證的暫存 APK 立即安裝。
+TomStore 是 Android 下載 App。第一次安裝後，可在 App 內瀏覽 Android APK、桌面軟體、瀏覽器擴充套件及 PWA 四個分類。每天依裝置本機日期，在第一次開啟時自動讀取 GitHub 清單。當天再次開啟會載入上次儲存的清單，按「檢查更新」可手動刷新。刷新失敗時會保留上次的清單。Android 分類用卡片顯示每個軟體。有新版時，名稱旁會出現「可更新」。下載時，原按鈕切換成「停止」，左邊的圓圈持續轉動，並在中央顯示百分比。停止後可重新下載，失敗也可在同一張卡片重試。驗證通過後，APK 保存到「檔案」App 的「下載」資料夾，完成提示會顯示實際檔名，也可按「立即安裝」開啟 Android 系統安裝器。若系統無法寫入「下載」，仍可從已驗證的暫存 APK 立即安裝。
 
 [下載 TomStore Android APK](https://github.com/tom19961109/TomStore/releases/download/tomstore-android-v1.1.1.0/TomStore-1.1.1.0.apk) · [TomForge 作品頁](https://tomforge.com/projects/tomstore)
 
@@ -26,13 +26,15 @@ Android APK 卡片的「查看詳情」會顯示 App 介紹、發行通道、版
 
 ## Android PWA 與版本篩選
 
-從 1.3.5.0 起，Android App 使用與網頁相同的四個分類。搜尋可比對目前目錄的 App、版本或平台。版本選單可切換穩定版本、開發版本或全部通道，預設顯示穩定版本。PWA 分類提供 TomForge、TomExplore 和 TomStore，可搜尋名稱與介紹。按「開啟」會交給 Android 瀏覽器，瀏覽器選單可視支援情況安裝或加入主畫面。
+從 1.3.5.0 起，Android App 使用與網頁相同的四個分類。搜尋可比對目前目錄的 App、版本或平台。版本選單可切換穩定版本、開發版本或全部通道，預設顯示穩定版本。從 1.3.6.0 起，可搭配「最新／全部」選單，只顯示所選通道中的各作品最新版，或檢視目錄已登錄的相容歷史版本。PWA 分類提供 TomForge、TomExplore 和 TomStore，可搜尋名稱與介紹。按「開啟」會交給 Android 瀏覽器，瀏覽器選單可視支援情況安裝或加入主畫面。
 
 ## 功能索引
 
 | 功能 | 入口、主要檔案與權限 | 驗證 |
 | --- | --- | --- |
 | PWA、搜尋與版本篩選 | Android 首頁的分類列、搜尋欄和發行通道選單由 `MainActivity.java` 維護。APK 與桌面目錄沿用現有來源和快取。PWA 使用 TomForge 網頁目錄的官方網址，由系統瀏覽器開啟。 | 切換穩定、開發和全部通道，依名稱與版本搜尋。驗證 PWA 清單、搜尋、開啟三個官方網址及窄螢幕排版。 |
+| 發行通道與顯示版本 | Android 由 `MainActivity.java` 篩選相容 APK 和桌面清單。Windows 由 `catalog.cjs` 和 `renderer.js` 處理分類、通道及版本。資料來源為 `android.json` 及 `software.json`。 | 選「全部通道＋最新」確認各作品的最新版，切換「全部」核對已登錄的歷史版本和詳細資料。 |
+| 每日目錄刷新 | Android 的 `MainActivity.java` 和 Windows 的 `main.cjs` 依本機日期記錄首次自動刷新，並提供「檢查更新」。Android 工作階段偏好設定與 Windows 使用者資料夾保存原始清單。 | 驗證同日重開、跨日首次開啟、離線保留清單及手動重試。 |
 | APK 個別安裝 | Android APK 的卡片與詳情頁由 `MainActivity.java` 下載與驗證，再由「立即安裝」交給 Android 系統安裝器。 | 驗證舊版覆蓋、停止下載、檔案驗證、安裝確認及 Play Protect。 |
 
 ## Windows 版
@@ -41,7 +43,7 @@ Windows x64 首發版本為 1.0.0.0。安裝前可使用發行頁上的 SHA-256 
 
 [下載 TomStore Windows x64 1.0.0.0](https://tomstore-downloads.pages.dev/TomStore-1.0.0.0-setup-x64.exe) · [SHA-256 校驗檔](https://tomstore-downloads.pages.dev/TomStore-1.0.0.0-setup-x64.exe.sha256) · [TomForge 發行憑證](https://tomstore-downloads.pages.dev/TomForge-Software-Signing.cer)
 
-Windows 版可查看 Android APK、桌面應用程式和擴充套件。Android 卡片只顯示版本資訊；桌面與擴充套件可下載。檔案經 SHA-256 驗證後儲存，再開啟檔案總管。
+Windows 版可查看 Android APK、桌面應用程式和擴充套件。1.0.1.0 可選所有分類，搭配發行通道和「最新／全部」篩選。每天首次開啟自動刷新，另可按「檢查更新」手動刷新。Android 卡片只顯示版本資訊；桌面與擴充套件可下載。檔案經 SHA-256 驗證後儲存，再開啟檔案總管。
 
 將 Windows 版縮至最小視窗尺寸時，「Android APK」分頁在出現垂直捲軸後仍會以雙欄顯示卡片。
 
@@ -85,6 +87,7 @@ Android 11／12 使用串流讀取版本清單及儲存已驗證的 APK。遇到
 
 | 版本 | 狀態 | 安裝檔 | 功能變更 |
 |---|---|---|---|
+| 1.3.6.0 | 發行候選 | 待上架 | 最新／全部版本篩選、每日首次開啟刷新 |
 | 1.3.5.0 | 開發中 | [APK](https://github.com/tom19961109/TomStore/releases/download/tomstore-android-v1.3.5.0/TomStore-1.3.5.0.apk) | PWA 分類、目錄搜尋及網頁式版本篩選 |
 | 1.3.1.0 | ??? | [?? APK](https://github.com/tom19961109/TomStore/releases/download/tomstore-android-v1.3.1.0/TomStore-1.3.1.0.apk) | ??????????????? 32 ????? |
 | 1.3.0.2 | 開發中 | — | TomTower 主符號置中，閃電維持系列規格 |

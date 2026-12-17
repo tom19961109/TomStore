@@ -11,15 +11,16 @@ h1, h2, p { margin: 0; }
 h1 { font-size: 1.7rem; line-height: 1.1; }
 #version, .card p, #status, #platform-note { color: #4d6358; font-size: .9rem; }
 #version { margin-top: 4px; }
-nav { display: flex; gap: 8px; flex-wrap: wrap; margin: 24px 0 12px; }
-button { cursor: pointer; font: inherit; font-weight: 600; color: #24473a; background: #e7ede6; border: 1px solid #d7e1da; border-radius: 10px; padding: 9px 13px; }
-button:focus-visible { outline: 3px solid #4c826c; outline-offset: 2px; }
+.catalog-controls, nav, .version-filters { display: flex; gap: 8px; flex-wrap: wrap; }
+.catalog-controls { align-items: start; justify-content: space-between; margin: 24px 0 12px; }
+button, select { cursor: pointer; font: inherit; font-weight: 600; color: #24473a; background: #e7ede6; border: 1px solid #d7e1da; border-radius: 10px; padding: 9px 13px; }
+button:focus-visible, select:focus-visible { outline: 3px solid #4c826c; outline-offset: 2px; }
 button:disabled { opacity: .6; cursor: wait; }
 button[aria-pressed="true"], .download { background: #24473a; color: white; border-color: #24473a; }
 #status:not(:empty), #platform-note:not([hidden]) { margin: 10px 0 14px; }
 #catalog { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(var(--card-min-width, 235px), 100%), 1fr)); gap: 12px; }
 @media (max-width: 600px) {
-  main:has([data-category="android"][aria-pressed="true"]) #catalog { --card-min-width: 220px; }
+  main:has(:is([data-category="android"], [data-category="all"])[aria-pressed="true"]) #catalog { --card-min-width: 220px; }
 }
 .card { min-width: 0; background: #fff; border: 1px solid #dce6dd; border-radius: 16px; padding: 16px; }
 .card h2 { font-size: 1.05rem; overflow-wrap: anywhere; }
