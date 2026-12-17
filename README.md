@@ -87,7 +87,7 @@ Android 11／12 使用串流讀取版本清單及儲存已驗證的 APK。遇到
 
 | 版本 | 狀態 | 安裝檔 | 功能變更 |
 |---|---|---|---|
-| 1.3.6.0 | 發行候選 | 待上架 | 最新／全部版本篩選、每日首次開啟刷新 |
+| 1.3.6.0 | 開發中 | [APK](https://github.com/tom19961109/TomStore/releases/download/tomstore-android-v1.3.6.0/TomStore-1.3.6.0.apk) | 最新／全部版本篩選、每日首次開啟刷新 |
 | 1.3.5.0 | 開發中 | [APK](https://github.com/tom19961109/TomStore/releases/download/tomstore-android-v1.3.5.0/TomStore-1.3.5.0.apk) | PWA 分類、目錄搜尋及網頁式版本篩選 |
 | 1.3.1.0 | ??? | [?? APK](https://github.com/tom19961109/TomStore/releases/download/tomstore-android-v1.3.1.0/TomStore-1.3.1.0.apk) | ??????????????? 32 ????? |
 | 1.3.0.2 | 開發中 | — | TomTower 主符號置中，閃電維持系列規格 |
