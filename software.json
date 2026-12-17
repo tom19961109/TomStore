@@ -51,5 +51,15 @@
         "tag":  "tomtrade-windows-v0.4.1.0",
         "url":  "https://github.com/tom19961109/TomStore/releases/download/tomtrade-windows-v0.4.1.0/TomTrade-0.4.1.0-setup-x64.exe",
         "channel":  "development"
+    },
+    {
+        "app":  "TomNote",
+        "versionName":  "0.1.1.0",
+        "category":  "extension",
+        "platform":  "Chrome / Edge",
+        "file":  "TomNote-Chrome-Edge-0.1.1.0.zip",
+        "sha256":  "caa775664932f111109aafea2cf77ec7b8c2ed433046c2bd6e4249f78ea2dc6b",
+        "tag":  "tomnote-extension-v0.1.1.0",
+        "url":  "https://github.com/tom19961109/TomStore/releases/download/tomnote-extension-v0.1.1.0/TomNote-Chrome-Edge-0.1.1.0.zip"
     }
 ]
