@@ -11,13 +11,13 @@
     },
     {
         "app":  "TomCode",
-        "versionName":  "1.1.2.0",
+        "versionName":  "1.4.4.0",
         "category":  "desktop",
         "platform":  "Windows x64",
-        "file":  "TomCode-1.1.2.0-Windows-x64-Setup.exe",
-        "sha256":  "df57df31b07dafeca3945aa7776837a1d9d4a5b1af6d7a5199b0036e8572d7e7",
-        "tag":  "tomcode-windows-v1.1.2.0",
-        "url":  "https://github.com/tom19961109/TomStore/releases/download/tomcode-windows-v1.1.2.0/TomCode-1.1.2.0-Windows-x64-Setup.exe",
+        "file":  "TomCode-1.4.4.0-Windows-x64-Setup.exe",
+        "sha256":  "0f0f5d83258056e5cc69fa6356e6243b8cda6d80b83d23b3c31a6fc07d44a61d",
+        "tag":  "tomcode-windows-v1.4.4.0",
+        "url":  "https://github.com/tom19961109/TomStore/releases/download/tomcode-windows-v1.4.4.0/TomCode-1.4.4.0-Windows-x64-Setup.exe",
         "channel":  "development"
     },
     {
