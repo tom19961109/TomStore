@@ -39,9 +39,11 @@ Android APK 卡片的「查看詳情」會顯示 App 介紹、發行通道、版
 
 ## Windows 版
 
-Windows x64 首發版本為 1.0.0.0。安裝前可使用發行頁上的 SHA-256 校驗檔和 TomForge 公開簽章憑證核對安裝程式。
+Windows x64 目前版本為 1.0.1.0。安裝前可使用 SHA-256 校驗檔和 TomForge 公開簽章憑證核對安裝程式。
 
-[下載 TomStore Windows x64 1.0.0.0](https://tomstore-downloads.pages.dev/TomStore-1.0.0.0-setup-x64.exe) · [SHA-256 校驗檔](https://tomstore-downloads.pages.dev/TomStore-1.0.0.0-setup-x64.exe.sha256) · [TomForge 發行憑證](https://tomstore-downloads.pages.dev/TomForge-Software-Signing.cer)
+[下載 TomStore Windows x64 1.0.1.0](https://tomstore-downloads.pages.dev/TomStore-1.0.1.0-setup-x64.exe) · [SHA-256 校驗檔](https://tomstore-downloads.pages.dev/TomStore-1.0.1.0-setup-x64.exe.sha256) · [TomForge 發行憑證](https://tomstore-downloads.pages.dev/TomForge-Software-Signing.cer)
+
+[舊版 1.0.0.0](https://tomstore-downloads.pages.dev/TomStore-1.0.0.0-setup-x64.exe) · [舊版 SHA-256 校驗檔](https://tomstore-downloads.pages.dev/TomStore-1.0.0.0-setup-x64.exe.sha256)
 
 Windows 版可查看 Android APK、桌面應用程式和擴充套件。1.0.1.0 可選所有分類，搭配發行通道和「最新／全部」篩選。每天首次開啟自動刷新，另可按「檢查更新」手動刷新。Android 卡片只顯示版本資訊；桌面與擴充套件可下載。檔案經 SHA-256 驗證後儲存，再開啟檔案總管。
 
