@@ -31,14 +31,15 @@
         "channel":  "development"
     },
     {
+        "file":  "TomBridge-v0.1.2.0.zip",
+        "url":  "https://github.com/tom19961109/TomStore/releases/download/tombridge-extension-v0.1.2.0/TomBridge-v0.1.2.0.zip",
+        "sha256":  "a2bcfbe08fcfa21d6ecba7920c139a31433d070068823f4045e160adbf781d3e",
+        "tag":  "tombridge-extension-v0.1.2.0",
+        "versionName":  "0.1.2.0",
         "app":  "TomBridge",
-        "versionName":  "0.1.1.0",
         "category":  "extension",
         "platform":  "Chrome / Edge",
-        "file":  "TomBridge-v0.1.1.0.zip",
-        "sha256":  "5f18b1f08becf83f5ee39cc7aab227b075da9a88154c9cf47a02a89bea13cc56",
-        "tag":  "tombridge-extension-v0.1.1.0",
-        "url":  "https://github.com/tom19961109/TomStore/releases/download/tombridge-extension-v0.1.1.0/TomBridge-v0.1.1.0.zip"
+        "channel":  "stable"
     },
     {
         "app":  "TomRPA",
