@@ -2,7 +2,7 @@
 param(
     [Parameter(Mandatory)][string] $Path,
     [Parameter(Mandatory)][string] $Version,
-    [Parameter(Mandatory)][ValidateSet('TomCode','TomStore','TomTrade','TomRPA','TomBridge')][string] $App
+    [Parameter(Mandatory)][ValidateSet('TomCode','TomStore','TomTrade','TomRPA','TomBridge','TomNote')][string] $App
 )
 
 $ErrorActionPreference = 'Stop'
@@ -95,11 +95,14 @@ if ($installer.Extension -eq '.exe') {
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 $zip = [IO.Compression.ZipFile]::OpenRead($installer.FullName)
 try {
-    if ($App -eq 'TomBridge') {
+    if ($App -in @('TomBridge', 'TomNote')) {
         $manifest = $zip.GetEntry('manifest.json')
         if (!$manifest -or $manifest.Length -gt 100000) { throw 'Extension manifest missing or too large.' }
         $reader = [IO.StreamReader]::new($manifest.Open())
         try { $data = $reader.ReadToEnd() | ConvertFrom-Json } finally { $reader.Dispose() }
+        if ($App -eq 'TomNote' -and ($data.name -notmatch '^TomNote\b' -or $data.manifest_version -ne 3)) {
+            throw 'Expected a TomNote Manifest V3 extension.'
+        }
         if ($data.version -ne $Version -or $data.manifest_version -notin @(2, 3)) { throw 'Extension manifest version differs.' }
         return
     }

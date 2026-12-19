@@ -18,6 +18,7 @@ const projects = {
   'tomtrade-windows': ['TomTrade', '.exe'],
   'tomrpa-windows': ['TomRPA', '.zip'],
   'tombridge-extension': ['TomBridge', '.zip'],
+  'tomnote-extension': ['TomNote', '.zip'],
   'tomstore-android': ['TomStore', '.apk', 'com.tomforge.tomstore'],
   'tomlift-android': ['TomLift', '.apk', 'com.tomforge.lift'],
   'tomremote-android': ['TomRemote', '.apk', 'com.tomforge.tomremote'],

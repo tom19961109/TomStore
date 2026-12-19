@@ -14,6 +14,10 @@ const next = [apk('1.0.8.0', 11, 'arm64-v8a'), apk('1.0.8.0', 11, 'x86_64')];
 test('routes only known product tags with four numeric version components', () => {
   assert.equal(parseTag('tomcode-windows-v1.1.2.0').category, 'desktop');
   assert.equal(parseTag('tombridge-extension-v0.1.1.0').category, 'extension');
+  assert.deepEqual(parseTag('tomnote-extension-v0.1.3.0'), {
+    app: 'TomNote', category: 'extension', suffix: '.zip', version: '0.1.3.0',
+    packageId: undefined, tag: 'tomnote-extension-v0.1.3.0',
+  });
   for (const tag of ['fake-android-v1.0.0.0', 'tomcode-windows-v1.2.3', 'tomcode-windows-v01.1.2.0']) {
     assert.equal(parseTag(tag), null);
   }
