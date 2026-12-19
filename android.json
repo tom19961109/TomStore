@@ -1,5 +1,18 @@
 [
   {
+    "app": "TomLife",
+    "packageId": "com.tomforge.lift",
+    "versionName": "1.0.8.0",
+    "versionCode": 45,
+    "abis": [],
+    "signerSha256": "a7cea6983632c2bacde877c728c6cc3ee0d1bfc7afc78b131dfb5a6c2f99b2a0",
+    "file": "TomLife-1.0.8.0.apk",
+    "sha256": "c161c1dca2bb0872666aa2921a52d22f6d037c3270ae21338b9a06774e4dcd0c",
+    "tag": "tomlife-android-v1.0.8.0",
+    "channel": "stable",
+    "url": "https://github.com/tom19961109/TomStore/releases/download/tomlife-android-v1.0.8.0/TomLife-1.0.8.0.apk"
+  },
+  {
     "app": "TomNFC",
     "packageId": "com.tomforge.tomnfc",
     "versionName": "1.1.6.0",
