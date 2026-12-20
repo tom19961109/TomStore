@@ -59,6 +59,7 @@ import java.text.Normalizer;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -116,6 +117,17 @@ public final class MainActivity extends ComponentActivity {
     };
 
     private record Apk(String app, String id, String version, long code, String url, String hash, String signer, int rank, boolean development) {}
+
+    private record ApkListing(Apk apk, PackageInfo installed) {
+        boolean updateAvailable() {
+            return installed != null && installed.getLongVersionCode() < apk.code;
+        }
+
+        int installOrder() {
+            if (installed == null) return 2;
+            return updateAvailable() ? 0 : 1;
+        }
+    }
 
     private record WebApp(String name, String description, String path, int icon) {}
 
@@ -522,12 +534,17 @@ public final class MainActivity extends ComponentActivity {
             return;
         }
         if (category == 0) {
-            boolean any = false;
+            List<ApkListing> listings = new ArrayList<>();
             for (Apk apk : visibleApks()) {
                 if (!normalized(apk.app + " " + apk.version + " Android " + apk.id).contains(query)) continue;
-                any = true;
-                PackageInfo installed = installed(apk.id);
-                boolean updateAvailable = installed != null && installed.getLongVersionCode() < apk.code;
+                listings.add(new ApkListing(apk, installed(apk.id)));
+            }
+            listings.sort(Comparator.comparingInt(ApkListing::installOrder)
+                    .thenComparing(listing -> listing.apk.app, String.CASE_INSENSITIVE_ORDER));
+            for (ApkListing listing : listings) {
+                Apk apk = listing.apk;
+                PackageInfo installed = listing.installed;
+                boolean updateAvailable = listing.updateAvailable();
                 boolean canInstall = installed == null || updateAvailable;
                 String version = updateAvailable ? installed.versionName + " → " + apk.version : apk.version;
                 version += channel == Channel.ALL ? (apk.development ? " · 開發版本" : " · 穩定版本") : " · Android";
@@ -539,7 +556,7 @@ public final class MainActivity extends ComponentActivity {
                 }
                 card(apk.app, version, action, canInstall, apk, icon, null);
             }
-            if (!any && !busy) list.addView(label(query.isEmpty() ? "此發行通道沒有相容的 APK。" : "找不到符合條件的 APK。", 15, MUTED));
+            if (listings.isEmpty() && !busy) list.addView(label(query.isEmpty() ? "此發行通道沒有相容的 APK。" : "找不到符合條件的 APK。", 15, MUTED));
             return;
         }
         list.addView(label(category == 1 ? "請使用 Windows 版 TomStore 下載桌面應用程式。" : "請使用 Windows 版 TomStore 下載擴充套件。", 15, MUTED));

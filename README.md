@@ -40,6 +40,7 @@ Android APK 卡片的「查看詳情」會顯示 App 介紹、發行通道、版
 | --- | --- | --- |
 | PWA、搜尋與版本篩選 | Android 首頁的分類列、搜尋欄和發行通道選單由 `MainActivity.java` 維護。APK 與桌面目錄沿用現有來源和快取。PWA 使用 TomForge 網頁目錄的官方網址，由系統瀏覽器開啟。 | 切換穩定、開發和全部通道，依名稱與版本搜尋。驗證 PWA 清單、搜尋、開啟三個官方網址及窄螢幕排版。 |
 | 發行通道與顯示版本 | Android 由 `MainActivity.java` 篩選相容 APK 和桌面清單。Windows 由 `catalog.cjs` 和 `renderer.js` 處理分類、通道及版本。資料來源為 `android.json` 及 `software.json`。 | 選「全部通道＋最新」確認各作品的最新版，切換「全部」核對已登錄的歷史版本和詳細資料。 |
+| Android APK 排序 | Android 首頁的「Android APK」清單由 `MainActivity.java` 比對所顯示的目錄版本與系統回報的已安裝版本，依序顯示已安裝有更新、已安裝無更新、待下載。同組依 App 名稱升冪排序，忽略大小寫。 | 同時顯示三種狀態並核對組別及組內名稱順序。切換發行通道、搜尋及「最新／全部」，安裝更新後返回清單，確認卡片依當前狀態重新排序。 |
 | 每日目錄刷新 | Android 的 `MainActivity.java` 和 Windows 的 `main.cjs` 依本機日期記錄首次自動刷新，並提供「檢查更新」。Android 工作階段偏好設定與 Windows 使用者資料夾保存原始清單。 | 驗證同日重開、跨日首次開啟、離線保留清單及手動重試。 |
 | APK 個別安裝 | Android APK 的卡片與詳情頁由 `MainActivity.java` 下載與驗證，再由「立即安裝」交給 Android 系統安裝器。 | 驗證舊版覆蓋、停止下載、檔案驗證、安裝確認及 Play Protect。 |
 
@@ -95,6 +96,7 @@ Android 11／12 使用串流讀取版本清單及儲存已驗證的 APK。遇到
 
 | 版本 | 狀態 | 安裝檔 | 功能變更 |
 |---|---|---|---|
+| 1.3.7.0 | 開發中 | [APK](https://github.com/tom19961109/TomStore/releases/download/tomstore-android-v1.3.7.0/TomStore-1.3.7.0.apk) | Android APK 依安裝與更新狀態排序，同組依 App 名稱排序 |
 | 1.3.6.0 | 開發中 | [APK](https://github.com/tom19961109/TomStore/releases/download/tomstore-android-v1.3.6.0/TomStore-1.3.6.0.apk) | 最新／全部版本篩選、每日首次開啟刷新 |
 | 1.3.5.0 | 開發中 | [APK](https://github.com/tom19961109/TomStore/releases/download/tomstore-android-v1.3.5.0/TomStore-1.3.5.0.apk) | PWA 分類、目錄搜尋及網頁式版本篩選 |
 | 1.3.1.0 | ??? | [?? APK](https://github.com/tom19961109/TomStore/releases/download/tomstore-android-v1.3.1.0/TomStore-1.3.1.0.apk) | ??????????????? 32 ????? |
