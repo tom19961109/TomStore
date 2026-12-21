@@ -2,6 +2,19 @@
   {
     "app": "TomLife",
     "packageId": "com.tomforge.lift",
+    "versionName": "1.0.14.0",
+    "versionCode": 57,
+    "abis": [],
+    "signerSha256": "a7cea6983632c2bacde877c728c6cc3ee0d1bfc7afc78b131dfb5a6c2f99b2a0",
+    "file": "TomLife-1.0.14.0.apk",
+    "sha256": "a4a52a40ace7dac8cef108c8d8bf386762a4b34e590d6f9d93420fd9d9ec9933",
+    "tag": "tomlife-android-v1.0.14.0",
+    "channel": "stable",
+    "url": "https://github.com/tom19961109/TomStore/releases/download/tomlife-android-v1.0.14.0/TomLife-1.0.14.0.apk"
+  },
+  {
+    "app": "TomLife",
+    "packageId": "com.tomforge.lift",
     "versionName": "1.0.13.5",
     "versionCode": 56,
     "abis": [
