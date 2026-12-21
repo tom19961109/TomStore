@@ -1,10 +1,40 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108" role="img" aria-label="TomWarrior 一人千軍">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100" role="img" aria-label="TomWarrior">
+  <svg viewBox="0 0 100 100" width="100" height="100">
+    <defs>
+      <linearGradient id="plate-color" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop stop-color="#CE4F62" />
+        <stop offset="1" stop-color="#9B3047" />
+      </linearGradient>
+    </defs>
+    <path d="M50 0C87 0 100 13 100 50S87 100 50 100 0 87 0 50 13 0 50 0Z" fill="url(#plate-color)" />
+    <path d="M50 0C87 0 100 13 100 50S87 100 50 100 0 87 0 50 13 0 50 0Z" fill="none" stroke="#fff" transform="translate(1 1) scale(.98)" stroke-opacity=".36" />
+  </svg>
   <defs>
-    <linearGradient id="red" x2="1" y2="1"><stop stop-color="#ce4654"/><stop offset="1" stop-color="#832132"/></linearGradient>
-    <linearGradient id="gold" x2="0" y2="1"><stop stop-color="#ffd54f"/><stop offset="1" stop-color="#ffb300"/></linearGradient>
+    <mask id="forge-symbol-gap" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100">
+      <rect width="100" height="100" fill="#fff" />
+      <path d="M59.48,18.77 L32.27,59.48 H54 L48.52,89.02 L78.26,43.24 H54 Z" fill="#000" stroke="#000" stroke-width="11.59" stroke-linejoin="round" transform="translate(57.3333333333 2.3333333333) scale(.2847777778)" />
+    </mask>
   </defs>
-  <path fill="url(#red)" stroke="#ffffff" stroke-opacity=".27" d="M.5 36C.5 10 10 .5 36 .5h36C98 .5 107.5 10 107.5 36v36c0 26-9.5 35.5-35.5 35.5H36C10 107.5.5 98 .5 72Z"/>
-  <path fill="#511a28" opacity=".3" transform="translate(0 2)" d="M29 74l10-10-5-5 5-5 5 5 22-24 11-3-3 11-23 23 5 5-5 5-5-5-10 10Z"/>
-  <path fill="#fff" d="M29 74l10-10-5-5 5-5 5 5 22-24 11-3-3 11-23 23 5 5-5 5-5-5-10 10Z"/>
-  <path fill="url(#gold)" d="M87 17L73 31h9l-4 10 16-16h-9Z"/>
+  <g mask="url(#forge-symbol-gap)">
+    <svg viewBox="0 0 100 100" width="100" height="100">
+      <g transform="translate(.5 -1)">
+        <defs>
+          <mask id="forge-warrior-crossing">
+            <rect x="0" y="0" width="100" height="100" fill="#fff" />
+            <path d="M79 23L77 36Q73 47 63 55L52 64L43 56L57 42L61 34Q70 31 79 23Z M40 51Q42 49 45 52L57 64Q60 67 57 69Q55 71 52 68L48 64L33 78L27 76L25 72L39 57L37 55Q37 53 40 51Z" stroke="#000" fill="#000" stroke-width="2.8" stroke-linejoin="round" />
+          </mask>
+        </defs>
+        <path d="M27 22Q34 28 44 26L51 33L48 39L77 69L78 74L73 78L68 76L40 47L39 52Q25 52 20 34Q26 38 28 33Z M79 23L77 36Q73 47 63 55L52 64L43 56L57 42L61 34Q70 31 79 23Z M40 51Q42 49 45 52L57 64Q60 67 57 69Q55 71 52 68L48 64L33 78L27 76L25 72L39 57L37 55Q37 53 40 51Z" fill="#591626" opacity=".36" transform="translate(0 2)" />
+        <path d="M27 22Q34 28 44 26L51 33L48 39L77 69L78 74L73 78L68 76L40 47L39 52Q25 52 20 34Q26 38 28 33Z" fill="#fff" mask="url(#forge-warrior-crossing)" />
+        <path d="M79 23L77 36Q73 47 63 55L52 64L43 56L57 42L61 34Q70 31 79 23Z M40 51Q42 49 45 52L57 64Q60 67 57 69Q55 71 52 68L48 64L33 78L27 76L25 72L39 57L37 55Q37 53 40 51Z" fill="#fff" />
+      </g>
+    </svg>
+  </g>
+  <defs>
+    <linearGradient id="forge-spark-gold" gradientUnits="userSpaceOnUse" x1="42" y1="20" x2="67" y2="88">
+      <stop stop-color="#FFD54F" />
+      <stop offset="1" stop-color="#FFB300" />
+    </linearGradient>
+  </defs>
+  <path id="forge-spark-shape" fill="url(#forge-spark-gold)" transform="translate(57.3333333333 2.3333333333) scale(.2847777778)" d="M59.48,18.77 L32.27,59.48 H54 L48.52,89.02 L78.26,43.24 H54 Z" />
 </svg>

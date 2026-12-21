@@ -2,6 +2,19 @@
   {
       "app":  "TomWarrior",
       "packageId":  "com.tomforge.tomwarrior",
+      "versionName":  "2.1.2.0",
+      "versionCode":  9,
+      "abis": [],
+      "signerSha256":  "bbf7d9158b7ba9c05c3a507ff2a1e4f8b7a82efe9296810764fd7fad8157eefa",
+      "file":  "TomWarrior-2.1.2.0.apk",
+      "sha256":  "6c12911352cb6c10218216ad7288eb7745085bf3e54794a96538c7ccd881c061",
+      "tag":  "tomwarrior-android-v2.1.2.0",
+      "channel":  "development",
+      "url":  "https://github.com/tom19961109/TomStore/releases/download/tomwarrior-android-v2.1.2.0/TomWarrior-2.1.2.0.apk"
+  },
+  {
+      "app":  "TomWarrior",
+      "packageId":  "com.tomforge.tomwarrior",
       "versionName":  "2.0.0.0",
       "versionCode":  6,
       "abis": [],
@@ -17,9 +30,7 @@
       "packageId":  "com.tomforge.tomwarrior",
       "versionName":  "1.0.1.0",
       "versionCode":  5,
-      "abis":  [
-  
-               ],
+      "abis": [],
       "signerSha256":  "bbf7d9158b7ba9c05c3a507ff2a1e4f8b7a82efe9296810764fd7fad8157eefa",
       "file":  "TomWarrior-1.0.1.0.apk",
       "sha256":  "e2597e22364fcd430b4c12e102d5bb5aea5fedb67c277957267546d0b898cb5e",
