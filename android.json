@@ -681,14 +681,14 @@
   {
     "app":  "TomSurvivor",
     "packageId":  "com.tomforge.tomsurvivor",
-    "versionName":  "1.0.0.9",
-    "versionCode":  11,
+    "versionName":  "1.0.1.0",
+    "versionCode":  12,
     "abis":  [],
     "signerSha256":  "ec2448c3dedf1e303f389082d859497c0fc012324a0102af5e95f8a6a946dd50",
-    "file":  "TomSurvivor-1.0.0.9.apk",
-    "sha256":  "c1efadf9415b85962b0234953890acddb10754583b7be0a73071c9fda1b00ab1",
-    "tag":  "tomsurvivor-android-v1.0.0.9",
+    "file":  "TomSurvivor-1.0.1.0.apk",
+    "sha256":  "83c29b17cf8dfd28a739408b88c5db4902963ba3500727b508cd9c0282cac50d",
+    "tag":  "tomsurvivor-android-v1.0.1.0",
     "channel":  "development",
-    "url":  "https://github.com/tom19961109/TomStore/releases/download/tomsurvivor-android-v1.0.0.9/TomSurvivor-1.0.0.9.apk"
+    "url":  "https://github.com/tom19961109/TomStore/releases/download/tomsurvivor-android-v1.0.1.0/TomSurvivor-1.0.1.0.apk"
   }
 ]
