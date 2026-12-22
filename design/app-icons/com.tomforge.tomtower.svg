@@ -10,15 +10,17 @@
     <path d="M50 0C87 0 100 13 100 50S87 100 50 100 0 87 0 50 13 0 50 0Z" fill="none" stroke="#fff" transform="translate(1 1) scale(.98)" stroke-opacity=".36" />
   </svg>
   <defs>
+    <filter id="tower-shadow"><feGaussianBlur stdDeviation="0.85" /></filter>
     <mask id="forge-symbol-gap" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100">
       <rect width="100" height="100" fill="#fff" />
-      <path d="M59.48,18.77 L32.27,59.48 H54 L48.52,89.02 L78.26,43.24 H54 Z" fill="#000" stroke="#000" stroke-width="11.59" stroke-linejoin="round" transform="translate(57.3333333333 2.3333333333) scale(.2847777778)" />
+      <path d="M59.48,18.77 L32.27,59.48 H54 L48.52,89.02 L78.26,43.24 H54 Z" fill="#000" stroke="#000" stroke-width="8" stroke-linejoin="round" transform="translate(44.361491629 4.984341637) scale(0.500108719 0.427046263)" />
+      <rect x="62" y="23" width="2" height="2" fill="#000" />
     </mask>
   </defs>
   <g mask="url(#forge-symbol-gap)">
     <svg viewBox="0 0 100 100" width="100" height="100">
       <g transform="translate(-12.23 -23.025) scale(1.27)">
-        <path fill="#073042" opacity=".32" transform="translate(0 2)" d="M31 37H39V43H45V37H53V43H59V37H67V48L62 54V74H66V78H53V65A4 4 0 0 0 45 65V78H32V74H36V54L31 48Z" />
+        <path fill="#073042" opacity=".32" filter="url(#tower-shadow)" transform="translate(0 2)" d="M31 37H39V43H45V37H53V43H59V37H67V48L62 54V74H66V78H53V65A4 4 0 0 0 45 65V78H32V74H36V54L31 48Z" />
         <path fill="#FFFFFF" d="M31 37H39V43H45V37H53V43H59V37H67V48L62 54V74H66V78H53V65A4 4 0 0 0 45 65V78H32V74H36V54L31 48Z" />
       </g>
     </svg>
@@ -29,5 +31,6 @@
       <stop offset="1" stop-color="#FFB300" />
     </linearGradient>
   </defs>
-  <path id="forge-spark-shape" fill="url(#forge-spark-gold)" transform="translate(57.3333333333 2.3333333333) scale(.2847777778)" d="M59.48,18.77 L32.27,59.48 H54 L48.52,89.02 L78.26,43.24 H54 Z" />
+  <path id="forge-spark-shape" fill="url(#forge-spark-gold)" transform="translate(44.361491629 4.984341637) scale(0.500108719 0.427046263)" d="M59.48,18.77 L32.27,59.48 H54 L48.52,89.02 L78.26,43.24 H54 Z" />
+  <path fill="#FFF4BF" opacity=".68" transform="translate(44.361491629 4.984341637) scale(0.500108719 0.427046263)" d="M59.48,18.77 L32.27,59.48 H38.3 L59.1,24 Z" />
 </svg>
