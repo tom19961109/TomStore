@@ -1,10 +1,10 @@
 {
   "packageId": "com.tomforge.tomtower",
-  "versionName": "1.0.8.0",
-  "versionCode": 12,
-  "sha256": "8fd20d0a3a3ef4d91cdea0b95189659b8a94490e2c82507e98026e11bd3f7c10",
+  "versionName": "1.0.9.0",
+  "versionCode": 13,
+  "sha256": "b250d21ffdcb1614484d91ce8082efc2aa7977f01a60c1aa85f47829e7717bf2",
   "signerSha256": "4cb3e2e25fe6f70547c70f43b6ab8086ea7ad0363b546499231dadbee68fa64d",
-  "url": "https://github.com/tom19961109/TomStore/releases/download/tomtower-android-v1.0.8.0/TomTower-1.0.8.0.apk",
+  "url": "https://github.com/tom19961109/TomStore/releases/download/tomtower-android-v1.0.9.0/TomTower-1.0.9.0.apk",
   "channel": "development",
-  "apk": "TomTower-1.0.8.0.apk"
+  "apk": "TomTower-1.0.9.0.apk"
 }
