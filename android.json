@@ -583,6 +583,24 @@
     "channel": "stable"
   },
   {
+    "file": "TomRemote-Android-0.2.3.0.apk",
+    "url": "https://github.com/tom19961109/TomStore/releases/download/tomremote-android-v0.2.3.0/TomRemote-Android-0.2.3.0.apk",
+    "sha256": "81c0e1a9ba986b503a2a17137f35a1dcbf83a9738c2918079ff6e4cda7fcb1f9",
+    "tag": "tomremote-android-v0.2.3.0",
+    "versionName": "0.2.3.0",
+    "app": "TomRemote",
+    "packageId": "com.tomforge.tomremote",
+    "versionCode": 32,
+    "abis": [
+      "arm64-v8a",
+      "armeabi-v7a",
+      "x86",
+      "x86_64"
+    ],
+    "signerSha256": "de308d2303bf62e00d4c17f88c37483a9412d8b3c55f716acad975b04b5e157d",
+    "channel": "stable"
+  },
+  {
     "file": "TomRemote-Android-0.2.2.0.apk",
     "url": "https://github.com/tom19961109/TomStore/releases/download/tomremote-android-v0.2.2.0/TomRemote-Android-0.2.2.0.apk",
     "sha256": "eca42543e53d7cfae6e93aa900671b81f76bdfb8f381ac5e69efe1be14af6a5b",
@@ -599,24 +617,6 @@
     ],
     "signerSha256": "de308d2303bf62e00d4c17f88c37483a9412d8b3c55f716acad975b04b5e157d",
     "channel": "development"
-  },
-  {
-    "file": "TomRemote-Android-0.2.2.1.apk",
-    "url": "https://github.com/tom19961109/TomStore/releases/download/tomremote-android-v0.2.2.1/TomRemote-Android-0.2.2.1.apk",
-    "sha256": "488b1f3b6c07cca4535a2b1dbdc4d2195e5880d35733347f35194d87b0758545",
-    "tag": "tomremote-android-v0.2.2.1",
-    "versionName": "0.2.2.1",
-    "app": "TomRemote",
-    "packageId": "com.tomforge.tomremote",
-    "versionCode": 31,
-    "abis": [
-      "arm64-v8a",
-      "armeabi-v7a",
-      "x86",
-      "x86_64"
-    ],
-    "signerSha256": "de308d2303bf62e00d4c17f88c37483a9412d8b3c55f716acad975b04b5e157d",
-    "channel": "stable"
   },
   {
     "file": "TomStore-1.3.7.0.apk",
