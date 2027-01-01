@@ -1,8 +1,8 @@
 {
     "packageId": "com.tomforge.lift",
-    "versionName": "1.0.14.1",
-    "versionCode": 58,
-    "apk": "TomLife-1.0.14.1.apk",
-    "sha256": "f52128cb488f75f5a227858f4016c75473140a3afe9a42775eed34cf8ee43098",
-    "url": "https://github.com/tom19961109/TomStore/releases/download/tomlife-android-v1.0.14.1/TomLife-1.0.14.1.apk"
+    "versionName": "1.0.15.1",
+    "versionCode": 60,
+    "apk": "TomLife-1.0.15.1.apk",
+    "sha256": "ceb3b03b471088e5a55950c05669e6f1bb3e6c70d1e17481a8920c4ba677f2b8",
+    "url": "https://github.com/tom19961109/TomStore/releases/download/tomlife-android-v1.0.15.1/TomLife-1.0.15.1.apk"
 }
