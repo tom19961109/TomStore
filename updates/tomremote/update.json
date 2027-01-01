@@ -1,8 +1,8 @@
 {
   "packageId": "com.tomforge.tomremote",
-  "versionName": "0.2.3.0",
-  "versionCode": 32,
-  "apk": "TomRemote-Android-0.2.3.0.apk",
-  "sha256": "81c0e1a9ba986b503a2a17137f35a1dcbf83a9738c2918079ff6e4cda7fcb1f9",
-  "url": "https://github.com/tom19961109/TomStore/releases/download/tomremote-android-v0.2.3.0/TomRemote-Android-0.2.3.0.apk"
+  "versionName": "0.2.4.0",
+  "versionCode": 33,
+  "apk": "TomRemote-Android-0.2.4.0.apk",
+  "sha256": "0cc63be3a947af53e5719241cf125ce048cfb091cbfa30af6fa75d70bbcadbf9",
+  "url": "https://github.com/tom19961109/TomStore/releases/download/tomremote-android-v0.2.4.0/TomRemote-Android-0.2.4.0.apk"
 }
